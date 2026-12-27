@@ -1,0 +1,436 @@
+# 星闪联座本地技术资料索引
+
+审计日期：2026-12-27。审计范围为 `references/` 下全部文件。原始资料保持原路径、原文件名和原内容不变。本索引只新增文档，不修改业务源代码。
+
+## 1. 资料盘点
+
+### 数量与目录
+
+| 顶层目录 | 文件数 | 内容 |
+| --- | ---: | --- |
+| `ws63星闪智能家居套件` | 279 | WS63 芯片手册、板卡/模组资料、原理图、数据手册、实验手册、源码、固件和工具 |
+| `教材pdf` | 2 | OpenHarmony 轻量设备开发教材和下载标记 |
+| `说明书` | 3 | 套件组成、板卡规格和开发板图片 |
+| `课件` | 42 | OpenHarmony 课程 PPTX 和样例源码 |
+| **合计** | **326** | 包含技术文件、工具文件和同步元数据 |
+
+| 类型 | 数量 |
+| --- | ---: |
+| `.pdf` | 99 |
+| `.PDF` | 7 |
+| `.pptx` | 26 |
+| `.doc` | 1 |
+| `.c` | 26 |
+| `.h` | 17 |
+| `BUILD.gn`/`.gn` | 17 |
+| `.json` | 2 |
+| `.xml` | 1 |
+| `.md` | 3 |
+| `.xlsx` | 1 |
+| `.rar` | 1 |
+| `.chm` | 1 |
+| `.fwpkg` | 5 |
+| `.ini` | 21 |
+| `.txt` | 5 |
+| `.JLinkScript` | 4 |
+| `.dll` | 12 |
+| `.exe` | 1 |
+| `.jpg` | 1 |
+| `.webp` | 2 |
+| `.DS_Store` | 13 |
+| `.WeDrive` | 57 |
+| `.Zone.Identifier` | 1 |
+| 无扩展名 | 2 |
+
+### 目录结构
+
+```text
+references/
+├── ws63星闪智能家居套件/
+│   ├── 00-芯片手册/00.hardware/          # WS63 硬件与开发板文档
+│   ├── 00-芯片手册/01.software/          # SDK、驱动、网络、测试、工具文档
+│   ├── 00-芯片手册/document/HH-*         # 星闪板卡/模组资料
+│   ├── 01-电路原理图/                    # DCL、EM、NFC、OLED、SSL 原理图
+│   ├── 02-数据手册/                      # 传感器、NFC、SSD1306 与源码
+│   ├── 03-实验手册/                      # 7 份实验手册和实验附件
+│   ├── 04-参考源代码/wifi-iot/           # WS63V100 SDK V102 风格工程
+│   ├── 05-测试固件/                      # 5 个 fwpkg 和烧录说明
+│   └── 06-工具包/BurnTool_5.0.39/        # BurnTool、配置、动态库、日志
+├── 教材pdf/
+├── 说明书/
+└── 课件/
+    └── 样例源码/                         # RTOS、PWM、EasyWiFi 样例
+```
+
+### 提取方法与证据边界
+
+- PPTX 通过读取 `ppt/slides/slide*.xml` 的实际文字，已核对页数、API、路径和示例主题。
+- WS63 C/H/BUILD.gn/JSON 通过源码、构建文件和配置字段核对。
+- 大多数官方 PDF 有文本对象和 ToUnicode CMap。原理图、板卡规格书和部分数据手册是文本/图纸混合资料，关键引脚和电气参数仍需人工核对。
+- `03-实验手册` 的 7 份 PDF 带 `/Encrypt` 并含大量 `/Subtype /Image`，当前环境无法可靠提取文字，明确标为需要 OCR。
+- 当前环境没有可靠的 PDF、CHM、RAR 和旧 `.doc` 全文解析工具。未读到的章节不作为已验证事实。
+
+## 2. 按主题分类
+
+### 2.0 十一个主题分类矩阵
+
+| 编号 | 分类 | 主要资料入口 | 当前证据状态 |
+| ---: | --- | --- | --- |
+| 1 | OpenHarmony 系统与开发环境 | `课件/2.2.1*`、`3.1*`、`3.2*`、`3.3*`、`教材pdf/`、`04-参考源代码/wifi-iot/` | PPTX 和工程文件已读取 |
+| 2 | WS63V102 芯片与 SDK | `00-芯片手册/00.hardware/`、`01.software/board/`、`04-参考源代码/wifi-iot/` | WS63V100/V102 风格工程已确认，具体 SDK 包版本待核对 |
+| 3 | 星闪 SLE 通信 | AT 建链流程、AT 手册、HH-D* AT 案例、星闪认证测试指导书 | 文档入口已定位，未发现已确认的 SLE `uapi_*` C 示例 |
+| 4 | ADC 与传感器 | `课件/6.1*`、AHT20/LDR/AS312/MQ-2 数据手册、`library/sensor/ldr/` | LDR/AHT20 源码已读取，电气参数需核对 |
+| 5 | 定时器 | `课件/4.3*`、`4.4*` | `osDelay`、`osTimer*` 已从课件读取 |
+| 6 | 互斥锁 | `课件/4.5*`、`课件/样例源码/mutex.c` | CMSIS-RTOS2 API 和样例已读取 |
+| 7 | 信号量 | `课件/4.6*`、`semp.c`、`semp_basic.c` | 生产者消费者和计数信号量样例已读取 |
+| 8 | 消息队列 | `课件/4.7*`、`message.c` | `osMessageQueueNew/Put/Get` 已读取 |
+| 9 | GPIO、I2C、NFC、OLED | `课件/5.*`、`6.3*`、`7.1*`、原理图、`library/easy_tool/`、`oled_ssd1306/`、FM11NC08 资料 | WS63 GPIO/I2C/OLED 源码已读取，NFC 驱动待核实 |
+| 10 | 开发板硬件及引脚定义 | `00.hardware/`、`01-电路原理图/`、`document/HH-*`、`说明书/`、硬件检查表 | 图片、原理图和 WS63 指南已盘点，关键引脚需人工复核 |
+| 11 | 实验案例及完整源码 | `03-实验手册/`、`04-参考源代码/wifi-iot/`、`课件/样例源码/`、`05-测试固件/` | 源码目录完整保留，实验 PDF 需 OCR |
+
+### 2.1 OpenHarmony 系统与开发环境
+
+| 资料 | 原始路径 | 已读取内容 | 芯片/SDK与阶段 | 参考价值 |
+| --- | --- | --- | --- | --- |
+| 轻量级 OH 开发环境搭建 | `课件/2.2.1【实验1.1-润和板】轻量级OH-开发环境搭建.pptx` | VMware、Ubuntu 20.04、DevEco/VSCode、源码、工具链、`hb build`，37 页 | OpenHarmony 课程，阶段 0 | 环境复现 |
+| HelloWorld | `课件/3.1 HelloWorld.pptx` | `applications/sample/wifi-iot/app/startup`、`BUILD.gn`、编译、烧录、串口验证，31 页 | OpenHarmony mini，阶段 1 | 最小工程入口 |
+| 轻量系统的编译构建 | `课件/3.2 轻量系统的编译构建.pptx` | GN/Ninja、构建流程，32 页 | OpenHarmony，阶段 0-1 | 构建诊断 |
+| 编译构建系统的使用 | `课件/3.3 编译构建系统的使用.pptx` | 组件、`components.json`、`config.json`，29 页 | OpenHarmony，阶段 0-1 | 工程配置 |
+| 数据持久化 | `课件/3.4 轻量系统的数据持久化.pptx` | KV、文件操作、CRUD，课件给出 key 32 字节/value 128 字节限制，25 页 | 课程 API，阶段 6 | 本地状态保存，限制需按 SDK 复核 |
+| 理论教材 | `教材pdf/OpenHarmony轻量设备开发理论与实战 (齐耀龙) (z-library.sk, 1lib.sk, z-lib.sk).pdf` | 有文本对象，字体编码复杂，确认是 OpenHarmony 轻量设备开发教材 | OpenHarmony，阶段 0-4 | 概念补充 |
+| `wifi-iot` 工程 | `ws63星闪智能家居套件/04-参考源代码/wifi-iot/` | 根 bundle 版本 4.0.2，app bundle 版本 3.1，`adapted_system_type: ["mini"]`，依赖 `liteos_m` | WS63V100 SDK V102 风格，阶段 1-3 | 实际构建入口 |
+
+### 2.2 WS63V102 芯片与 SDK
+
+| 资料 | 原始路径 | 已确认内容 | 阶段 |
+| --- | --- | --- | --- |
+| Combo 硬件用户指南 | `00-芯片手册/00.hardware/WS63V100系列 Wi-Fi、BLE和SLE Combo芯片 硬件用户指南_01.pdf` | 已解析到 `WS63V100`、Wi-Fi、BLE、SLE Combo 章节文本 | 0-5 |
+| 软件开发指南 | `00-芯片手册/WS63V100 软件开发指南.pdf`、`01.software/board/WS63V100 软件开发指南_01.pdf` | 软件开发总览类资料，具体 API 待按版本核对 | 0-5 |
+| 设备驱动开发指南 | `00-芯片手册/WS63V100 设备驱动 开发指南.pdf`、`01.software/board/WS63V100 设备驱动 开发指南_01.pdf` | 驱动开发主题，GPIO/I2C/ADC/PWM 章节待核实 | 2-4 |
+| SDK 环境搭建 | `01.software/board/WS63V100 SDK开发环境搭建 用户指南_01.pdf` | SDK 环境主题，需结合实际 SDK 包复核 | 0 |
+| 开发板/快速入门 | `00.hardware/WS63V100 开发板 使用指南_01.pdf`、`01.software/board/WS63V100 快速入门指南_01.pdf` | 开发板使用与快速入门，正文待核实 | 1 |
+| 构建文件 | `04-参考源代码/wifi-iot/**/BUILD.gn`、`bundle.json` | `BUILD.gn` 路径含 `device/soc/hisilicon/ws63v100/sdkv102/` | 1-3 |
+| 硬件检查表 | `00.hardware/WS63芯片硬件设计checklist_V1.4.xlsx` | PIN、电源、RF、晶体、SCH/PCB 检查项，包含 24/40 MHz、1.8/3.3 V 字段 | 0-2 |
+
+### 2.3 星闪 SLE 通信
+
+| 资料 | 原始路径 | 内容状态 | 参考价值 |
+| --- | --- | --- | --- |
+| AT 建链流程 | `00-芯片手册/AT指令建链传输数据流程1.1.pdf` | 流程资料，不能当作 `uapi_*` C API | 双端链路验证 |
+| AT 命令手册 | `00-芯片手册/WS63V100 AT命令 使用指南.pdf`、`..._01.pdf`、`01.software/board/WS63V100 AT命令 使用指南_01.pdf` | 版本/重复件待核对 | 串口快速验证 |
+| 板卡 AT 案例 | `00-芯片手册/document/HH-D01/`、`HH-D02/`、`HH-D03/`、`HH-D120/` | 板卡级手册和案例，板型对应关系待核实 | 板间互联 |
+| 星闪认证测试 | `02.only for reference/test report/WS63V100 星闪认证测试指导书_01.pdf` | 文本/图片混合，测试条件待核实 | 互操作测试 |
+| Combo 硬件指南 | `00.hardware/WS63V100系列 Wi-Fi、BLE和SLE Combo芯片 硬件用户指南_01.pdf` | 已确认包含 SLE Combo 章节 | 能力和硬件限制 |
+
+当前资料库没有已确认的 SLE `uapi_*` C 示例。不能把 SLE 星形多连接示例与 Mesh 混为一谈，也不能把默认连接数写成无条件的 8 条独立 SLE 连接。连接数、角色和配置必须按实际 SDK 核对。
+
+### 2.4 ADC 与传感器
+
+| 资料 | 原始路径 | 已确认内容 |
+| --- | --- | --- |
+| ADC 课件 | `课件/6.1 通过ADC获取模拟传感器的数据-3.pptx` | ADC 读取模拟量；示例数值不能替代 WS63 规格 |
+| LDR 数据手册 | `02-数据手册/HiSpark_WiFi_IoT_CL_VER.A/光敏电阻GL5537-2_2017-08-10.PDF` | GL5537-2 资料，关键参数需人工核对 |
+| AS312 PIR | `02-数据手册/HiSpark_WiFi_IoT_CL_VER.A/人体红外传感器AS312_2020-04-26.PDF` | PIR 资料，不能单独证明有人/无人 |
+| AHT20 | `02-数据手册/HiSpark_WiFi_IoT_EM_VER.A/C503357_AHT20_温湿度传感器2020-04-07.PDF`、`04-参考源代码/.../aht20/` | 地址 `0x38`、触发 `0xAC`、至少 75 ms、忙状态处理 |
+| MQ-2 | `02-数据手册/HiSpark_WiFi_IoT_EM_VER.A/可燃气体传感器MQ-2_2018-05-02.PDF` | 气体传感器资料，首版座位状态非必需 |
+| LDR 源码 | `04-参考源代码/wifi-iot/library/sensor/ldr/` | ADC channel 2、`uapi_adc_init`、上电、自动扫描、callback 求均值 |
+
+FSR、PIR、光敏电阻只能提供载荷、运动或光照信号。座位状态需要多条件、时间窗口和不确定状态。ADC 分压必须先按实际 WS63 输入范围和原理图核对。
+
+### 2.5 定时器、互斥锁、信号量、消息队列
+
+| 主题 | PPTX | 样例源码 | 已确认 API/内容 |
+| --- | --- | --- | --- |
+| 定时器 | `课件/4.4 定时器管理.pptx` | 无独立 C 样例 | `osTimerNew/Start/Stop/Delete`，一次性/周期性，回调不是线程 |
+| 互斥锁 | `课件/4.5 互斥锁管理.pptx` | `课件/样例源码/mutex.c` | `osMutexNew/Acquire/Release/GetOwner` |
+| 信号量 | `课件/4.6 信号量管理.pptx` | `semp.c`、`semp_basic.c` | 生产者消费者和有限资源计数信号量 |
+| 消息队列 | `课件/4.7 消息队列管理.pptx` | `message.c` | FIFO、`osMessageQueueNew/Put/Get`、容量、消息大小和计数 |
+
+### 2.6 GPIO、I2C、NFC、OLED
+
+| 资料 | 路径 | 已确认内容 |
+| --- | --- | --- |
+| GPIO/PWM 课件 | `课件/5.1*`、`5.2*`、`5.3*` | GPIO 输出、输入、轮询、中断、PWM；主体是 Hi3861/Pegasus 语境 |
+| WS63 GPIO/灯 | `04-参考源代码/wifi-iot/library/sensor/light/` | `uapi_gpio_*`，GPIO pin 11 |
+| WS63 蜂鸣器 | `04-参考源代码/wifi-iot/library/sensor/buzzer/` | `uapi_pwm_*`，pin 9、channel 1 |
+| WS63 I2C | `04-参考源代码/wifi-iot/library/easy_tool/easy_i2c/` | GPIO15/16、I2C bus 1、100000、`uapi_i2c_master_*` |
+| WS63 OLED | `04-参考源代码/wifi-iot/library/third_party/oled_ssd1306/` | `Oled*`，I2C1、`0x3C`、GPIO15/16 |
+| 旧实验 OLED/I2C | `03-实验手册/实验附件/easy_tool/`、`third_party/oled_ssd1306/` | `IoTI2c*`、`IoSetFunc`、`IOT_IO_NAME_GPIO_15/16`、`0x3C` |
+| NFC | `01-电路原理图/HiSpark_WiFi_IoT_NFC_VER.A.pdf`、`02-数据手册/HiSpark_WiFi_IoT_NFC_VER.A/` | FM11NC08 资料和原理图，驱动接口待核实 |
+
+课程的 `IoTI2c*`、`hi_i2c_*`、旧 HAL 和 WS63 V102 `uapi_*` 不能直接混用。I2C 的 `0x78`（课件常见的 8-bit 写地址）与 `0x3C`（源码常见的 7-bit 地址）必须按驱动约定统一。
+
+### 2.7 开发板硬件及引脚定义
+
+| 资料 | 路径 | 参考价值 |
+| --- | --- | --- |
+| WS63 硬件/开发板指南 | `00-芯片手册/00.hardware/` | 核对芯片能力、供电和板卡使用，关键引脚需看原理图 |
+| HiSpark 原理图 | `01-电路原理图/` | DCL、EM、NFC、OLED、SSL 接口、电源和引脚 |
+| HH 板卡/模组资料 | `00-芯片手册/document/HH-*` | 多板卡规格、AT 手册和原理图，实际对应关系待核实 |
+| 套件图片 | `说明书/*.webp`、`说明书/开发板.jpg` | 套件组成和板卡外观，不能替代原理图 |
+| 硬件检查表 | `00.hardware/WS63芯片硬件设计checklist_V1.4.xlsx` | PIN、电源、RF、晶体、SCH/PCB 检查字段 |
+
+### 2.8 实验案例及完整源码
+
+| 案例 | 完整源码路径 | 关键内容 |
+| --- | --- | --- |
+| OLED | `04-参考源代码/wifi-iot/app/01_oled_demo/` + `library/third_party/oled_ssd1306/` | SSD1306、I2C1、GPIO15/16、`0x3C` |
+| 蜂鸣器 | `app/02_buzzer_demo/` + `library/sensor/buzzer/` | PWM pin 9/channel 1 |
+| AHT20 | `app/03_aht20_demo/` + `library/sensor/aht20/` | `0x38`、触发、等待和 busy |
+| LDR | `app/04_ldr_demo/` + `library/sensor/ldr/` | ADC channel 2、自动扫描、均值 |
+| 灯 | `app/05_light_demo/` + `library/sensor/light/` | GPIO pin 11 |
+| RTOS 并发 | `课件/样例源码/message.c`、`mutex.c`、`semp.c`、`semp_basic.c` | CMSIS-RTOS2 队列、互斥锁、信号量 |
+| EasyWiFi | `课件/样例源码/easy_wifi/` | STA/AP 封装和 `ConnectToHotspot` 等，非首版 SLE |
+| PWM 音乐 | `课件/样例源码/pwm_music.c` | Hi3861/Pegasus API 对照，不是 WS63 V102 示例 |
+
+## 3. 逐文件目录
+
+### 3.1 课程 PPTX
+
+| 文件名称 | 原始路径 | 类型与主要内容 | 芯片/SDK | 阶段与价值 |
+| --- | --- | --- | --- | --- |
+| 轻量级 OH 开发环境搭建 | `课件/2.2.1【实验1.1-润和板】轻量级OH-开发环境搭建.pptx` | PPTX，37 页；VMware、Ubuntu、工具链、`hb build` | OpenHarmony 课程 | 阶段 0，复现环境 |
+| HelloWorld | `课件/3.1 HelloWorld.pptx` | PPTX，31 页；sample、`BUILD.gn`、烧录串口 | OpenHarmony mini | 阶段 1，最小工程 |
+| 轻量系统的编译构建 | `课件/3.2 轻量系统的编译构建.pptx` | PPTX，32 页；GN/Ninja | OpenHarmony | 阶段 0-1，构建诊断 |
+| 编译构建系统的使用 | `课件/3.3 编译构建系统的使用.pptx` | PPTX，29 页；组件、`components.json`、`config.json` | OpenHarmony | 阶段 0-1，工程配置 |
+| 轻量系统的数据持久化 | `课件/3.4 轻量系统的数据持久化.pptx` | PPTX，25 页；KV、文件操作、CRUD | 课程 API | 阶段 6，本地状态 |
+| OpenHarmony 内核简介 | `课件/4.1 OpenHarmony内核简介.pptx` | PPTX，42 页；LiteOS-M/A、Linux | OpenHarmony | 阶段 0-4，系统背景 |
+| 线程管理 | `课件/4.2 线程管理.pptx` | PPTX，19 页；线程状态、CMSIS-RTOS2 | CMSIS-RTOS2 | 阶段 4，任务划分 |
+| 通用等待功能 | `课件/4.3 通用等待功能.pptx` | PPTX，25 页；Tick、等待、`osDelay` | CMSIS-RTOS2 | 阶段 3-4，周期采集 |
+| 定时器管理 | `课件/4.4 定时器管理.pptx` | PPTX，20 页；`osTimer*`、一次性/周期性回调 | CMSIS-RTOS2 | 阶段 4，超时机制 |
+| 互斥锁管理 | `课件/4.5 互斥锁管理.pptx` | PPTX，27 页；`osMutex*` | CMSIS-RTOS2 | 阶段 4，共享资源 |
+| 信号量管理 | `课件/4.6 信号量管理.pptx` | PPTX，27 页；计数信号量 | CMSIS-RTOS2 | 阶段 4，同步 |
+| 消息队列管理 | `课件/4.7 消息队列管理.pptx` | PPTX，16 页；FIFO、`osMessageQueue*` | CMSIS-RTOS2 | 阶段 4-6，事件传递 |
+| GPIO 输出电平 | `课件/5.1 GPIO输出电平.pptx` | PPTX，30 页；GPIO 输出 | Hi3861/Pegasus 语境 | 阶段 2，概念参考 |
+| GPIO 按键输入-1 | `课件/5.2 GPIO按键输入-1.pptx` | PPTX，15 页；输入/轮询 | Hi3861/Pegasus 语境 | 阶段 2，输入事件 |
+| GPIO 按键输入-2 | `课件/5.2 GPIO按键输入-2.pptx` | PPTX，15 页；输入/中断 | Hi3861/Pegasus 语境 | 阶段 2，中断事件 |
+| PWM 输出方波-1 | `课件/5.3 PWM输出方波-1.pptx` | PPTX，24 页；PWM 基础 | Hi3861/Pegasus 语境 | 阶段 2，概念参考 |
+| PWM 输出方波-2 | `课件/5.3 PWM输出方波-2.pptx` | PPTX，20 页；PWM 实验 | Hi3861/Pegasus 语境 | 阶段 2，蜂鸣器 |
+| PWM 输出方波-3 | `课件/5.3 PWM输出方波-3.pptx` | PPTX，16 页；PWM 实验 | Hi3861/Pegasus 语境 | 阶段 2，API 对照 |
+| 通过 ADC 获取模拟传感器数据 | `课件/6.1 通过ADC获取模拟传感器的数据-3.pptx` | PPTX，13 页；ADC 采集模拟量 | 课程板卡 | 阶段 3，流程参考 |
+| I2C 获取数字温湿度数据 | `课件/6.3 通过I2C获取数字温湿度传感器的数据-1.pptx` | PPTX，31 页；AHT20、`0x38`、`IoTI2c*`/`hi_i2c_*` | 旧 HAL/Hi3861 语境 | 阶段 2-3，移植参考 |
+| I2C 驱动 OLED | `课件/7.1 I2C驱动OLED显示屏-1.pptx` | PPTX，32 页；SSD1306、页寻址、`0x78` 8-bit 表达 | 课程板卡 | 阶段 2，显示流程 |
+| Wi-Fi 基本概念 | `课件/8.1 WiFi 基本概念.pptx` | PPTX，24 页；Wi-Fi 基础 | 课程资料 | 可选，背景知识 |
+| Wi-Fi STA 模式编程-1 | `课件/8.2 WiFi STA模式编程-1.pptx` | PPTX，18 页；STA 流程 | 课程 API | 可选，网络调试 |
+| Wi-Fi STA 模式编程-2 | `课件/8.2 WiFi STA模式编程-2.pptx` | PPTX，16 页；STA 编程 | 课程 API | 可选，网络调试 |
+| Wi-Fi AP 模式编程 | `课件/8.3 WiFi AP模式编程.pptx` | PPTX，18 页；AP 流程 | 课程 API | 可选，网络调试 |
+| EasyWiFi 模块 | `课件/8.4 EasyWiFi模块.pptx` | PPTX，18 页；Wi-Fi 封装 | 课程 API | 可选，非首版必需 |
+
+### 3.2 WS63 手册逐文件记录
+
+下表覆盖 `00-芯片手册` 中可识别的 PDF。除明确写出“已解析”的条目外，当前只确认文件和主题，正文需进一步核实。
+
+本节表格中的路径均省略共同前缀 `references/ws63星闪智能家居套件/00-芯片手册/`，与前文的完整原始路径一一对应。
+
+| 原始路径 | 类型 | 主要内容 | 芯片/版本 | 阶段 |
+| --- | --- | --- | --- | --- |
+| `00.hardware/WS63EV100 雷达模组板 使用指南_01.pdf` | PDF | 雷达模组板使用，正文待核实 | WS63EV100 | 0-3 |
+| `00.hardware/WS63V100 单板硬件关键器件选型指导_01.pdf` | PDF | 单板器件选型，正文待核实 | WS63V100 | 0-2 |
+| `00.hardware/WS63V100 开发板 使用指南_01.pdf` | PDF | 开发板使用，正文待核实 | WS63V100 | 1-2 |
+| `00.hardware/WS63V100系列 Wi-Fi、BLE和SLE Combo芯片 硬件用户指南_01.pdf` | PDF | **已解析** WS63V100、Wi-Fi、BLE、SLE Combo 章节 | WS63V100 | 0-5 |
+| `00.hardware/WS63V100系列 射频测试 用户指南_01.pdf` | PDF | 射频测试，正文待核实 | WS63V100 | 测试 |
+| `00.hardware/WS63V100系列 开发板功耗测试 用户指南_01.pdf` | PDF | 功耗测试，正文待核实 | WS63V100 | 测试 |
+| `01.software/board/WS63V100 AT命令 使用指南_01.pdf` | PDF | AT 命令，正文待核实 | WS63V100 | 1、5 |
+| `01.software/board/WS63V100 BOOT API开发参考_01.pdf` | PDF | BOOT API，正文待核实 | WS63V100 | 0-1 |
+| `01.software/board/WS63V100 Boot移植应用 开发指南_01.pdf` | PDF | Boot 移植，正文待核实 | WS63V100 | 0-1 |
+| `01.software/board/WS63V100 CJSON 开发指南_01.pdf` | PDF | CJSON，正文待核实 | WS63V100 | 5-6 |
+| `01.software/board/WS63V100 COAP 开发指南_01.pdf` | PDF | CoAP，正文待核实 | WS63V100 | 可选 |
+| `01.software/board/WS63V100 EFUSE 使用指南_01.pdf` | PDF | EFUSE，正文待核实 | WS63V100 | 0-1 |
+| `01.software/board/WS63V100 FOTA 开发指南_01.pdf` | PDF | FOTA，正文待核实 | WS63V100 | 后续 |
+| `01.software/board/WS63V100 HTTP 开发指南_01.pdf` | PDF | HTTP，正文待核实 | WS63V100 | 可选 |
+| `01.software/board/WS63V100 HiLink编译 使用指南_01.pdf` | PDF | HiLink 编译，正文待核实 | WS63V100 | 可选 |
+| `01.software/board/WS63V100 MQTT 开发指南_00B01.pdf` | PDF | MQTT 旧版本，正文待核实 | WS63V100 | 可选 |
+| `01.software/board/WS63V100 MQTT 开发指南_01.pdf` | PDF | MQTT，正文待核实 | WS63V100 | 可选 |
+| `01.software/board/WS63V100 NV存储 用户指南_00B01.pdf` | PDF | NV 存储旧版本，正文待核实 | WS63V100 | 6 |
+| `01.software/board/WS63V100 NV存储 用户指南_01.pdf` | PDF | NV 存储，正文待核实 | WS63V100 | 6 |
+| `01.software/board/WS63V100 Open Source Software Notice.pdf` | PDF | 开源软件声明，正文待核实 | WS63V100 | 溯源 |
+| `01.software/board/WS63V100 SDK开发环境搭建 用户指南_01.pdf` | PDF | SDK 环境，正文待核实 | WS63V100 | 0 |
+| `01.software/board/WS63V100 TLS&DTLS 开发指南_01.pdf` | PDF | TLS/DTLS，正文待核实 | WS63V100 | 可选 |
+| `01.software/board/WS63V100 lwIP 开发指南_01.pdf` | PDF | lwIP，正文待核实 | WS63V100 | 可选 |
+| `01.software/board/WS63V100 二次开发网络安全 注意事项_01.pdf` | PDF | 网络安全注意事项，正文待核实 | WS63V100 | 可选 |
+| `01.software/board/WS63V100 产线工装 用户指南_01.pdf` | PDF | 产线工装，正文待核实 | WS63V100 | 烧录 |
+| `01.software/board/WS63V100 安全软件 开发指南_01.pdf` | PDF | 安全软件，正文待核实 | WS63V100 | 后续 |
+| `01.software/board/WS63V100 常见问题FAQ_00B01.pdf` | PDF | FAQ，正文待核实 | WS63V100 | 诊断 |
+| `01.software/board/WS63V100 快速入门指南_01.pdf` | PDF | 快速入门，正文待核实 | WS63V100 | 1 |
+| `01.software/board/WS63V100 文件系统 使用指南_01.pdf` | PDF | 文件系统，正文待核实 | WS63V100 | 6 |
+| `01.software/board/WS63V100 特性开发说明书_01.pdf` | PDF | 特性开发，正文待核实 | WS63V100 | 0-5 |
+| `01.software/board/WS63V100 第三方软件 移植指南_01.pdf` | PDF | 第三方移植，正文待核实 | WS63V100 | 后续 |
+| `01.software/board/WS63V100 设备驱动 开发指南_01.pdf` | PDF | 驱动开发，正文待核实 | WS63V100 | 2-4 |
+| `01.software/board/WS63V100 软件开发指南_01.pdf` | PDF | 软件开发总览，正文待核实 | WS63V100 | 0-5 |
+| `01.software/board/WS63V100 雷达快速入门指南_01.pdf` | PDF | 雷达快速入门，正文待核实 | WS63V100 | 可选 |
+| `01.software/board/WS63V100 鸿蒙XTS认证 指导书_01.pdf` | PDF | XTS 认证，正文待核实 | WS63V100/OpenHarmony | 测试 |
+| `01.software/test/WS63V100 单板冒烟 测试指南_01.pdf` | PDF | 单板冒烟测试，正文待核实 | WS63V100 | 1、测试 |
+| `01.software/tools/WS63V100 BurnTool工具 使用指南_01.pdf` | PDF | BurnTool，正文待核实 | WS63V100 | 1 |
+| `01.software/tools/WS63V100 DebugKits工具 使用指南_01.pdf` | PDF | DebugKits，正文待核实 | WS63V100 | 1、调试 |
+| `01.software/tools/WS63V100 IDE工具 使用指南_01.pdf` | PDF | IDE，正文待核实 | WS63V100 | 0-1 |
+| `02.only for reference/hardware/WS63V100系列 射频测试 用户指南_01.pdf` | PDF | 射频参考测试，正文待核实 | WS63V100 | 测试 |
+| `02.only for reference/hardware/WS63V100系列 开发板功耗测试 用户指南_01.pdf` | PDF | 功耗参考测试，正文待核实 | WS63V100 | 测试 |
+| `02.only for reference/test report/WS63V100 BLE BQB认证测试 指导书_01.pdf` | PDF | BLE 认证，正文待核实 | WS63V100 | 参考 |
+| `02.only for reference/test report/WS63V100 WFA认证测试指导书_01.pdf` | PDF | Wi-Fi 认证，正文待核实 | WS63V100 | 参考 |
+| `02.only for reference/test report/WS63V100 星闪认证测试指导书_01.pdf` | PDF | 星闪认证，正文待核实 | WS63V100 | 参考/测试 |
+| `AT指令建链传输数据流程1.1.pdf` | PDF | AT 建链传输流程，正文部分可读 | WS63V100 | 1、5 |
+| `WS63V100 AT命令 使用指南.pdf` | PDF | AT 命令，正文待核实 | WS63V100 | 1、5 |
+| `WS63V100 AT命令 使用指南_01.pdf` | PDF | AT 命令，重复/修订关系待核对 | WS63V100 | 1、5 |
+| `WS63V100 开发板 使用指南.pdf` | PDF | 开发板使用，正文待核实 | WS63V100 | 1 |
+| `WS63V100 设备驱动 开发指南.pdf` | PDF | 驱动指南，正文待核实 | WS63V100 | 2-4 |
+| `WS63V100 软件开发指南.pdf` | PDF | 软件开发指南，正文待核实 | WS63V100 | 0-5 |
+| `WS63V100系列 Wi-Fi、BLE和SLE Combo芯片 硬件用户指南.pdf` | PDF | **已解析** WS63V100 和 Combo 章节 | WS63V100 | 0-5 |
+
+### 3.3 HH 板卡、模组和原理图 PDF
+
+`00-芯片手册/document/` 下的文件全部保留原路径。下列清单记录每个文件，正文和具体板型对应关系待进一步核实。
+
+```text
+HH-D01/HH-D01 AT命令使用案例.pdf
+HH-D01/HH-D01 开发板原理图.pdf
+HH-D01/HH-D01 星闪开发板产品说明书-20241212-V02.pdf
+HH-D01/HH-D01 星闪开发板使用说明书-20240715.pdf
+HH-D01/HH-D01 星闪开发板规格说明书-20241212-V03.pdf
+HH-D01/HH-D01 板载三色灯规格说明书.PDF
+HH-D02/HH-D02 AT命令使用案例.pdf
+HH-D02/HH-D02 开发板使用手册-V1.2.pdf
+HH-D02/HH-D02 星闪开发板产品说明书-20241212-V02.pdf
+HH-D02/HH-D02 星闪开发板规格说明书-20241212-V03.pdf
+HH-D02/HH-D02 板载三色灯规格说明书.PDF
+HH-D02/HH-D02开发板原理图.pdf
+HH-D03/HH-D03 AT手册.pdf
+HH-D03/HH-D03 原理图_V01.pdf
+HH-D03/HH-D03 星闪开发板规格说明书-20250414-V02.pdf
+HH-D101/HH-D101 星闪开发板规格说明书-20250415-V03.pdf
+HH-D120/HH-D120 AT手册.pdf
+HH-D120/HH-D120 原理图_V01.pdf
+HH-D120/HH-D120 星闪开发板规格说明书-20250415-V03.pdf
+HH-K01/原理图/HH-D02_V03.pdf
+HH-K01/原理图/HiSpark_WiFi_IoT_EM_VER.A.pdf
+HH-K01/原理图/HiSpark_WiFi_IoT_EXB_VER.A.pdf
+HH-K01/原理图/HiSpark_WiFi_IoT_OLED_VER.A.pdf
+HH-K01/原理图/HiSpark_WiFi_IoT_SSL_VER.A.pdf
+HH-K01/星闪派物联网开发套件使用说明书_V1.1.pdf
+HH-K01/星闪派物联网开发套件规格说明书_20240816_V1.1.pdf
+HH-K101/HH-K101 星闪开发套件规格说明书-20250414-V01.pdf
+HH-M01/HH-M01 星闪模组产品说明书-20241212-V03.pdf
+HH-M01/HH-M01 星闪模组规格说明书-20241212-V03.pdf
+HH-M02/HH-M02 星闪模组产品说明书-20241212-V02.pdf
+HH-M02/HH-M02 星闪模组规格说明书-20241212-V03.pdf
+HH-M03/HH-M03 模组规格说明书-20241111.pdf
+HH-M120/HH-M120 星闪模组规格说明书-20250415-V03.pdf
+```
+
+这些文件的共同记录字段为：资料类型为 PDF 原理图/规格书/AT 手册，芯片或板卡版本以文件名显示为 HH-* / WS63V100，主要内容和引脚仍待逐文件正文或图纸核实。适合阶段 0-2 的板卡确认、阶段 5 的 AT/SLE 验证。
+
+### 3.4 实验手册和实验附件
+
+| 文件名称 | 原始路径 | 类型 | 主要内容 | 芯片/SDK | 阶段/价值 |
+| --- | --- | --- | --- | --- | --- |
+| 星闪 v102 环境搭建 | `03-实验手册/00-星闪v102环境搭建(oh_sdk_20250508).pdf` | 扫描 PDF | 需 OCR，标题显示 `oh_sdk_20250508` | WS63 V102（标题证据） | 0，环境 |
+| 星闪固件烧录 | `03-实验手册/01-星闪固件烧录.pdf` | 扫描 PDF | 需 OCR | WS63，待核实 | 1，烧录 |
+| OLED 屏幕实验 | `03-实验手册/02-oled屏幕实验.pdf` | 扫描 PDF | 需 OCR，附件含旧 OLED/I2C 源码 | WS63 语境待核实 | 2，显示 |
+| buzzer 蜂鸣器实验 | `03-实验手册/03-buzzer蜂鸣器实验.pdf` | 扫描 PDF | 需 OCR | WS63，待核实 | 2，PWM |
+| AHT20 温湿度传感器实验 | `03-实验手册/04-aht20温湿度传感器实验.pdf` | 扫描 PDF | 需 OCR | WS63，待核实 | 3，I2C |
+| LDR 光敏电阻实验 | `03-实验手册/05-ldr光明电阻实验.pdf` | 扫描 PDF | 需 OCR | WS63，待核实 | 3，ADC |
+| 红绿灯板实验 | `03-实验手册/06-红绿灯板实验.pdf` | 扫描 PDF | 需 OCR | WS63，待核实 | 2，GPIO |
+| `easy_i2c` 实验附件 | `03-实验手册/实验附件/easy_tool/easy_i2c/` | C/H/BUILD.gn | `IoTI2cInit/Write/Read`、`IoSetFunc` | 旧 OpenHarmony HAL | 2，移植对照 |
+| `oled_ssd1306` 实验附件 | `03-实验手册/实验附件/third_party/oled_ssd1306/` | C/H/BUILD.gn | SSD1306、旧 HAL、`0x3C` | 旧 HAL | 2，移植对照 |
+
+### 3.5 WS63 参考源码和构建文件
+
+`04-参考源代码/wifi-iot` 是完整保留的工程目录。源码中确认 `BUILD.gn` 路径含 `device/soc/hisilicon/ws63v100/sdkv102/`，`bundle.json` 根版本为 4.0.2，app 版本为 3.1，依赖 `liteos_m`。
+
+| 原始目录 | 文件 | 类型 | 主要内容 | SDK/阶段 |
+| --- | --- | --- | --- | --- |
+| `app/01_oled_demo/` | `BUILD.gn`、`demo.c` | GN/C | OLED demo 入口和目标 | WS63 V102 风格，2 |
+| `app/02_buzzer_demo/` | `BUILD.gn`、`demo.c` | GN/C | 蜂鸣器 demo 入口 | WS63 V102 风格，2 |
+| `app/03_aht20_demo/` | `BUILD.gn`、`demo.c` | GN/C | AHT20 demo 入口 | WS63 V102 风格，3 |
+| `app/04_ldr_demo/` | `BUILD.gn`、`demo.c` | GN/C | LDR demo 入口 | WS63 V102 风格，3 |
+| `app/05_light_demo/` | `BUILD.gn`、`demo.c` | GN/C | GPIO 灯 demo 入口 | WS63 V102 风格，2 |
+| `app/` | `BUILD.gn`、`bundle.json` | GN/JSON | app 聚合目标和 bundle | OpenHarmony mini，1 |
+| `library/easy_tool/easy_i2c/` | `BUILD.gn`、`easy_i2c.c/h` | GN/C/H | GPIO15/16、I2C1、100000、`uapi_i2c_master_*` | WS63 V102 风格，2-3 |
+| `library/sensor/aht20/` | `BUILD.gn`、`aht20.c/h` | GN/C/H | `0x38`、`0xAC`、75 ms、忙状态 | WS63 V102 风格，3 |
+| `library/sensor/buzzer/` | `BUILD.gn`、`buzzer.c/h` | GN/C/H | PWM pin 9/channel 1 | WS63 V102 风格，2 |
+| `library/sensor/ldr/` | `BUILD.gn`、`ldr.c/h` | GN/C/H | ADC channel 2、自动扫描、均值 callback | WS63 V102 风格，3 |
+| `library/sensor/light/` | `BUILD.gn`、`light.c/h` | GN/C/H | GPIO pin 11 | WS63 V102 风格，2 |
+| `library/third_party/oled_ssd1306/` | `BUILD.gn`、`hal_iot_gpio_ex.c`、`iot_gpio_ex.h`、`oled_fonts.h`、`oled_ssd1306.c/h` | GN/C/H | SSD1306、`Oled*`、I2C1、`0x3C` | WS63 V102 风格，2 |
+| 工程根目录 | `BUILD.gn`、`bundle.json`、`README.md`、`README_zh.md`、`LICENSE`、`OAT.xml` | 构建/JSON/文本/XML | 工程入口、版本、许可证、元数据 | OpenHarmony，0-1 |
+
+### 3.6 课程样例源码
+
+| 文件/目录 | 类型 | 主要内容 | 适配判断 |
+| --- | --- | --- | --- |
+| `课件/样例源码/message.c` | C | `osMessageQueueNew/Put/Get`、容量、消息大小、计数、剩余空间 | CMSIS-RTOS2 概念样例，先核对 WS63 头文件 |
+| `课件/样例源码/mutex.c` | C | `osMutexNew/Acquire/Release/GetOwner` | CMSIS-RTOS2 概念样例 |
+| `课件/样例源码/semp.c` | C | `empty_id`/`filled_id` 生产者消费者 | CMSIS-RTOS2 概念样例 |
+| `课件/样例源码/semp_basic.c` | C | 有限机器/工人计数信号量 | CMSIS-RTOS2 概念样例 |
+| `课件/样例源码/pwm_music.c` | C | `iot_gpio.h`、`hi_io.h`、`hi_pwm.h` | Pegasus/Hi3861，不能直接当 WS63 V102 |
+| `课件/样例源码/easy_wifi/` | C/H/BUILD.gn/MD | `ConnectToHotspot`、`DisconnectWithHotspot`、`StartHotspot`、`StopHotspot`、`WifiDeviceConfig`、`HotspotConfig` | OpenHarmony Wi-Fi Lite，首版 SLE 不依赖 |
+
+### 3.7 数据手册、原理图、图片和其他技术文件
+
+| 原始路径 | 类型 | 主要内容 | 芯片/版本 | 阶段 |
+| --- | --- | --- | --- | --- |
+| `01-电路原理图/HiSpark_WiFi_IoT_DCL_VER.A.pdf` | 原理图 PDF | DCL 板电路，关键引脚待人工核对 | HiSpark 套件 | 0-3 |
+| `01-电路原理图/HiSpark_WiFi_IoT_EM_VER.A.pdf` | 原理图 PDF | EM 板电路，关键引脚待人工核对 | HiSpark 套件 | 0-3 |
+| `01-电路原理图/HiSpark_WiFi_IoT_NFC_VER.A.pdf` | 原理图 PDF | NFC 电路，关键引脚待人工核对 | HiSpark 套件 | 2-5 |
+| `01-电路原理图/HiSpark_WiFi_IoT_OLED_VER.A.pdf` | 原理图 PDF | OLED 电路，关键引脚待人工核对 | HiSpark 套件 | 2 |
+| `01-电路原理图/HiSpark_WiFi_IoT_SSL_VER.A.pdf` | 原理图 PDF | SSL/扩展电路，正文待核实 | HiSpark 套件 | 0-3 |
+| `02-数据手册/HiSpark_WiFi_IoT_CL_VER.A/人体红外传感器AS312_2020-04-26.PDF` | 数据手册 | AS312 PIR 参数，文本/图片混合 | AS312 | 3 |
+| `02-数据手册/HiSpark_WiFi_IoT_CL_VER.A/光敏电阻GL5537-2_2017-08-10.PDF` | 数据手册 | GL5537-2 参数，文本/图片混合 | GL5537-2 | 3 |
+| `02-数据手册/HiSpark_WiFi_IoT_EM_VER.A/C503357_AHT20_温湿度传感器2020-04-07.PDF` | 数据手册 | AHT20 参数，文本/图片混合 | AHT20 | 3 |
+| `02-数据手册/HiSpark_WiFi_IoT_EM_VER.A/可燃气体传感器MQ-2_2018-05-02.PDF` | 数据手册 | MQ-2 参数，文本/图片混合 | MQ-2 | 可选 |
+| `02-数据手册/HiSpark_WiFi_IoT_NFC_VER.A/FM11NC08_datasheet.pdf` | 数据手册 | FM11NC08，正文待核对 | FM11NC08 | 2-5 |
+| `02-数据手册/HiSpark_WiFi_IoT_NFC_VER.A/NFC_FM11NC08I_2018-02-07.PDF` | 数据手册 | FM11NC08I，正文待核对 | FM11NC08I | 2-5 |
+| `02-数据手册/HiSpark_WiFi_IoT_OLED_VER.A/SSD1306.pdf` | 数据手册 | SSD1306 控制器资料 | SSD1306 | 2 |
+| `02-数据手册/HiSpark_WiFi_IoT_OLED_VER.A/c/` | C/H | `main.c`、`oled.c/h`、字模文件 | 旧 OLED API，版本待核实 | 2 |
+| `02-数据手册/HiSpark_WiFi_IoT_OLED_VER.A/原理图/接口原理图.pdf.pdf` | 原理图 PDF | OLED 接口，待人工核对 | OLED 模块 | 2 |
+| `02-数据手册/HiSpark_WiFi_IoT_OLED_VER.A/原理图/金马鼎0.96白色30Pin.pdf` | 规格/原理图 PDF | OLED 模块，待人工核对 | OLED 模块 | 2 |
+| `说明书/kit-chip-specs-and-box-list.webp` | WEBP | 套件组成和芯片说明图片 | 用户提供 | 0 |
+| `说明书/kit-overview-and-board-specs.webp` | WEBP | 套件概览和板卡规格图片 | 用户提供 | 0-2 |
+| `说明书/开发板.jpg` | JPG | 开发板外观 | 用户提供 | 0-2 |
+| `00.hardware/WS63芯片硬件设计checklist_V1.4.xlsx` | XLSX | PIN、电源、RF、晶体和 SCH/PCB 检查项 | WS63 | 0-2 |
+| `01.software/ws63-Document-Cn.chm` | CHM | Windows HTML Help 离线入口，未解包 | WS63 | 0-5 |
+| `00.hardware/WS63硬件模组参考设计.rar` | RAR | RAR v5，未解包 | WS63 | 0-2 |
+
+### 3.8 固件、烧录工具和日志
+
+| 原始路径 | 类型 | 主要内容 | 参考价值和限制 |
+| --- | --- | --- | --- |
+| `05-测试固件/01_oled_demo-2026-2-4.fwpkg` | 固件包 | OLED 测试固件 | 可供后续实际烧录，不能替代源码审查 |
+| `05-测试固件/02_buzzer_demo-2026-2-4.fwpkg` | 固件包 | 蜂鸣器测试固件 | 同上 |
+| `05-测试固件/03_aht20_demo-2026-2-4.fwpkg` | 固件包 | AHT20 测试固件 | 同上 |
+| `05-测试固件/04_ldr_demo-2026-2-4.fwpkg` | 固件包 | LDR 测试固件 | 同上 |
+| `05-测试固件/05_light_demo.fwpkg` | 固件包 | 灯测试固件 | 同上 |
+| `05-测试固件/星闪固件烧录说明.doc` | DOC | WPS 文档，8 页；确认含烧录说明文本 | 需兼容办公软件复核页面 |
+| `06-工具包/BurnTool_5.0.39/BurnTool/BurnTool.exe` | EXE | BurnTool 5.0.39 | 当前 Linux 环境未运行 |
+| `06-工具包/BurnTool_5.0.39/BurnTool/configure/` | INI/JLinkScript | 芯片类型、J-Link、烧录参数；WS63 配置含 `CurrentChipTypeId=13` | 具体字段含义需工具版本核实 |
+| `06-工具包/BurnTool_5.0.39/BurnTool/log.txt`、`optLog/*.txt` | TXT | 历史日志，出现 COM4/COM6、成功和失败 17 | 仅历史记录，不能当作当前测试通过证据 |
+| `06-工具包/BurnTool_5.0.39/BurnTool/*.dll` | DLL | Qt、USB、SSL 等运行库 | 工具依赖，不是源码 |
+
+## 4. OCR、待核实和证据等级
+
+### 需要 OCR 的 7 份扫描 PDF
+
+```text
+03-实验手册/00-星闪v102环境搭建(oh_sdk_20250508).pdf
+03-实验手册/01-星闪固件烧录.pdf
+03-实验手册/02-oled屏幕实验.pdf
+03-实验手册/03-buzzer蜂鸣器实验.pdf
+03-实验手册/04-aht20温湿度传感器实验.pdf
+03-实验手册/05-ldr光明电阻实验.pdf
+03-实验手册/06-红绿灯板实验.pdf
+```
+
+这些 PDF 带 `/Encrypt` 且包含大量图片对象，不能把标题或 OCR 前的猜测写成已验证 API、引脚或版本。OCR 结果应放在独立目录，不覆盖原 PDF。
+
+其他待核实项包括：`ws63-Document-Cn.chm` 尚未解包，`WS63硬件模组参考设计.rar` 尚未解包，原理图和板卡手册中的关键引脚尚未逐图人工核对，`.doc` 尚未用兼容办公软件逐页复核。
+
+| 等级 | 定义 | 例子 |
+| --- | --- | --- |
+| A | 已读取源码/构建字段 | `uapi_i2c_master_*`、GPIO15/16、AHT20 `0x38`、bundle 版本 |
+| B | 已从正文读取 | PPTX 的 `osTimer*`、`osMutex*`、`osMessageQueue*`，Combo PDF 章节 |
+| C | 只确认文件存在和主题 | 多数板卡规格书、数据手册、工具指南 |
+| D | 元数据/历史记录 | `.DS_Store`、`.WeDrive`、BurnTool 日志 |
+
+C/D 级资料在正文核实前不得用于确定寄存器、电压范围、SLE 连接数、引脚复用、API 返回值或测试结论。
+
+## 5. 原始文件保留说明
+
+本阶段只新增 `references/INDEX.md`、`docs/REFERENCE_GUIDE.md` 和 `docs/SDK_EXAMPLE_MAP.md`。未删除、移动、重命名、覆盖或修改任何 `references/` 原始文件，样例源码和构建文件保留原目录结构。同步元数据计入 326 个文件的盘点，但不作为技术资料入口。

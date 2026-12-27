@@ -1,0 +1,101 @@
+
+# ==========================================
+# StarFlash Seat - Git Ignore
+# OpenHarmony + WS63 + SLE
+# ==========================================
+
+
+# ------------------------------------------
+# 1. Reference materials
+# 原始参考资料不纳入 Git，仅保留索引
+# ------------------------------------------
+
+/references/*
+!/references/INDEX.md
+
+
+# ------------------------------------------
+# 2. Build outputs
+# 仅忽略项目根目录下的构建输出
+# ------------------------------------------
+
+/out/
+/build/
+/dist/
+
+
+# ------------------------------------------
+# 3. Compiled objects and firmware outputs
+# ------------------------------------------
+
+*.o
+*.a
+*.so
+*.elf
+*.hex
+*.map
+*.bin
+
+
+# ------------------------------------------
+# 4. Logs
+# ------------------------------------------
+
+*.log
+
+
+# ------------------------------------------
+# 5. Python cache and virtual environments
+# ------------------------------------------
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+
+# ------------------------------------------
+# 6. Temporary files
+# ------------------------------------------
+
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+
+# ------------------------------------------
+# 7. IDE configurations
+# ------------------------------------------
+
+.idea/
+
+# VS Code: ignore personal settings,
+# retain shared project configurations
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Codex local state
+.codex/
+
+
+# ------------------------------------------
+# 8. Generated documentation artifacts
+# ------------------------------------------
+
+*.aux
+*.toc
+*.synctex.gz
+
+
+# ------------------------------------------
+# 9. Local environment and secrets
+# ------------------------------------------
+
+.env
+.env.*
+!.env.example
