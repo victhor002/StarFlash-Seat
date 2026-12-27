@@ -51,3 +51,24 @@
 - `docs/DECISIONS_AND_OPEN_QUESTIONS.md`：已确定决策与待确认事项。
 - `docs/REFERENCE_SOURCES.md`：海思与 OpenAI Codex 官方参考资料。
 - `docs/CODEX_FIRST_PROMPT.md`：导入项目后首次发给 Codex 的提示词。
+
+## Git Version Management
+
+Before modifying project files, read:
+
+- docs/PROJECT_VERSIONING.md
+
+Follow its Git workflow and file management rules.
+
+Before starting a task:
+- Check the current branch.
+- Check git status.
+- Preserve all uncommitted user changes.
+
+After completing a task:
+- Report modified, added and deleted files.
+- Report test and build results.
+- Provide a suggested commit message.
+
+Do not commit, push, reset or clean the repository
+without explicit user authorization.
