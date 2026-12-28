@@ -40,15 +40,6 @@
 - 实施时一次完成一个明确阶段，不要擅自跳到下一个阶段。
 - 结束时总结修改文件、运行过的命令、观察到的测试证据、限制与下一步。
 
-## 实验记录与证据管理规范
-- 每次正式构建、烧录、串口启动或硬件外设测试都必须在 `docs/experiments/<编号>_<名称>/` 建立独立实验目录。
-- 实验目录至少包含 `EXPERIMENT.md`。涉及构建时必须保存真实终端输出到 `build.log`，涉及烧录时必须保存烧录工具版本、参数和工具日志，涉及串口验证时必须保存原始串口日志。
-- `EXPERIMENT.md` 必须记录实验目的、日期、工作区 Git 状态、硬件与板卡型号、SDK 与工具链版本、实际命令、配置文件、产物路径、文件大小、SHA-256、测试方法、实际结果、警告与未解决问题。
-- 只能记录实际观察到的结果。构建成功不得表述为烧录成功，烧录成功不得表述为硬件功能验证成功。未执行的步骤必须明确标记为“未执行”或“未验证”。
-- 每个正式实验完成后更新 `docs/EXPERIMENT_LOG.md`，写入实验编号、日期、目标、结果、证据文件路径和限制。
-- 构建产物和原始大型日志默认不纳入 Git。实验文档应记录产物的绝对路径、大小和校验值，必要时将小型、可审查的摘要保存到实验目录。
-- 不得编造构建、烧录、串口、传感器读数、性能指标或测试通过结论。
-
 ## 项目资料索引
 - `README.md`：如何使用这份 Codex 上下文包。
 - `docs/PROJECT_CONTEXT.md`：项目完整背景和本次讨论结论。
@@ -65,19 +56,78 @@
 
 Before modifying project files, read:
 
-- docs/PROJECT_VERSIONING.md
+- `docs/PROJECT_VERSIONING.md`
 
 Follow its Git workflow and file management rules.
 
-Before starting a task:
+### Before Starting a Task
+
 - Check the current branch.
-- Check git status.
-- Preserve all uncommitted user changes.
+- Check `git status`.
+- Check whether the working tree contains uncommitted changes.
+- Preserve all existing user changes.
+- Do not overwrite, discard, reset or mix unrelated changes into the current task.
+- If existing changes may conflict with the task, report the situation and ask the user before proceeding.
 
-After completing a task:
+### During Development
+
+- Keep changes focused on the current task or Phase.
+- Do not modify unrelated files.
+- Do not add SDK directories, build outputs, firmware binaries, caches, temporary files or unrelated reference materials to Git unless explicitly required.
+- Keep source code, project documentation, configuration files and meaningful experiment records under version control.
+- Follow `.gitignore` rules, but ensure that important experiment records are not accidentally excluded.
+- Never report unverified hardware behavior as successful.
+- Keep build, flashing, runtime and hardware test results distinct.
+
+### After Completing a Task
+
 - Report modified, added and deleted files.
-- Report test and build results.
-- Provide a suggested commit message.
+- Report test and build results, including failures and unverified items.
+- Review `git status`.
+- Review `git diff` and `git diff --cached`.
+- Inspect relevant untracked files.
+- Run `git diff --check`.
+- Identify generated artifacts or files that should remain untracked.
+- Provide a suggested commit message when appropriate.
 
-Do not commit, push, reset or clean the repository
-without explicit user authorization.
+### After Completing a Phase
+
+Perform a complete Git review:
+
+- Confirm that all intended source files, configuration files and documentation are accounted for.
+- Confirm that experiment records accurately reflect the actual results.
+- Confirm that no unrelated or generated files are accidentally included.
+- Report whether the Phase is ready for a Git commit.
+- Provide a suggested commit message.
+- Wait for explicit user authorization before committing.
+
+A Phase may contain multiple logically independent commits. Do not force unrelated changes into a single commit.
+
+### Git Safety
+
+Do not execute the following operations without explicit user authorization:
+
+- `git commit`
+- `git push`
+- `git reset`
+- `git clean`
+- Force push
+- Branch deletion
+- History rewriting
+- Any operation that discards or overwrites existing user changes
+
+Never use destructive Git commands as an automatic cleanup or troubleshooting step.
+
+The user is responsible for authorizing commits and pushes. Your responsibility is to inspect changes, preserve repository integrity and provide clear Git operation recommendations.
+
+## 实验记录与证据管理规范
+- 每次正式构建、烧录、串口启动或硬件外设测试都必须在 `docs/experiments/<编号>_<名称>/` 建立独立实验目录。
+- 实验目录至少包含 `EXPERIMENT.md`。涉及构建时必须保存真实终端输出到 `build.log`，涉及烧录时必须保存烧录工具版本、参数和工具日志，涉及串口验证时必须保存原始串口日志。
+- `EXPERIMENT.md` 必须记录实验目的、日期、工作区 Git 状态、硬件与板卡型号、SDK 与工具链版本、实际命令、配置文件、产物路径、文件大小、SHA-256、测试方法、实际结果、警告与未解决问题。
+- 只能记录实际观察到的结果。构建成功不得表述为烧录成功，烧录成功不得表述为硬件功能验证成功。未执行的步骤必须明确标记为“未执行”或“未验证”。
+- 每个正式实验完成后更新 `docs/EXPERIMENT_LOG.md`，写入实验编号、日期、目标、结果、证据文件路径和限制。
+- 构建产物和原始大型日志默认不纳入 Git。实验文档应记录产物的绝对路径、大小和校验值，必要时将小型、可审查的摘要保存到实验目录。
+- 不得编造构建、烧录、串口、传感器读数、性能指标或测试通过结论。
+- SDK 构建产物、固件二进制、缓存和临时文件默认不纳入 Git。
+- 正式实验日志按照 `.gitignore` 规则管理；小型、可审查且具有长期复现价值的日志可以纳入 Git。
+- 大型原始日志默认不纳入 Git，实验文档应记录其存储路径、文件大小和 SHA-256，必要时保留摘要。
