@@ -41,7 +41,11 @@
 # 4. Logs
 # ------------------------------------------
 
+# Ignore ordinary log files
 *.log
+
+# Keep official experiment logs
+!docs/experiments/**/*.log
 
 
 # ------------------------------------------
