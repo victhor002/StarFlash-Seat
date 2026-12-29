@@ -22,6 +22,9 @@
 /out/
 /build/
 /dist/
+/output/
+/near_link_sdk/
+/sdk/
 
 
 # ------------------------------------------
@@ -35,17 +38,21 @@
 *.hex
 *.map
 *.bin
+*.[fF][wW][pP][kK][gG]
+*.obj
+*.img
 
 
 # ------------------------------------------
 # 4. Logs
 # ------------------------------------------
 
-# Ignore ordinary log files
-*.log
-
-# Keep official experiment logs
-!docs/experiments/**/*.log
+# 原始日志仅限本地，公开副本使用 *.public.txt
+*.[lL][oO][gG]
+*.log.*
+/docs/experiments/**/*.txt
+!/docs/experiments/**/*.public.txt
+/docs/experiments/**/raw/
 
 
 # ------------------------------------------
@@ -103,3 +110,10 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+/.local/
+/.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+*.bak

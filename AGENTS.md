@@ -54,6 +54,8 @@
 
 ## Git Version Management
 
+按 GitHub Public 仓库审查。检查实际跟踪状态及待提交内容，尤其是实验日志、绝对路径、板卡照片和固件内嵌信息。凭据、个人信息、未经授权的 SDK、课程原件、固件和工具均留在 Git 外。原始证据本地保存，公开材料使用经审查的摘要或脱敏副本。
+
 Before modifying project files, read:
 
 - `docs/PROJECT_VERSIONING.md`
@@ -126,8 +128,7 @@ The user is responsible for authorizing commits and pushes. Your responsibility 
 - `EXPERIMENT.md` 必须记录实验目的、日期、工作区 Git 状态、硬件与板卡型号、SDK 与工具链版本、实际命令、配置文件、产物路径、文件大小、SHA-256、测试方法、实际结果、警告与未解决问题。
 - 只能记录实际观察到的结果。构建成功不得表述为烧录成功，烧录成功不得表述为硬件功能验证成功。未执行的步骤必须明确标记为“未执行”或“未验证”。
 - 每个正式实验完成后更新 `docs/EXPERIMENT_LOG.md`，写入实验编号、日期、目标、结果、证据文件路径和限制。
-- 构建产物和原始大型日志默认不纳入 Git。实验文档应记录产物的绝对路径、大小和校验值，必要时将小型、可审查的摘要保存到实验目录。
+- 原始日志、绝对路径和原始清单保存在 `.local/experiments/<编号>_<名称>/`。公开实验文档用相对路径，记录大小、SHA-256 和脱敏方式。
 - 不得编造构建、烧录、串口、传感器读数、性能指标或测试通过结论。
 - SDK 构建产物、固件二进制、缓存和临时文件默认不纳入 Git。
-- 正式实验日志按照 `.gitignore` 规则管理；小型、可审查且具有长期复现价值的日志可以纳入 Git。
-- 大型原始日志默认不纳入 Git，实验文档应记录其存储路径、文件大小和 SHA-256，必要时保留摘要。
+- 按 `docs/PROJECT_VERSIONING.md` 第 10 节审查公开摘要或 `*.public.txt`。提交前从仓库根执行 `python3 tools/check_public_files.py --staged`，并人工核对暂存差异。
