@@ -2,20 +2,20 @@
 
 ## 课程 V1.0 进度（2026-12-29）
 
-当前停在 **Phase 3.2 烧录准备**。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
+**Phase 3.2 已通过基线下载、两次复位启动与连续心跳验证。** 单外设实验尚未开始。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
 
 | 阶段 | 状态 | 成果或通过条件 |
 | --- | --- | --- |
 | Phase 1 · SDK 审计 | 文档完成 | [接口、示例和构建树](WS63V102_SDK_AUDIT.md)已定位，具体限制见报告补充。 |
 | Phase 2 · 课程工程规划 | 文档完成 | [技术规格](COURSE_PROJECT_SPEC.md)、[实施计划](COURSE_IMPLEMENTATION_PLAN.md)、[基线计划](BASELINE_BUILD_PLAN.md)和[双板计划](SLE_DUAL_BOARD_TEST_PLAN.md)已建立。 |
 | Phase 3.1 · sdkv102 基线 | 产品构建与打包完成 | [实验 001 复核](BASELINE_BUILD_RESULT.md)识别旧演示和历史依赖。修正 003、004 的失败后，[实验 005](experiments/005_clean_baseline/EXPERIMENT.md)通过 `hb build`、应用入口及包内容核验。 |
-| Phase 3.2 · 烧录与运行 | 仅准备 | [实验 002 准备稿](experiments/002_baseline_flash/FLASH_PREPARATION.md)已核对 HH-D01 规格及 005 包内分区。截图显示 CH340K（COM6）。待确认现场工具、恢复与覆盖授权，取得下载日志和两次复位证据。每次查 `SF-005-01` 和至少 3 条递增心跳。 |
+| Phase 3.2 · 烧录与运行 | 007 两轮通过 | 005 下载后[循环重启](experiments/006_baseline_serial/EXPERIMENT.md)。[007 修正版](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)首次下载[超时](experiments/008_scheduler_fix_flash/EXPERIMENT.md)，下一条操作[成功](experiments/009_scheduler_fix_flash/EXPERIMENT.md)。[010 两轮复测](experiments/010_scheduler_fix_serial/EXPERIMENT.md)各捕获 `SF-007-01` 和心跳 1–6，满足至少 3 条的要求。间隔 4.993–5.023 秒，未见处理器异常或意外重启。 |
 
 ## 课程倒排建议（待实施）
 
 | 建议时间 | 目标与证据 |
 | --- | --- |
-| 12 月 29–31 日 | 已核对底板及主控照片。插拔确认 COM 口，在 BurnTool 断开连接时核对版本、WS63、normal 和 7 项镜像。先确定板上参数与 NV 的保留需求，确认恢复方案和写入范围，授权后留存下载和两次启动日志。同时核对 FSR402B 阻值资料，借万用表、准备电阻。 |
+| 12 月 29–31 日 | 两版基线固件的构建、下载与串口证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。下一项独立任务按[实施计划](COURSE_IMPLEMENTATION_PLAN.md)阶段 C 核对 LDR 通道及 ADC 输入限制。核对 FSR402B 阻值资料，借万用表、准备电阻。 |
 | 1 月 1–3 日 | 基线启动通过后，分项测试 LDR 自动扫描、按键、OLED、LED 和蜂鸣器。确认分压安全后采集 FSR 空载、物品、坐下和离座样本。若电阻或仪表未到位，先测按键与显示，载荷验证单列待办。 |
 | 1 月 4–6 日 | 联调按键预约、签到、暂离、载荷滤波和六态管理。检查预约超时、异常、采样过期与恢复，记录状态变化和实际使用的课程机制。 |
 | 1 月 7–8 日 | 按[课程规格](COURSE_PROJECT_SPEC.md)复查源码、构建、烧录和实测记录。留出 1 月 8 日做断电重启、完整演示彩排和材料核对。 |

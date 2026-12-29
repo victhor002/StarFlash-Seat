@@ -1,6 +1,6 @@
 # 星闪联座基线构建计划
 
-2026-12-29 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。上板另见[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)。
+2026-12-29 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，副本当前源码与产物对应 `SF-007-01`。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
 
 ## 1. 基线目标
 

@@ -11,9 +11,9 @@
 | Phase 1 · SDK 审计 | 已定位 sdkv102 接口和示例。[审计报告](docs/WS63V102_SDK_AUDIT.md) |
 | Phase 2 · 课程规划 | 已形成[技术规格](docs/COURSE_PROJECT_SPEC.md)和[实施计划](docs/COURSE_IMPLEMENTATION_PLAN.md)。仓库尚无座位业务源码。 |
 | Phase 3.1 · 基线构建 | [实验 005](docs/experiments/005_clean_baseline/EXPERIMENT.md) 已通过 `hb build` 和打包。MAP 中唯一的 `app_run` 入口来自项目最小应用，包内标识 `SF-005-01`，已排除实验 001 的旧 OLED 位图。 |
-| Phase 3.2 · 基线烧录与运行验证 | 仅完成[烧录准备](docs/experiments/002_baseline_flash/FLASH_PREPARATION.md)。已核对候选包的 7 项镜像。烧录、复位、串口运行及课程验收待验证。 |
+| Phase 3.2 · 基线烧录与运行验证 | **通过启动与心跳验证。** [实验 007](docs/experiments/007_baseline_scheduler_fix/EXPERIMENT.md)在任务创建与调优先级时加调度锁。[009 下载成功](docs/experiments/009_scheduler_fix_flash/EXPERIMENT.md)后，[实验 010](docs/experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次 RST 均捕获 `SF-007-01` 和心跳 1–6，平均间隔 5.0092 秒，未见循环重启。 |
 
-实物主控为 HiHope HH-D01，规格书标称 4 MB Flash，Windows 截图显示 CH340K（COM6）。下一步确认串口随插拔变化，核对 BurnTool 设置、镜像清单和板上数据保留需求。确认恢复方案与覆盖授权后，分别记录下载结果和两次复位后的启动标识、递增心跳。[实验总表](docs/EXPERIMENT_LOG.md)
+实物主控为 HiHope HH-D01，规格书标称 4 MB Flash。CH340K（COM6）下载用 921600，启动日志用 115200、8N1、无流控。005 的初始化读异常、007 首次下载超时及后续成功分别留档。启动日志仍有早期 Flash、IRQ、LittleFS 和任务参数报错，持久化与外设功能待验证。[实验总表](docs/EXPERIMENT_LOG.md)
 
 ## 课程 V1.0
 

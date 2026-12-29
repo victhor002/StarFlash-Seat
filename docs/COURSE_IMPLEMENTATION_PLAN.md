@@ -1,7 +1,7 @@
 # 星闪联座课程作业 V1.0 工程实施计划
 
 更新时间：2026-12-29
-计划状态：最小应用已编译和打包，烧录与运行仅完成准备。业务目录与任务仍为设计，当前阶段以[路线图](ROADMAP.md)为准。
+计划状态：修正版 `SF-007-01` 已通过 Phase 3.2 两次复位和连续心跳验证。业务目录与任务仍为设计，当前阶段以[路线图](ROADMAP.md)为准。
 
 ## 1. 实施原则
 
@@ -116,7 +116,7 @@ Phase 3.1 有[原生对照 001](experiments/001_baseline_build/EXPERIMENT.md)和
 
 ### Phase 3.2：基线烧录与运行
 
-先按[烧录准备稿](experiments/002_baseline_flash/FLASH_PREPARATION.md)审定固件、板型、备份及覆盖范围。授权后分别验证下载和串口持续运行，再进入单外设实验。
+按[烧录准备稿](experiments/002_baseline_flash/FLASH_PREPARATION.md)审定固件、板型、备份及覆盖范围。[实验 002](experiments/002_baseline_flash/EXPERIMENT.md)下载成功，[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)发现初始化读异常。[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)修正版的两条下载记录见 008、009。[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次复位均见启动标识和连续心跳 1–6，未复现循环重启。系统告警单独跟踪。
 
 ### 阶段 C：单外设实验
 

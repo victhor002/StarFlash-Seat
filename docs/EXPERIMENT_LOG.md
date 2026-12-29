@@ -2,12 +2,18 @@
 
 本文件只登记已经执行并保存证据的正式实验。未执行的烧录、串口启动和硬件功能验证不计入构建成功结论。
 
-编号 002 预留给[基线烧录](experiments/002_baseline_flash/FLASH_PREPARATION.md)。当前候选固件来自实验 005，标识 `SF-005-01`。
+实验 002 沿用预留编号。005 构建后依次执行 002 烧录和 006 串口验证。007 修正后构建 `SF-007-01`，同一 BurnTool 会话的两条下载记录分别编号 008、009，随后 010 复测启动。一次授权与两条工具记录的差异见 [D-018](DECISIONS_AND_OPEN_QUESTIONS.md)。
 
 | 编号 | 日期 | 实验 | 实际结果 | 证据目录 | 限制 |
 | --- | --- | --- | --- | --- | --- |
 | 001 | 2026-12-28 | WS63V102 `ws63-liteos-app` 原生基线构建 | 构建命令退出码 0，ELF、MAP 和 FWPkg 均生成 | `docs/experiments/001_baseline_build/` | 未烧录，未采集串口启动日志，未进行硬件运行验证 |
+| 002 | 2026-12-29 | HH-D01 烧录 005 全包 | BurnTool 5.0.39，COM6、921600、normal，7 项，21:34:30–21:35:12，工具报告成功 | [实验 002](experiments/002_baseline_flash/EXPERIMENT.md) · [镜像清单](experiments/002_baseline_flash/FLASH_PREPARATION.md) | 已存操作日志、主日志与截图。未回读 Flash，启动见 006 |
 | 003 | 2026-12-29 | 隔离副本首次 `hb build` | 退出 255，任务函数缺返回语句，应用编译失败 | [实验 003](experiments/003_clean_baseline/EXPERIMENT.md) | 未生成应用库或固件包 |
 | 004 | 2026-12-29 | 修正返回值并检查 SDK 链接 | 退出 255，应用已归档，缺 `libfsmanager_static.a`，链接清单还引用旧 OLED 库 | [实验 004](experiments/004_clean_baseline/EXPERIMENT.md) | 未生成应用 ELF、MAP 或固件包 |
-| 005 | 2026-12-29 | 最小应用产品构建及静态核验 | 退出 0，547/547，入口指向项目应用，两处 FWPkg 一致 | [实验 005](experiments/005_clean_baseline/EXPERIMENT.md) · [校验清单](experiments/005_clean_baseline/artifacts.sha256) | 保留 SDK 警告，未烧录，串口和硬件待验证 |
+| 005 | 2026-12-29 | 最小应用产品构建及静态核验 | 退出 0，547/547，入口指向项目应用，两处 FWPkg 一致 | [实验 005](experiments/005_clean_baseline/EXPERIMENT.md) · [校验清单](experiments/005_clean_baseline/artifacts.sha256) | 保留 SDK 警告，后续烧录见 002 |
+| 006 | 2026-12-29 | 005 下载后两轮串口启动 | COM6、115200、8N1。两轮各 35.014 秒，均在初始化调度检查时发生读异常并重启，启动标识和心跳均为 0 | [实验 006](experiments/006_baseline_serial/EXPERIMENT.md) | 验收失败，已留存原始字节和时间戳。复位按键时刻未单独采集 |
+| 007 | 2026-12-29 | 启动时加调度锁并构建 `SF-007-01` | `hb build` 退出 0，547/547。入口三条路径模拟检查通过，前六项镜像与 005 一致，签名应用增加 64 字节 | [实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md) · [校验清单](experiments/007_baseline_scheduler_fix/artifacts.sha256) | 未独立验签。后续下载见 008、009 |
+| 008 | 2026-12-29 | 007 首次下载 | COM6、921600，22:07:38–22:08:12，失败，错误码 14。窗口提示 `Wait SELoader ACK overtime` | [实验 008](experiments/008_scheduler_fix_flash/EXPERIMENT.md) | 可能部分写入，具体扇区及超时根因未知 |
+| 009 | 2026-12-29 | 007 第二条下载记录 | COM6、921600，22:08:25–22:08:57，7 项，BurnTool 报告成功 | [实验 009](experiments/009_scheduler_fix_flash/EXPERIMENT.md) | 触发方式未确认，未回读 Flash |
+| 010 | 2026-12-29 | 007 两次 RST 串口复测 | COM6、115200、8N1，两轮各 1 条启动标识、连续心跳 1–6，10 个间隔均值 5009.2 ms，未见循环重启 | [实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md) | 启动及心跳通过。早期 Flash、IRQ、LittleFS 和任务参数错误待查 |
 

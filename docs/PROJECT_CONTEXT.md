@@ -2,7 +2,7 @@
 
 更新时间：2026-12-29
 
-状态：课程 V1.0 单板优先。[实验 005](experiments/005_clean_baseline/EXPERIMENT.md)已在独立副本通过 `hb build`，最小应用标识为 `SF-005-01`。Phase 3.2 仅完成准备，烧录、串口启动、业务实现与硬件验收待开展。[路线图](ROADMAP.md)
+状态：课程 V1.0 单板优先。Phase 3.2 已通过启动与心跳验证。`SF-005-01` 在[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)中循环重启。[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)加调度锁后构建 `SF-007-01`，[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次复位均捕获启动标识和连续心跳 1–6。启动告警已登记，外设待独立验证。[路线图](ROADMAP.md)
 
 ## 1. 项目名称
 
