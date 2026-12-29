@@ -37,7 +37,7 @@ cd ~/near_link_sdk/device/soc/hisilicon/ws63v100/sdkv102
 python3 build.py -c ws63-liteos-app
 ```
 
-构建完整终端输出保存在本目录的 `build.log`。命令退出码为 `0`。
+完整输出保存在本地，公开副本见 [build.public.txt](build.public.txt)。命令退出码为 `0`。
 
 ## 4. 工具链与配置证据
 
@@ -59,7 +59,7 @@ CMake 缓存记录了 `SDK_VERSION="1.10.102"`、`TARGET_COMMAND=ws63-liteos-app
 
 ## 5. 构建产物
 
-| 产物 | 绝对路径 | 大小 | SHA-256 |
+| 产物 | 路径（~ 为用户主目录） | 大小 | SHA-256 |
 | --- | --- | ---: | --- |
 | ELF | `~/near_link_sdk/device/soc/hisilicon/ws63v100/sdkv102/output/ws63/acore/ws63-liteos-app/ws63-liteos-app.elf` | 17,361,856 bytes | `1676524041c74321a8232c7d7fafbe1493d22e4198b72af633a9f7b20584d8a9` |
 | MAP | `~/near_link_sdk/device/soc/hisilicon/ws63v100/sdkv102/output/ws63/acore/ws63-liteos-app/ws63-liteos-app.map` | 7,965,885 bytes | `bbdecffb4451f98278e27816dca924004aca037c8f63f4b9b172b7e4469a0cc4` |
@@ -112,8 +112,15 @@ CMake 缓存记录了 `SDK_VERSION="1.10.102"`、`TARGET_COMMAND=ws63-liteos-app
 
 ## 9. 证据文件
 
-- `~/projects/StarFlash-Seat/docs/experiments/001_baseline_build/EXPERIMENT.md`
-- `~/projects/StarFlash-Seat/docs/experiments/001_baseline_build/build.public.txt`
-- `~/projects/StarFlash-Seat/docs/EXPERIMENT_LOG.md`
-- `~/projects/StarFlash-Seat/docs/BASELINE_BUILD_RESULT.md`
+- `docs/experiments/001_baseline_build/EXPERIMENT.md`
+- `docs/experiments/001_baseline_build/build.public.txt`
+- `docs/EXPERIMENT_LOG.md`
+- `docs/BASELINE_BUILD_RESULT.md`
 
+
+本地原件位于 `.local/experiments/001_baseline_build/`，含原始实验记录、校验清单和日志。公开日志将主目录替换为 `~`，去除行末空白，保留行号。公开校验清单的路径相对 `~/near_link_sdk`。
+
+| 日志 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| 本地 build.log | 158774 | 372cb0a408cc0ec8de3c3023951fbba495057be07bbc15432eb28ed5a527d568 |
+| 公开 build.public.txt | 157093 | eb8810e4a112b7ab1fa4f0b3ff481741b3657c150081328473ae5885aa523686 |
