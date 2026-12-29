@@ -2,13 +2,19 @@
 
 首次准备 2026-12-28，接管复核 2026-12-29
 
-候选为[实验 005](../005_clean_baseline/EXPERIMENT.md)的 `SF-005-01`。已核对包内容，板型、Flash、恢复方案及具体写入授权待确认。烧录、复位、串口启动和恢复操作均未执行。实际实验另记。
+候选为[实验 005](../005_clean_baseline/EXPERIMENT.md)的 `SF-005-01`。已核对 HH-D01 实物照片、厂商标称容量及包内分区。待确认实际端口、工具设置、板上数据保留需求、恢复方案及具体写入授权。烧录、复位、串口启动和恢复操作均未执行。实际实验另记。
 
 ## 结论
 
 实验 001 是带旧 OLED 演示的[历史对照](../../BASELINE_BUILD_RESULT.md)。实验 005 的全量包与之同名，按[校验清单](../005_clean_baseline/artifacts.sha256)识别。下文仅对应实验 005。换包后须按实际文件重新登记。
 
-用户曾在 Windows 识别到 COM6。端口可能变化，现场通过设备管理器核对插拔前后变化，使用实际对应端口。先确认主板、Flash、恢复方案和允许覆盖的范围，再由用户授权。
+2026-12-29 用户补图确认主板背面为 `HiHope HH-D01`，正面有 Type-C、RST 和 USER。设备管理器截图显示 `USB-SERIAL CH340K (COM6)`，COM4、COM5 为蓝牙串口。照片和设备截图仅做本地核对。[硬件资料](../../HARDWARE_BUDGET.md)
+
+### 下一步 · 断开工具连接时核对
+
+1. 仅接主控，保持 BurnTool 断开。用设备管理器确认拔掉 USB 时哪项消失，插回后以重新出现的 CH340K 端口为准。
+2. 查看 BurnTool 的 Help 版本，关闭 Auto burn，核对 `Option → Change chip → WS63`、实际 COM 和 `Setting → Settings` 的下载速率。套件目录标注 5.0.39，历史下载速率为 921600。控制台另用 115200 起测。
+3. 在 Select file 中选择已复核 SHA-256 的 005 全量包。检查 Erase Mode 为 normal，查看 7 项镜像、地址、大小和勾选状态，保留主界面和 Settings 截图。此时停在未连接状态，等待核对恢复方案和授权。Connect、Send file、Export、Erase all、复位和实际写入留到相应授权后执行。
 
 ## 已从 SDK 与工具资料确认
 
@@ -47,10 +53,10 @@ SDK 签名流程生成镜像并打入 FWPkg。签名未独立验证，与实物�
 
 ### Flash 与分区证据
 
-- 本次构建使用 SDK 的 `ws63` board target。项目产品目录为 `vendor/hihope/nearlink_dk_3863`。用户补图可确认[扩展底板](../../HARDWARE_BUDGET.md)丝印 `HiSpark_WiFi_IoT_EXB_3863_V0`。还需核对带 Type-C 接口的独立主控正反面、修订和 Flash 容量依据。
+- 产品 `nearlink_dk_3863` 使用 `ws63` target。HH-D01 规格说明书 V03 第 5–7 页列出 4 MB 内嵌 Flash、HH-SPARK_WS63E 模组与 CH340K。HH-D01 使用说明书第 14–15 页指定 BurnTool 选择 WS63，控制台波特率 115200。SDK 板级 `device/board/hihope/nearlink_dk_3863/README_zh.md` 也给出相同配置。
 - SDK `flash_config_info.c` 列出的具体 Flash profile 是 GigaDevice GD25Q32、4 MiB，另有 unknown profile、512 KiB。`memory_config_common.h` 同时定义了从 `0x200000` 开始、长度 8 MiB 的映射区域。它们是 SDK 配置证据，不是当前实物 Flash 的识别结果。
-- FWPkg 中最高的 NV 地址字段为 `0x5FC000`。SDK 的 `FLASH_START` 为 `0x200000`，按该映射换算偏移为 `0x3FC000`。实际兼容性仍取决于板上 Flash 型号及启动配置。
-- `middleware/chips/ws63/partition/partition_porting.c` 的 `g_image_path` 为空数组。本次可确认的是生成包内的镜像地址 metadata，不能从该文件确认完整的实物产品分区布局。
+- 按 `middleware/utils/partition/partition.c`、`partition_info.h` 和 `middleware/chips/ws63/partition/include/partition_resource_id.h` 解读 005 的 `root_params_sign.bin`。偏移 `0x380` 后的 1,024 字节与本轮 `output/ws63/acore/param_bin/params.bin` 一致。分区标记 `0x4B87A54B`、16 项、表偏移 `0x20`。`CONFIG_PARTITION_FEATURE_SUPPORT=1`，运行时 NV 地址读取见 `middleware/utils/nv/nv_storage_lib/nv_update.c` 的 `kv_update_init`。
+- 对 6 个类型 1 镜像逐一验证地址等于 `0x200000 + 分区偏移`，文件大小不超过 Burn Size，Burn Size 不超过分区长度。类型 0 为 Loader，单列。应用分区 `0x20` 偏移 `0x30000`、长度 `0x240000`，可容纳 `0x148B80` 字节的签名应用。NV 分区 `0x10` 偏移 `0x3FC000`、长度 `0x4000`，末端为 `0x400000`（不含），与标称 4 MB 容量相符。此处核验的是候选包，板上现有分区、数据及 Flash ID 尚未读取。
 
 ## 实验 005 日志与历史对照
 
@@ -61,11 +67,11 @@ SDK 签名流程生成镜像并打入 FWPkg。签名未独立验证，与实物�
 
 ## 恢复准备与授权范围
 
-1. 记录主板正反面、模组、修订和 Flash 容量来源。内嵌或屏蔽罩下的 Flash 可用对应厂商规格交叉确认。套件目录下 HH-D02_V03 参考图标有 WS63E，实物匹配前不能据此套用引脚或容量。
+1. 演示恢复候选为本地 `references/ws63星闪智能家居套件/05-测试固件/01_oled_demo-2026-2-4.fwpkg`，1,509,672 字节，SHA-256 为 `f651f27d234cab9c5ce8f8293d4c0a0e18f27b94abf1d0ebfd75447f709ecadd`。历史日志记录同名包在 COM6 烧写成功。复算套件 5 个测试包的包头 CRC16，均通过。与 005 逐项比较，差异均限于应用项。当前实板的恢复能力待验证。
 2. 确认需要保留的板级参数与 NV。定位同板可用的恢复包，保存路径、大小、SHA-256 和来源。普通演示包无法恢复板上个性化 NV。需要导出时先核对板型、分区范围和工具支持，另行授权后才加载 loader，关闭 Auto burn，按手册 `Export` 导出并核对长度和校验值。备份仅存本地，恢复能力须单独验证。
 3. 对照清单确认覆盖启动镜像、应用和 NV 的影响。NV 项的文件大小为 `0x1000`，Burn Size 为 `0x4000`。即使采用 normal 也需按包内擦除范围评估。若必须保留的数据没有可行恢复路径，暂停写入。
 
-## BurnTool 操作准备（授权后执行）
+## BurnTool 操作（写入须另行授权）
 
 工具位于本地 `references/ws63星闪智能家居套件/06-工具包/BurnTool_5.0.39/BurnTool/BurnTool.exe`。2026-12-29 从随附 `00-芯片手册/01.software/tools/WS63V100 BurnTool工具 使用指南_01.pdf` 读取第 1.1、1.3、2.3 节。该指南为 2024-04-10 的 01 版，实际软件版本通过 Help 核对。
 
@@ -79,7 +85,7 @@ SDK 签名流程生成镜像并打入 FWPkg。签名未独立验证，与实物�
 
 ## 串口与启动验证
 
-- 以下 COM6 仅作历史端口示例，全部替换为现场已确认的实际端口。
+- 以下 COM6 来自本次设备管理器截图，操作时以插拔核对后的实际端口为准。
 - SDK target 的 console 配置是 115200、parity `N`、`stop_bit` 为 `0`。构建生成的 `mconfig.h` 还显示 `DEBUG_UART=0`、debug UART 115200，以及 `LOG_UART=1`、log UART 921600。SDK UART 实现使用 8 data bits、no parity、1 stop bit。
 - 启动监视先在 Windows 串口工具选 COM6、115200、8N1、无硬件流控。若输出为空或乱码，关闭端口后用 COM6、921600、8N1 再检查。SDK 有两个 UART 速率配置，实物 USB-UART 与 UART0/UART1 的连线对应关系尚未从当前资料确认。`CONFIG_DYNAMIC_UART_ID_BINDDING` 允许 debug UART bus ID 从 NV 读取，烧录包中的 NV 和板上串口接线都可能影响 COM6 实际看到的通道。
 - `application/ws63/ws63_liteos_application/main.c` 第 225、245–256 行显示 app 任务先等待 100 tick，再循环等待 1000 tick 并打印 `[SYS INFO] mem: used:... free:... log: drop/all[...]`。构建生成的 `kernel/liteos/liteos_v208.5.0/menuconfig/include/menuconfig.h` 第 37 行为 100 tick/s。据此预计任务开始后约 11 秒出现首条，随后约每 10 秒一条。仅作持续运行判据，实际时间和输出通道待测。
@@ -102,13 +108,12 @@ SDK 签名流程生成镜像并打入 FWPkg。签名未独立验证，与实物�
 
 ## 仍需现场确认
 
-- 开发板主板准确型号、PCB 修订和 WS63 芯片/模组标识，与 `ws63` SDK target 的对应关系。
-- Flash 型号和容量证据，是否匹配 SDK 提供的 Flash profile。
-- 当前 Windows 端口、921600 下载适用性以及 USB-UART 对应关系。
+- 主板型号和容量已有照片及规格书依据。PCB 修订和 Flash ID 如有实物或工具证据再登记，手册版本与 PCB 修订单独记录。
+- 现场端口、921600 下载适用性、USB-UART 实际输出，以及板上需要保留的设置、校准或其他数据。
 - 对照最终包逐项确认允许写入的应用、启动镜像、参数与 NV 范围，以及擦除模式。旧演示的保留决定仅涉及应用内容，硬件写入待授权。
 - Windows 上 BurnTool About/标题显示的实际版本，以及工具界面显示的 WS63 profile、擦除设置和镜像清单。
 
-在上述板卡与 Flash 核对完成、覆盖范围确认之前，本阶段停留在烧录准备。烧录和串口启动实验将在用户确认后单独记录。
+烧录与串口启动实验将在用户确认写入范围及恢复方案后单独记录。
 
 ## 证据路径
 

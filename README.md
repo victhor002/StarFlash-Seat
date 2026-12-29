@@ -13,7 +13,7 @@
 | Phase 3.1 · 基线构建 | [实验 005](docs/experiments/005_clean_baseline/EXPERIMENT.md) 已通过 `hb build` 和打包。MAP 中唯一的 `app_run` 入口来自项目最小应用，包内标识 `SF-005-01`，已排除实验 001 的旧 OLED 位图。 |
 | Phase 3.2 · 基线烧录与运行验证 | 仅完成[烧录准备](docs/experiments/002_baseline_flash/FLASH_PREPARATION.md)。已核对候选包的 7 项镜像。烧录、复位、串口运行及课程验收待验证。 |
 
-下一步核对带 Type-C 接口的独立主控、Flash、恢复方案、Windows 实际端口、擦除及覆盖范围。授权上板后，分别记录下载结果和两次复位后的启动标识、递增心跳。正式实验见[实验总表](docs/EXPERIMENT_LOG.md)。
+实物主控为 HiHope HH-D01，规格书标称 4 MB Flash，Windows 截图显示 CH340K（COM6）。下一步确认串口随插拔变化，核对 BurnTool 设置、镜像清单和板上数据保留需求。确认恢复方案与覆盖授权后，分别记录下载结果和两次复位后的启动标识、递增心跳。[实验总表](docs/EXPERIMENT_LOG.md)
 
 ## 课程 V1.0
 
