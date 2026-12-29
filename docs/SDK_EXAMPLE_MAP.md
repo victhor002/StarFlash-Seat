@@ -1,15 +1,16 @@
 # 官方 API 与实验示例对应关系
 
-这份表用于从课程资料迁移到 WS63V100 SDK V102 风格工程。路径均相对于仓库根目录。`适配风险` 描述资料之间的 API 代际或芯片差异，不能省略编译和上板验证。
+本表的阶段数字沿用[资料指南](REFERENCE_GUIDE.md)的分类与路径简写。正式目标为外部 sdkv102，当前进度见[路线图](ROADMAP.md)。适配风险需通过编译和上板验证。
 
 ## API 映射表
 
 | 能力 | API/符号 | 已读取示例 | 芯片/SDK 证据 | 阶段 | 适配风险 |
 | --- | --- | --- | --- | --- | --- |
 | 构建 | `hb build`、GN/Ninja、`BUILD.gn`、`bundle.json` | `课件/3.1`、`3.2`、`3.3`；`04-参考源代码/wifi-iot/` | WS63 工程 `BUILD.gn` 路径含 `device/soc/hisilicon/ws63v100/sdkv102/`，依赖 `liteos_m` | 0-1 | 课程目标名和产品配置不是 WS63 工程模板 |
-| 烧录 | BurnTool、`.fwpkg` | `05-测试固件/*.fwpkg`、`星闪固件烧录说明.doc`、`06-工具包/BurnTool_5.0.39/` | 工具含 WS63 配置，`config_chip_type_ws63.ini` 含 `CurrentChipTypeId=13` | 1 | Linux 环境未运行 Windows 工具，历史日志不是本次证据 |
+| 烧录 | BurnTool、`.fwpkg` | [基线准备稿](experiments/002_baseline_flash/FLASH_PREPARATION.md) | 工具 WS63 配置 `CurrentChipTypeId=13` | 1 | 核对实物、候选包、备份及擦除模式，历史日志仅供参考 |
 | GPIO 输出 | `uapi_gpio_*` | `library/sensor/light/light.c`、`app/05_light_demo/` | 源码使用 GPIO pin 11 | 2 | pin 只对示例板/工程有效，需核对原理图和 pin mux |
 | GPIO 输入 | 课程 GPIO API | `课件/5.2 GPIO按键输入-1/2.pptx` | Hi3861/Pegasus 课程语境 | 2 | 不能直接替换为 WS63 `uapi_gpio_*`，中断参数需重查 |
+| 按键预约与签到 | `uapi_gpio_set_dir`、`uapi_gpio_get_val` | `sdkv102/include/driver/gpio.h`，`vendor/hihope/nearlink_dk_3863/ws63_sample/07_gpiobutton` | 示例 README 写核心板 USER 键 GPIO5，`button_example.c` 第 26 行定义 13，`BUILD.gn` 引用旧 `sdk/` | 2 | 示例引脚不可照搬，先核实[显示板按键共用信号](HARDWARE_BUDGET.md)与输入门限 |
 | PWM | `uapi_pwm_*` | `library/sensor/buzzer/buzzer.c`、`app/02_buzzer_demo/` | PWM pin 9、channel 1 | 2 | 频率、占空比、pin mux 和有效电平需实测 |
 | PWM 课程示例 | `hi_pwm.h`、`hi_io.h`、`iot_gpio.h` | `课件/样例源码/pwm_music.c`、`课件/5.3*` | Hi3861/Pegasus 语境 | 2 | 不能当作 WS63 V102 官方示例 |
 | I2C 初始化 | `uapi_pin_set_mode`、`uapi_i2c_master_init` | `library/easy_tool/easy_i2c/easy_i2c.c/.h` | I2C bus 1、GPIO15/16、100000 | 2-3 | 参数类型、时钟单位和返回值需按当前头文件核对 |
@@ -27,9 +28,9 @@
 | 互斥锁 | `osMutexNew/Acquire/Release/GetOwner` | `课件/4.5 互斥锁管理.pptx`、`课件/样例源码/mutex.c` | CMSIS-RTOS2 课程和源码 | 4 | 共享资源范围需业务设计，不能机械加锁 |
 | 信号量 | CMSIS-RTOS2 semaphore API | `课件/4.6 信号量管理.pptx`、`semp.c`、`semp_basic.c` | 生产者消费者和计数信号量 | 4 | 头文件和超时单位需按 SDK 确认 |
 | 消息队列 | `osMessageQueueNew/Put/Get` | `课件/4.7 消息队列管理.pptx`、`message.c` | FIFO、容量、消息大小、计数 | 4-6 | 消息结构、队列满策略和优先级需自行定义 |
-| NFC | FM11NC08 资料和原理图 | `01-电路原理图/HiSpark_WiFi_IoT_NFC_VER.A.pdf`、`02-数据手册/...NFC.../` | 芯片资料和板卡原理图，未确认 WS63 驱动源码 | 2、5 | 没有已确认的 NFC `uapi_*` 示例，接口需核验 |
+| NFC | FM11NC08I 参考图、FM11NC08 手册 | `01-电路原理图/HiSpark_WiFi_IoT_NFC_VER.A.pdf`、`02-数据手册/...NFC.../` | I²C 通道芯片，默认 7 位地址 `0x57` 可配置 | 2、5 | 实物、对端、主动读卡能力及 WS63 驱动待核验 |
 | SLE AT 流程 | AT 命令和建链流程 | `00-芯片手册/AT指令建链传输数据流程1.1.pdf`、`WS63V100 AT命令 使用指南*.pdf`、`document/HH-*/` | WS63 文档集合，版本待核实 | 5 | AT 流程不能直接当作应用层 SLE API |
-| SLE 应用 API | 当前未发现已确认的 `uapi_*` C 示例 | `references` 中未定位到可确认 SLE 源码 | 需实际 WS63 SDK/API 文档 | 5 | 不得编造函数名，先定位官方头文件和双端示例 |
+| SLE 应用 API | `enable_sle`、`sle_start_seek`、`ssapc_write_req`、`ssaps_notify_indicate` | `sdkv102/application/samples/bt/sle/` 的 UUID 与 speed 两组 Client/Server | `include/middleware/services/bts/sle/` | 5 | UUID Client 需补通知回调，双板链路待测 |
 | Wi-Fi STA/AP | `ConnectToHotspot`、`StartHotspot` 等 | `课件/样例源码/easy_wifi/`、`课件/8.1-8.4` | OpenHarmony Wi-Fi Lite 课程封装 | 可选 | 首版通信目标是 SLE，EasyWiFi 不能替代 SLE |
 
 ## WS63 示例源码树
@@ -56,11 +57,10 @@ references/ws63星闪智能家居套件/04-参考源代码/wifi-iot/
 
 ## 推荐验证顺序
 
-1. 在不接传感器的情况下构建工程并确认串口启动。
-2. 烧录 `01_oled_demo` 或 `05_light_demo`，确认供电、烧录和 GPIO 基本链路。
-3. 验证 OLED 的 GPIO15/16、I2C bus 1 和 `0x3C`，再验证 AHT20 的 `0x38`。
-4. 验证 LDR ADC channel 2，记录原始值、分压、输入电压和采样时间。
-5. 再引入 CMSIS-RTOS2 任务、队列、定时器和故障状态。
-6. 使用两台实际兼容的 SLE 设备验证发现、建链、数据帧、心跳、断链和重连，再连接座位状态机。
+1. 完成 Phase 3.2 的固件内容审查、授权烧录和串口验证。
+2. 验证 LDR 自动扫描和采样新鲜度。当前 V154 手动实现固定返回 0。FSR 先验证分压，记录单位、未滤波读数与时间。
+3. 依次验证 OLED、GPIO/LED、PWM 蜂鸣器和按键，核对总线、引脚和有效电平。
+4. 单板通过 OSAL 实现业务协同，软件定时器以信号量唤醒任务后再入队。CMSIS-RTOS2 用于课程对照。
+5. 按条件验证 NFC 交互和 SLE 双板收发。双板通过后再接入座位事件队列。
 
 每一步都保存构建命令、SDK 版本、板卡型号、固件文件名、串口日志和实际结果。任何未核对的 API、引脚、电压、地址或 SLE 连接能力都标记为待确认。

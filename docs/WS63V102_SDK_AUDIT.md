@@ -1,7 +1,18 @@
 # WS63V102 SDK 技术审计报告
 
+## 2026-12-29 复核补充
+
+以下第 1–13 节为 2026-12-27 的审计快照。当前有一块主控，课程路径与实验进度见[路线图](ROADMAP.md)。下列复核更新早期判断。
+
+- **构建**。实验 001 原生构建沿用既有产品库，含旧 OLED 演示和使用过 `sdk/`、`sdkv100/` 的 I²C 适配层。实验 005 在独立副本以 `hb build` 重新生成产品库，核对的输入中未见旧 SDK 路径，唯一 `app_run` 注册来自项目应用。[来源与 MAP 复核](BASELINE_BUILD_RESULT.md)
+- **ADC**：生成的 `mconfig.h` 第 28–30 行启用 `CONFIG_ADC_USING_V154` 和自动扫描。`drivers/drivers/driver/adc/adc.c` 第 298–303 行的手动采样转调 HAL，`drivers/drivers/hal/adc/v154/hal_adc_v154.c` 第 342 行附近的手动实现固定返回 0。不能凭 API 声明选用该路径。
+- **采样时序与单位**：同一 HAL 第 240–283、298–317、325–340 行显示中断收集 FIFO 数据，关闭通道时换算电压并触发回调。该实现忽略扫描配置参数，不能仅凭 `freq` 推导采样周期。`adc_demo_inc.c` 以 mV 打印。后续须测试有效样本、发生时间和量纲，禁止把换算常量当作引脚安全上限。
+- **OSAL**：`kernel/osal/include/msgqueue/osal_msgqueue.h` 第 68、72、107、110 行禁止在中断或软件定时器回调中读写队列。`kernel/osal/include/semaphore/osal_semaphore.h` 第 157–165 行允许 `osal_sem_up` 唤醒任务。`kernel/osal/src/liteos/osal_timer.c` 使用 `LOS_SWTMR_MODE_NO_SELFDELETE`，内核 `los_swtmr.h` 将其定义为单次定时器。周期使用须核对任务侧重启和超时策略。
+- **NFC**：套件 VER.A 参考图 U1 标注 FM11NC08I，厂商手册描述其通道/标签角色、CSN 及可配置的 7 位地址。外部实体卡读取与套件适配驱动待核实。[资料与章节](REFERENCE_GUIDE.md)
+- **SLE**：四个示例目录及配置仍在。`sle_ssap_client.h` 第 454 行有 `notification_cb`，UUID Client 示例第 199–204 行未登记该回调。双端实验需补齐接收证据。
+
 审计日期：2026-12-27  
-审计范围：~/near_link_sdk、references/、现有索引和已有 out 构建产物  
+审计范围：~/near_link_sdk、references/、现有索引和已有 out 构建产物
 执行方式：只读检查。未修改 SDK、业务源码、构建配置、系统 PATH 或原始资料。未执行完整业务构建、硬件烧录或硬件测试。
 
 ## 1. 证据等级

@@ -1,11 +1,11 @@
 # 星闪联座课程作业 V1.0 工程实施计划
 
-更新时间：2026-12-28
-计划状态：仅规划，尚未修改 SDK、业务源码或构建配置
+更新时间：2026-12-29
+计划状态：最小应用已编译和打包，烧录与运行仅完成准备。业务目录与任务仍为设计，当前阶段以[路线图](ROADMAP.md)为准。
 
 ## 1. 实施原则
 
-- 正式目标 SDK 为 `~/near_link_sdk` 中 `device/soc/hisilicon/ws63v100/sdkv102`。
+- 课程产品工作副本为 `~/near_link_sdk_starflash`，正式目标 SDK 为其中的 `device/soc/hisilicon/ws63v100/sdkv102`。
 - 本仓库保存星闪联座的规范、业务源码和测试记录，SDK 继续独立管理。
 - 每次只推进一个可验证阶段，先得到实验日志，再进入集成。
 - 业务任务与传感器、SLE、显示驱动分层。`Seat_Manager_Task` 是座位状态唯一写入者。
@@ -22,16 +22,17 @@
 - sdkv102 使用 LiteOS 208.5.0，提供 `sle_uuid_client`、`sle_uuid_server`、ADC、GPIO、I2C、PWM 和 timer 样例。
 - sdkv102 的目标名为 `ws63-liteos-app`，其输出目录、ELF、MAP 和 FWPkg 路径已有配置记录。
 
-### 2.2 两套树的差异与混用风险
+### 2.2 SDK 目录与混用风险
 
-SDK 根目录同时存在：
+原树 `~/near_link_sdk` 同时存在以下目录，工作副本只复制其中的 sdkv102。
 
 ```text
+device/soc/hisilicon/ws63v100/sdk
 device/soc/hisilicon/ws63v100/sdkv100
 device/soc/hisilicon/ws63v100/sdkv102
 ```
 
-两者位于相同的 SoC 目录名下，不能仅凭 `ws63v100` 判断 SDK 版本。当前产品 `vendor/hihope/nearlink_dk_3863/config.json` 的 `third_party_dir` 仍写着 sdkv100 风格路径，`device/soc/hisilicon/ws63v100/BUILD.gn` 又通过 `enable_soc_his_sdkv100` 选择 sdkv102 或旧 `sdk` 目标。已有 `out` 目录也不能单独证明最后一次构建使用了 sdkv102。
+三个目录同属 `ws63v100`。产品 `vendor/hihope/nearlink_dk_3863/config.json` 的 `third_party_dir` 仍指向 sdkv100，`device/soc/hisilicon/ws63v100/BUILD.gn` 通过 `enable_soc_his_sdkv100` 选择 sdkv102 或旧 `sdk` 目标。
 
 混用会造成以下风险：
 
@@ -40,7 +41,7 @@ device/soc/hisilicon/ws63v100/sdkv102
 - 增量输出目录残留旧目标，日志和固件无法对应到同一配置。
 - SLE 样例能被找到但没有进入最终镜像，或者 ADC/PWM 配置与头文件版本不匹配。
 
-正式基线必须满足：记录 `args.gn`、目标配置、头文件根、Kconfig 文件、构建日志和固件输出路径，并确认所有 SDK include 和库路径来自 sdkv102。
+板级 `liteos_m/config.gni` 设 `enable_soc_his_sdkv100 = true`，对应 GN 分支走 sdkv102。[实验 001 复核](BASELINE_BUILD_RESULT.md)发现原树适配层引用 `sdkv100/` 与 `sdk/`。实验 005 已在副本中修改路径，后续集成继续核对 `args.gn`、Kconfig、编译命令、链接清单、MAP、各库来源及最终固件。
 
 ## 3. 工程集成方式
 
@@ -75,12 +76,9 @@ OpenHarmony 产品层和 sdkv102 SoC 层使用不同的构建元数据：
 | sdkv102 层 | `sdkv102/CMakeLists.txt`、`build/config/target_config/ws63/target_config.py` | 以 `ws63-liteos-app` 组织底层组件、驱动和固件打包 |
 | 样例层 | `sdkv102/application/samples/**/CMakeLists.txt`、`Kconfig` | 通过 Kconfig 和 CMake 选择 SLE/ADC/PWM 等样例 |
 
-后续有两种集成路径，基线验证后只选其中一种：
+课程产品包含 `wifi_iot_sample_app`。副本的 `applications/sample/wifi-iot/app/BUILD.gn` 选入项目 `starflash_baseline`，同时更新 SDK 的 `config.py` 和 `ohos.cmake` 库清单。改动[项目源码](../src/platform/ws63v102/starflash_baseline/baseline.c)后同步到该应用目录，再从副本根运行 `hb build`。构建配置与核验方法见[基线计划](BASELINE_BUILD_PLAN.md)。
 
-1. **sdkv102 原生应用路径**。业务模块作为 sdkv102 的应用组件接入，适合优先验证 SLE、ADC、GPIO、PWM 和 OSAL。
-2. **OpenHarmony 产品组件路径**。业务源码保存在本仓库，按产品组件规则生成或挂接到 `vendor/hihope/nearlink_dk_3863`，适合复用 OLED/NFC 等套件组件。
-
-本阶段不向 SDK 复制源码，也不修改 `BUILD.gn`、`bundle.json`、CMake 或 Kconfig。基线构建验证后再决定具体挂接点，并在决策文档中记录。
+sdkv102 原生 `build.py` 适合直接验证底层目标和原生样例。实验 001 已证实该路径会沿用产品中间库，修改产品应用时需要从上层重新构建。
 
 ## 4. 推荐复用的官方或参考工程
 
@@ -91,8 +89,9 @@ OpenHarmony 产品层和 sdkv102 SoC 层使用不同的构建元数据：
 | OLED | `references/ws63星闪智能家居套件/04-参考源代码/wifi-iot/app/01_oled_demo` 与 `library/third_party/oled_ssd1306` | SSD1306 初始化、字符显示、I2C1 | 底板供电、GPIO15/16、7-bit 地址和总线冲突 |
 | GPIO/LED | `references/.../library/sensor/light`、sdkv102 `peripheral/blinky` | `uapi_gpio_*`、pin mux 和输出 | 实际 LED 引脚、有效电平和板卡复用 |
 | PWM/蜂鸣器 | `references/.../library/sensor/buzzer`、sdkv102 `peripheral/pwm` | PWM 初始化、启停、占空比 | pin/channel、频率限制和蜂鸣器电气连接 |
-| RTOS 五知识点 | `sdkv102/kernel/osal` 头文件和 `vendor/.../ws63_sample/03_mutex`、`04_semaphore`、`05_message` | 任务、互斥锁、信号量、消息队列和定时器样例 | 统一使用 OSAL，队列深度和回调限制 |
-| NFC | FM11NC08 原理图和数据手册 | 芯片寄存器和硬件连线资料 | sdkv102 驱动、I2C 地址和 UID 读取流程 |
+| 按键 | `sdkv102/include/driver/gpio.h`、`pinctrl.h` 及[显示板原理图](HARDWARE_BUDGET.md) | 单键输入候选 `uapi_gpio_get_val`，任务消抖 | 先核对共用信号的实际走线、电压门限和复用，双键分档另评估 |
+| RTOS 任务协同 | `sdkv102/kernel/osal` 头文件和 `vendor/.../ws63_sample/03_mutex`、`04_semaphore`、`05_message` | 任务、互斥锁、信号量、消息队列和定时器样例 | 统一使用 OSAL，队列深度和回调限制 |
+| NFC | FM11NC08I 参考图和芯片手册 | 通道角色与硬件接口 | 实际对端、sdkv102 驱动、I²C 地址、CSN、IRQ 与匿名事件 |
 
 SLE 不使用课程中 Hi3861/Pegasus 的 `hi_i2c_*`、`hi_pwm.h` 或旧 HAL 作为正式 API。旧课件只能作概念参考。
 
@@ -102,37 +101,42 @@ SLE 不使用课程中 Hi3861/Pegasus 的 `hi_i2c_*`、`hi_pwm.h` 或旧 HAL 作
 
 输出是 sdkv102 配置证据、板卡数量和引脚核对表。
 
-- 确认独立 WS63 主控板数量和型号。
+- 已有一块主控，核实板型、模组、Flash 容量与 PCB 修订。
 - 保存当前 `args.gn`、产品配置和 `ws63-liteos-app` target 配置。
-- 确认是否设置 `enable_soc_his_sdkv100=true` 以及其实际选择结果。
+- 复核 `enable_soc_his_sdkv100=true` 选择的子构建与各产品库实际依赖。
 - 逐项核对 ADC、I2C、GPIO、PWM 和串口引脚。
 
 ### 阶段 B：基线工程
 
-输出是未改业务逻辑的 sdkv102 基线构建证据。
+Phase 3.1 有[原生对照 001](experiments/001_baseline_build/EXPERIMENT.md)和[最小应用 005](experiments/005_clean_baseline/EXPERIMENT.md)。后续另建基线按下列要求独立取证。
 
 - 先确认构建工具和产品目标，不执行烧录。
-- 使用独立输出目录，避免旧 sdkv100 产物污染。
+- 隔离输出和既有中间库，核实旧版头文件与旧 OLED 入口是否进入镜像。仅清理 output 无法消除外部静态库依赖。
 - 保存构建命令、构建日志、ELF、MAP 和 FWPkg 文件名。
+
+### Phase 3.2：基线烧录与运行
+
+先按[烧录准备稿](experiments/002_baseline_flash/FLASH_PREPARATION.md)审定固件、板型、备份及覆盖范围。授权后分别验证下载和串口持续运行，再进入单外设实验。
 
 ### 阶段 C：单外设实验
 
-顺序为 LDR ADC、FSR 分压、OLED、GPIO/LED、PWM 蜂鸣器、NFC。每个实验独立记录硬件、配置、串口输出和限制。
+先用 LDR 验证 V154 自动扫描、关闭通道触发回调、有效长度、时间戳和 mV 读数。按[硬件核对表](HARDWARE_BUDGET.md)实测 FSR402B 分压安全后再接 ADC。等器材时优先验证按键和 OLED，再单测 GPIO/LED、PWM 蜂鸣器。每个实验独立记录硬件、配置、串口输出和限制。禁止用手动采样的固定 0 判断空载。
 
-### 阶段 D：SLE 双板最小实验
+### 阶段 D：单板业务集成
 
-先运行 UUID Client/Server 样例，只验证链路和固定测试帧，不接座位状态机。
-
-### 阶段 E：业务集成
-
-- 将 ADC 和 SLE 回调统一转换为 `SeatEvent`。
+- 由采集和输入任务将本地事件转换为 `SeatEvent`，先覆盖采样过期、恢复、队列满和超时冲突。
 - 引入 `Seat_Manager_Task` 和状态快照。
 - 接入 OLED、LED、蜂鸣器。
-- 最后接入 NFC 或按键演示入口。
+- 接入按键，验证预约、签到、暂离和异常待确认。
 
-### 阶段 F：课程验收
+### 阶段 E：课程验收
 
-对照 `COURSE_PROJECT_SPEC.md` 逐项取得证据，记录构建和测试命令，更新 `ROADMAP.md`。
+对照 `COURSE_PROJECT_SPEC.md` 逐项取得证据，记录构建和测试命令，更新 `ROADMAP.md`。按实际使用的 ADC 和 RTOS 机制准备演示，1 月 9 日提交并答辩。
+
+### 阶段 F：后续扩展
+
+- NFC 先核实交互方向，再验证对端和驱动，接入匿名签到事件。
+- 第二块兼容设备到位后先按[双板计划](SLE_DUAL_BOARD_TEST_PLAN.md)验证固定帧，再把远端上报转换为 `SeatEvent`。每个座位只使用一个有效数据源。
 
 ## 6. 业务源码建议结构
 
@@ -145,7 +149,8 @@ src/
 ├── gateway/
 │   ├── gateway_main.c
 │   ├── seat_manager_task.c
-│   ├── nfc_task.c
+│   ├── button_task.c         # 按键预约、签到和暂离
+│   ├── nfc_task.c            # 后续扩展
 │   ├── display_task.c
 │   └── gateway_sle_client.c
 ├── seat_node/
@@ -158,7 +163,7 @@ src/
 │   ├── oled_display.c/.h
 │   ├── status_led.c/.h
 │   ├── alert_buzzer.c/.h
-│   └── nfc_reader.c/.h
+│   └── nfc_adapter.c/.h      # 后续按核实的角色接入
 └── platform/ws63v102/
     ├── sf_osal_adapter.c/.h
     └── sf_board_pins.h       # 只保存已核对的板级定义
@@ -168,11 +173,11 @@ src/
 
 ## 7. 并发实现约束
 
-- ADC callback、SLE callback 和 timer callback 只复制数据、记录状态或投递消息。
+- ADC 和 SLE 回调仅复制必要数据，先确认上下文和数据生命周期，受限上下文通过信号量唤醒任务处理。
 - `Seat_Manager_Task` 是座位状态唯一写者。
 - `DisplayTask` 读取状态快照时使用短时互斥锁，不能在锁内执行 I2C 长事务。
 - 消息队列满时记录丢弃、合并或重试，不能静默覆盖。
-- 定时器回调不阻塞，不读写可能阻塞的队列。
+- 软件定时器回调只通过 `osal_sem_up` 唤醒计时任务。即使等待时间为 0，回调也不读写 OSAL 队列。计时任务复核单调时钟、续启定时器并入队，状态管理任务丢弃过期预约的旧超时事件。
 - OSAL 和 CMSIS-RTOS2 在同一资源上只选一种抽象。V1.0 默认选 OSAL，因为 sdkv102 SLE/ADC 样例已经使用 `soc_osal.h`。
 
 ## 8. 阶段退出条件
@@ -180,8 +185,9 @@ src/
 | 阶段 | 退出条件 |
 | --- | --- |
 | 配置收敛 | 已确认 sdkv102 头文件、库、Kconfig 和输出路径，sdkv100 不参与该构建 |
-| 基线构建 | `ws63-liteos-app` target 可复现，产物路径和日志已保存 |
+| 基线构建 | `ws63-liteos-app` 产物路径、日志、依赖和哈希已记录，复现性需独立构建验证 |
+| 基线烧录与运行 | 实际写入日志与复位启动日志可关联到已确认的固件，两次启动达到准备稿判据 |
 | 单外设 | LDR ADC 和至少一个输出设备有真实串口或目视证据 |
-| 双板 SLE | 两块板完成发现、连接、收发和断线日志 |
-| 业务集成 | 状态机、消息流、五项课程知识点和本地显示可以演示 |
+| 业务集成 | FSR 载荷、按键预约与签到、状态机、消息流和本地反馈可以演示 |
 | V1.0 验收 | 所有“必须完成”条目都有真实证据，未完成项标为限制 |
+| 后续扩展 | NFC 有真实匿名交互证据，双板 SLE 有发现、连接、收发、断线和恢复日志。两项单独判定 |

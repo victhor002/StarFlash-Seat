@@ -1,6 +1,6 @@
 # 星闪联座本地技术资料索引
 
-审计日期：2026-12-27。审计范围为 `references/` 下全部文件。原始资料保持原路径、原文件名和原内容不变。本索引只新增文档，不修改业务源代码。
+2026-12-27 完成本地资料盘点，2026-12-29 补充芯片、NFC、烧录和 SDK 核对入口。下文的阶段数字沿用[资料分类](../docs/REFERENCE_GUIDE.md)，开发进度见[路线图](../docs/ROADMAP.md)。本目录仅索引纳入 Git，原始资料保存在本地。
 
 ## 1. 资料盘点
 
@@ -77,8 +77,8 @@ references/
 | 编号 | 分类 | 主要资料入口 | 当前证据状态 |
 | ---: | --- | --- | --- |
 | 1 | OpenHarmony 系统与开发环境 | `课件/2.2.1*`、`3.1*`、`3.2*`、`3.3*`、`教材pdf/`、`04-参考源代码/wifi-iot/` | PPTX 和工程文件已读取 |
-| 2 | WS63V102 芯片与 SDK | `00-芯片手册/00.hardware/`、`01.software/board/`、`04-参考源代码/wifi-iot/` | WS63V100/V102 风格工程已确认，具体 SDK 包版本待核对 |
-| 3 | 星闪 SLE 通信 | AT 建链流程、AT 手册、HH-D* AT 案例、星闪认证测试指导书 | 文档入口已定位，未发现已确认的 SLE `uapi_*` C 示例 |
+| 2 | WS63 芯片与 SDK | `00-芯片手册/00.hardware/`、`01.software/board/`、`04-参考源代码/wifi-iot/` | 外部开发树为 sdkv102，宏 1.10.102。实物型号待核实 |
+| 3 | 星闪 SLE 通信 | AT 建链流程、AT 手册、HH-D* AT 案例、星闪认证测试指导书 | C 示例见[外部 SDK 审计](../docs/WS63V102_SDK_AUDIT.md) |
 | 4 | ADC 与传感器 | `课件/6.1*`、AHT20/LDR/AS312/MQ-2 数据手册、`library/sensor/ldr/` | LDR/AHT20 源码已读取，电气参数需核对 |
 | 5 | 定时器 | `课件/4.3*`、`4.4*` | `osDelay`、`osTimer*` 已从课件读取 |
 | 6 | 互斥锁 | `课件/4.5*`、`课件/样例源码/mutex.c` | CMSIS-RTOS2 API 和样例已读取 |
@@ -100,11 +100,11 @@ references/
 | 理论教材 | `教材pdf/OpenHarmony轻量设备开发理论与实战 (齐耀龙) (z-library.sk, 1lib.sk, z-lib.sk).pdf` | 有文本对象，字体编码复杂，确认是 OpenHarmony 轻量设备开发教材 | OpenHarmony，阶段 0-4 | 概念补充 |
 | `wifi-iot` 工程 | `ws63星闪智能家居套件/04-参考源代码/wifi-iot/` | 根 bundle 版本 4.0.2，app bundle 版本 3.1，`adapted_system_type: ["mini"]`，依赖 `liteos_m` | WS63V100 SDK V102 风格，阶段 1-3 | 实际构建入口 |
 
-### 2.2 WS63V102 芯片与 SDK
+### 2.2 WS63 芯片与 sdkv102
 
 | 资料 | 原始路径 | 已确认内容 | 阶段 |
 | --- | --- | --- | --- |
-| Combo 硬件用户指南 | `00-芯片手册/00.hardware/WS63V100系列 Wi-Fi、BLE和SLE Combo芯片 硬件用户指南_01.pdf` | 已解析到 `WS63V100`、Wi-Fi、BLE、SLE Combo 章节文本 | 0-5 |
+| Combo 硬件用户指南 | `00-芯片手册/00.hardware/WS63V100系列 Wi-Fi、BLE和SLE Combo芯片 硬件用户指南_01.pdf` | 已核对表 1-10、1-11 及第 3.3.6 节，见[ADC 和引脚复用](../docs/HARDWARE_BUDGET.md) | 0-5 |
 | 软件开发指南 | `00-芯片手册/WS63V100 软件开发指南.pdf`、`01.software/board/WS63V100 软件开发指南_01.pdf` | 软件开发总览类资料，具体 API 待按版本核对 | 0-5 |
 | 设备驱动开发指南 | `00-芯片手册/WS63V100 设备驱动 开发指南.pdf`、`01.software/board/WS63V100 设备驱动 开发指南_01.pdf` | 驱动开发主题，GPIO/I2C/ADC/PWM 章节待核实 | 2-4 |
 | SDK 环境搭建 | `01.software/board/WS63V100 SDK开发环境搭建 用户指南_01.pdf` | SDK 环境主题，需结合实际 SDK 包复核 | 0 |
@@ -122,7 +122,7 @@ references/
 | 星闪认证测试 | `02.only for reference/test report/WS63V100 星闪认证测试指导书_01.pdf` | 文本/图片混合，测试条件待核实 | 互操作测试 |
 | Combo 硬件指南 | `00.hardware/WS63V100系列 Wi-Fi、BLE和SLE Combo芯片 硬件用户指南_01.pdf` | 已确认包含 SLE Combo 章节 | 能力和硬件限制 |
 
-当前资料库没有已确认的 SLE `uapi_*` C 示例。不能把 SLE 星形多连接示例与 Mesh 混为一谈，也不能把默认连接数写成无条件的 8 条独立 SLE 连接。连接数、角色和配置必须按实际 SDK 核对。
+实际 C 示例位于外部 `sdkv102/application/samples/bt/sle/`，包括 UUID 和 speed 的 Client/Server。星形连接、Mesh 与 AT 案例需分别核实，连接数以配置和实测为准。
 
 ### 2.4 ADC 与传感器
 
@@ -260,7 +260,7 @@ FSR、PIR、光敏电阻只能提供载荷、运动或光照信号。座位状�
 | `01.software/board/WS63V100 雷达快速入门指南_01.pdf` | PDF | 雷达快速入门，正文待核实 | WS63V100 | 可选 |
 | `01.software/board/WS63V100 鸿蒙XTS认证 指导书_01.pdf` | PDF | XTS 认证，正文待核实 | WS63V100/OpenHarmony | 测试 |
 | `01.software/test/WS63V100 单板冒烟 测试指南_01.pdf` | PDF | 单板冒烟测试，正文待核实 | WS63V100 | 1、测试 |
-| `01.software/tools/WS63V100 BurnTool工具 使用指南_01.pdf` | PDF | BurnTool，正文待核实 | WS63V100 | 1 |
+| `01.software/tools/WS63V100 BurnTool工具 使用指南_01.pdf` | PDF | 已核对 1.1、1.3、2.3 节，见[烧录准备](../docs/experiments/002_baseline_flash/FLASH_PREPARATION.md) | WS63V100 | 1 |
 | `01.software/tools/WS63V100 DebugKits工具 使用指南_01.pdf` | PDF | DebugKits，正文待核实 | WS63V100 | 1、调试 |
 | `01.software/tools/WS63V100 IDE工具 使用指南_01.pdf` | PDF | IDE，正文待核实 | WS63V100 | 0-1 |
 | `02.only for reference/hardware/WS63V100系列 射频测试 用户指南_01.pdf` | PDF | 射频参考测试，正文待核实 | WS63V100 | 测试 |
@@ -369,14 +369,14 @@ HH-M120/HH-M120 星闪模组规格说明书-20250415-V03.pdf
 | --- | --- | --- | --- | --- |
 | `01-电路原理图/HiSpark_WiFi_IoT_DCL_VER.A.pdf` | 原理图 PDF | DCL 板电路，关键引脚待人工核对 | HiSpark 套件 | 0-3 |
 | `01-电路原理图/HiSpark_WiFi_IoT_EM_VER.A.pdf` | 原理图 PDF | EM 板电路，关键引脚待人工核对 | HiSpark 套件 | 0-3 |
-| `01-电路原理图/HiSpark_WiFi_IoT_NFC_VER.A.pdf` | 原理图 PDF | NFC 电路，关键引脚待人工核对 | HiSpark 套件 | 2-5 |
-| `01-电路原理图/HiSpark_WiFi_IoT_OLED_VER.A.pdf` | 原理图 PDF | OLED 电路，关键引脚待人工核对 | HiSpark 套件 | 2 |
+| `01-电路原理图/HiSpark_WiFi_IoT_NFC_VER.A.pdf` | 原理图 PDF | U1 标注 FM11NC08I，实物引脚及拨码待核对 | HiSpark 套件 | 2-5 |
+| `01-电路原理图/HiSpark_WiFi_IoT_OLED_VER.A.pdf` | 原理图 PDF | S1、S2 通过电阻网络共用 `SWITCH`，实物映射见[硬件核对](../docs/HARDWARE_BUDGET.md) | HiSpark 套件 | 2 |
 | `01-电路原理图/HiSpark_WiFi_IoT_SSL_VER.A.pdf` | 原理图 PDF | SSL/扩展电路，正文待核实 | HiSpark 套件 | 0-3 |
 | `02-数据手册/HiSpark_WiFi_IoT_CL_VER.A/人体红外传感器AS312_2020-04-26.PDF` | 数据手册 | AS312 PIR 参数，文本/图片混合 | AS312 | 3 |
 | `02-数据手册/HiSpark_WiFi_IoT_CL_VER.A/光敏电阻GL5537-2_2017-08-10.PDF` | 数据手册 | GL5537-2 参数，文本/图片混合 | GL5537-2 | 3 |
 | `02-数据手册/HiSpark_WiFi_IoT_EM_VER.A/C503357_AHT20_温湿度传感器2020-04-07.PDF` | 数据手册 | AHT20 参数，文本/图片混合 | AHT20 | 3 |
 | `02-数据手册/HiSpark_WiFi_IoT_EM_VER.A/可燃气体传感器MQ-2_2018-05-02.PDF` | 数据手册 | MQ-2 参数，文本/图片混合 | MQ-2 | 可选 |
-| `02-数据手册/HiSpark_WiFi_IoT_NFC_VER.A/FM11NC08_datasheet.pdf` | 数据手册 | FM11NC08，正文待核对 | FM11NC08 | 2-5 |
+| `02-数据手册/HiSpark_WiFi_IoT_NFC_VER.A/FM11NC08_datasheet.pdf` | 数据手册 | 已核对第 8、23、25 页的通道角色、CSN 与默认地址，见[资料指南](../docs/REFERENCE_GUIDE.md) | FM11NC08 | 2-5 |
 | `02-数据手册/HiSpark_WiFi_IoT_NFC_VER.A/NFC_FM11NC08I_2018-02-07.PDF` | 数据手册 | FM11NC08I，正文待核对 | FM11NC08I | 2-5 |
 | `02-数据手册/HiSpark_WiFi_IoT_OLED_VER.A/SSD1306.pdf` | 数据手册 | SSD1306 控制器资料 | SSD1306 | 2 |
 | `02-数据手册/HiSpark_WiFi_IoT_OLED_VER.A/c/` | C/H | `main.c`、`oled.c/h`、字模文件 | 旧 OLED API，版本待核实 | 2 |

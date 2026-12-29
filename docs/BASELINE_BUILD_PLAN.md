@@ -1,23 +1,17 @@
 # 星闪联座基线构建计划
 
-更新时间：2026-12-28
-执行状态：仅给出命令和条件，本阶段未执行构建、烧录或清理输出
+2026-12-29 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。上板另见[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)。
 
 ## 1. 基线目标
 
-基线构建只证明以下链路可以复现：
-
-    sdkv102 配置 -> ws63-liteos-app -> ELF/MAP/BIN/FWPkg -> 串口启动日志
-
-基线不包含座位业务，不接 FSR，不做 NFC 读卡，也不要求两块板同时运行。
-
-正式基线选择 ~/near_link_sdk/device/soc/hisilicon/ws63v100/sdkv102 的 ws63-liteos-app target。OpenHarmony 产品层的 nearlink_dk_3863 构建作为后续应用集成验证，不能用已有 out 文件直接替代 sdkv102 配置证据。
+实验 001 验证了 `sdkv102 → ws63-liteos-app → ELF/MAP/BIN/FWPkg`。实验 005 从项目 C 文件和产品库开始构建，最小应用通过 `app_run` 注册任务，计划打印 `SF-005-01` 启动标识和约 5 秒一次的递增心跳。座位业务与外设实验在上板验证后开展。
 
 ## 2. 已确认的构建元数据
 
 | 项目 | 结论 | 证据位置 |
 | --- | --- | --- |
-| SDK 根目录 | ~/near_link_sdk | 用户环境和本地目录 |
+| 原 OpenHarmony 根目录 | `~/near_link_sdk` | 用户环境和本地目录 |
+| 产品工作副本 | `~/near_link_sdk_starflash` | 实验 005 的 `out/ohos_config.json`、`args.gn` 和编译命令 |
 | SoC 工程目录 | device/soc/hisilicon/ws63v100 | 本地 SDK 目录 |
 | 正式 SDK 树 | device/soc/hisilicon/ws63v100/sdkv102 | Phase 1 审计 |
 | SDK target | ws63-liteos-app | sdkv102/build/config/target_config/ws63/ws63.json、deveco_config.json |
@@ -27,38 +21,42 @@
 | 烧录协议 | serial 或 SWD | ws63.json |
 | 烧录默认速率 | 921600 | ws63.json 和 deveco_config.json |
 | 控制台速率 | 115200 | ws63.json，套件样例 README |
-| OpenHarmony 产品 | nearlink_dk_3863，liteos_m | vendor/hihope/nearlink_dk_3863/config.json |
+| 当前已选产品 | `nearlink_dk_3863`，`mini`，`liteos_m` | `out/ohos_config.json` 与 `vendor/hihope/nearlink_dk_3863/config.json` |
 
-nearlink_dk_3863/config.json 的 third_party_dir 仍使用 sdkv100 风格字段。正式执行前必须通过 args.gn、GN 依赖和编译日志确认实际使用 sdkv102，不能只看产品名。
+原树的 `third_party_dir` 指向 sdkv100。实验 005 副本已切换到 sdkv102，须结合 GN 依赖、编译日志、链接命令和 MAP 核实实际输入。
 
-## 3. 构建命令
+## 3. 构建入口与应用选择
 
-以下命令是执行阶段使用的基线命令，本阶段不执行。命令中的路径来自当前实际 SDK。
+### 3.1 课程应用使用 `hb build`
 
-### 3.1 sdkv102 原生基线
+先按第 6 节准备副本和应用。实验 003–005 均在独立进程中使用以下工作目录、环境和命令，分别记录退出码和完整输出。产品已选且 `out/ohos_config.json` 路径正确时，日常入口为 `hb build`。首次构建、切换产品或归档整个 `out/` 后先执行 `hb set`。
 
-build.py 的使用说明明确支持 -c 清理后构建，target 配置明确为 ws63-liteos-app。
+```sh
+cd ~/near_link_sdk_starflash
+compiler="$PWD/device/soc/hisilicon/ws63v100/sdkv102/tools/bin/compiler/riscv/cc_riscv32_musl_105/cc_riscv32_musl/bin"
+export PATH="$compiler:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+export PYTHONDONTWRITEBYTECODE=1
+hb set -p nearlink_dk_3863
+hb build
+```
 
-    cd ~/near_link_sdk/device/soc/hisilicon/ws63v100/sdkv102
-    python3 build.py -c ws63-liteos-app
+`PATH` 仅用于构建进程。产品层使用 `cc_riscv32_musl/bin`，SDK 应用编译命令使用同一工具包的 `cc_riscv32_musl_fp/bin`，两者报告 GCC 7.3.0、ver105.010。
 
-执行前确认 cmake、ninja 或 make、Python 解释器和 sdkv102 内置 RISC-V 工具链可用。若要保留现有 sdkv102 输出，先选择独立输出目录或完成输出归档。不得在未确认的情况下直接执行 rm -rf 覆盖用户已有产物。
+板级 `device/board/hihope/nearlink_dk_3863/README_zh.md` 示例使用 `hb build -f`。本机 `build/hb/resolver/build_args_resolver.py` 的 `resolve_build_target` 在源码根默认选择 `images`，`resolve_full_compilation` 追加 `make_all`、`make_test` 并关闭 ThinLTO。旧产品 `build.log` 第 22 行也列出这三个目标。切换应用要独立管理产物，不能靠 `-f` 排除残留库。
 
-### 3.2 OpenHarmony 产品层参考命令
+### 3.2 本机产品如何调用 sdkv102
 
-套件参考工程使用以下产品层命令：
+以下对照原树和实验 005 工作副本。
 
-    cd ~/near_link_sdk
-    hb set -p nearlink_dk_3863
-    hb build -f
+1. 产品 `config.json` 选入 `wifi_iot_sample_app`，`applications/sample/wifi-iot/app/bundle.json` 指向 `:app`。同目录 `BUILD.gn` 在原树选 `01_oled_demo`，副本选 `starflash_baseline`。实验 005 的 `toolchain.ninja` 第 36–37 行将 `app.stamp` 关联到 `libstarflash_baseline.a`。
+2. 板级 `liteos_m/config.gni` 将 `enable_soc_his_sdkv100` 设为 `true`。`device/soc/hisilicon/ws63v100/BUILD.gn` 对应分支实际选 `sdkv102:run_sdk_build`。旧产品 `toolchain.ninja` 第 244、629–636 行显示该步骤依赖含应用的 `ohos.stamp`，`build.log` 第 200 行可见对应动作。
+3. `sdkv102/BUILD.gn` 调用 `hm_build.sh`。脚本重建两套 OHOS 中间库目录，复制产品 `out/nearlink_dk_3863/nearlink_dk_3863/libs/` 下的全部 `.a`。普通应用分支调用 `python3 build.py -c ws63-liteos-app -nhso`，再把包复制到产品输出。`-nhso` 表示跳过 HSO 数据库更新。
 
-该命令适合产品组件集成验证。执行前必须确认：
+### 3.3 实验 001 的原生入口
 
-- device/soc/hisilicon/ws63v100/BUILD.gn 的 enable_soc_his_sdkv100 选择了 sdkv102 分支。
-- 产品组件和业务代码没有从 sdkv100 引入头文件或库。
-- out/nearlink_dk_3863/nearlink_dk_3863/args.gn、build.log 和 GN 依赖能够证明实际树。
+实验 001 在 `device/soc/hisilicon/ws63v100/sdkv102` 执行 `python3 build.py -c ws63-liteos-app`。`-c` 清理后构建 SDK 目标，产品应用库沿用 `interim_binary/ws63/libs/ohos/ws63-liteos-app/` 的已有输入。更改产品应用时，单跑此命令会漏掉上游编译。使用 `hb build` 时由产品脚本调用底层构建即可。
 
-当前阶段不执行该命令，也不把旧 out/nearlink_dk_3863 产物视为本阶段构建结果。
+对照[实验 001 复核](BASELINE_BUILD_RESULT.md)，33 个链接输入库与旧产品输出匹配，旧演示出现在启动注册段。实验 005 单独构建产品库并以 `SF-005-01` 识别。
 
 ## 4. 产物核验
 
@@ -66,15 +64,14 @@ build.py 的使用说明明确支持 -c 清理后构建，target 配置明确为
 
 1. 输出目录为 sdkv102 output/ws63，或产品层输出明确由 sdkv102 目标生成。
 2. 存在 ws63-liteos-app.elf、ws63-liteos-app.map 和 ws63-liteos-app_all.fwpkg。
-3. build.log 中包含 target 名称、SDK 版本和没有切换到 sdkv100 的证据。
-4. 对固件包计算 SHA-256，并记录文件大小、构建时间、Git 工作区状态和构建命令。
-5. 把产物路径和校验值写入 docs/test-results/ 或阶段记录，不把固件包提交到 Git。
+3. 从 build.log 和配置复核 target、SDK 版本。再核对 link.txt、MAP、预编译库与其来源工程的头文件路径，单列未消除的 sdk/ 或 sdkv100/ 依赖。
+4. 对 ELF、MAP 和固件包计算 SHA-256，记录文件大小、构建时间、Git 工作区状态和构建命令。比对产品输出和 SDK 输出中的 FWPkg。
+5. 把产物路径和校验值写入 docs/experiments/ 下对应实验目录和实验总表，固件包留在本地。
 
-建议核验命令如下。它们只读，不代表已经执行：
+在执行构建的副本内进入 `device/soc/hisilicon/ws63v100/sdkv102` 后核验：
 
-    cd ~/near_link_sdk/device/soc/hisilicon/ws63v100/sdkv102
-    test -f output/ws63/acore/ws63-liteos-app/ws63-liteos-app.elf
-    test -f output/ws63/acore/ws63-liteos-app/ws63-liteos-app.map
+    sha256sum output/ws63/acore/ws63-liteos-app/ws63-liteos-app.elf
+    sha256sum output/ws63/acore/ws63-liteos-app/ws63-liteos-app.map
     test -f output/ws63/fwpkg/ws63-liteos-app/ws63-liteos-app_all.fwpkg
     sha256sum output/ws63/fwpkg/ws63-liteos-app/ws63-liteos-app_all.fwpkg
 
@@ -89,7 +86,7 @@ build.py 的使用说明明确支持 -c 清理后构建，target 配置明确为
 - 确认开发板型号与 ws63 配置一致。
 - 确认 BurnTool 的版本、固件包格式和 Windows USB 驱动。
 - WSL2 是否能直接访问 USB 串口和烧录设备需要单独确认。没有确认前，烧录在有厂商工具的 Windows 主机上进行。
-- 烧录前保存旧固件文件名和 SHA-256，烧录后记录工具日志和板卡序列标识。
+- 烧录前记录实际待写包、同板恢复材料和 SHA-256，核实参数与 NV 保留范围。烧录后保存工具日志和本地匿名板卡标识。
 - 本阶段不烧录。
 
 ### 5.2 串口调试
@@ -100,36 +97,48 @@ ws63.json 的 console 配置为 115200，停止位字段为 0，校验字段为 
 
     ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null
 
-观察内容包括启动标识、SDK 版本、target 名称、异常重启和 SLE/ADC 初始化日志。不要在未确认串口占用关系时同时打开多个串口程序。
+重点核对项目启动标识、连续心跳及异常重启。串口监视与烧录工具分时使用同一端口。
 
-## 6. 一次基线构建验证
+## 6. 实验 005 的副本配置与复现
 
-### 前置检查
+### 6.1 隔离输入
 
-1. git status --short 确认项目工作区状态。
-2. 保存 sdkv102 目标配置文件和当前产品 config.json。
-3. 检查两套 SDK 树的路径，确认构建环境没有混用 include 或 library。
-4. 记录 python3 --version、cmake --version、ninja --version 或 make --version。
-5. 确认输出归档位置，不直接删除已有 out。
+仅在首次建立空副本时使用以下复制参数。实验 003 创建的副本共 380,277 项，356 个软链接解析到副本内。保留工具链和厂商预编译库。实验 004 前归档 003 的 `out/`，005 前归档 004 的 `out/`、sdkv102 `output/` 和 `interim_binary/ws63/libs/ohos/`，分别存入对应的本地实验目录。
 
-### 执行步骤
+```sh
+rsync -a --safe-links --ignore-existing --exclude=/out/ \
+  --exclude=/device/soc/hisilicon/ws63v100/sdk/ \
+  --exclude=/device/soc/hisilicon/ws63v100/sdkv100/ \
+  --exclude=/device/soc/hisilicon/ws63v100/sdkv102/output/ \
+  --exclude=/device/soc/hisilicon/ws63v100/sdkv102/output.phase3_1_prebuild_20261228/ \
+  --exclude=/device/soc/hisilicon/ws63v100/sdkv102/interim_binary/ws63/libs/ohos/ \
+  --exclude=/applications/sample/wifi-iot/app/01_oled_demo/ \
+  --exclude=__pycache__/ --exclude=.git/ --stats ~/near_link_sdk/ ~/near_link_sdk_starflash/
+```
 
-1. 在 sdkv102 目录执行 python3 build.py -c ws63-liteos-app。
-2. 保存终端输出和 sdkv102 生成的构建日志。
-3. 按产物核验表检查 ELF、MAP 和 FWPkg。
-4. 暂不烧录，先记录固件包哈希。
-5. 经用户确认后再选择一块板进行烧录和串口启动观察。
+### 6.2 应用与 14 个配置文件
 
-### 成功判据
+把仓库的 [starflash_baseline](../src/platform/ws63v102/starflash_baseline/baseline.c) 和同目录 `BUILD.gn` 一起复制到副本 `applications/sample/wifi-iot/app/starflash_baseline/`。两处为独立文件。后续先比对两处差异，在仓库维护源码，同步后核对哈希，避免编译到上一版。
 
-- 构建过程完成且 target 为 ws63-liteos-app。
-- 产物路径和 SDK 版本能够从日志和文件结构复核。
-- 固件包存在且哈希已记录。
-- 烧录前后没有修改 SDK 核心源码。
+下表以副本根为基准，`SoC` 代表 `device/soc/hisilicon/ws63v100`，`SDK` 代表该目录下的 `sdkv102`。第 1–5 行共 11 个文件，从实验 003 起生效。最后两行共 3 个文件，从实验 005 起生效。原树到副本的完整差异保存在本地 `.local/experiments/005_clean_baseline/sdk-config.diff`。
+
+| 位置 | 副本中实际采用的配置 |
+| --- | --- |
+| `applications/sample/wifi-iot/app/BUILD.gn` | `features` 从 `01_oled_demo` 切换为 `starflash_baseline`。 |
+| `device/board/hihope/nearlink_dk_3863/liteos_m/config.gni` | 设 `sdk = "sdkv102"`，显式 `ws63v100/sdk/` 路径也切至 `ws63v100/sdkv102/`，保留 `enable_soc_his_sdkv100 = true`。 |
+| `vendor/hihope/nearlink_dk_3863/` 下的 `config.json` 和 `hals/utils/sys_param/BUILD.gn` | `third_party_dir` 指向 sdkv102 的 `open_source`，驱动头文件切至 sdkv102。 |
+| `SoC/adapter/hals/` 下 `communication/ble_lite`、`communication/sle_lite`、`communication/wifi_lite/wifiservice`、`iot_hardware/wifiiot_lite`、`update`、`utils/file` 的 `BUILD.gn` | 将显式 `ws63v100/sdk/`、`ws63v100/sdkv100/` 统一到 `ws63v100/sdkv102/`。在 `wifiiot_lite` 的 `defines` 加 `CONFIG_I2C_SUPPORT_MASTER=1`，与 `ws63_liteos_app.config` 和生成的 `mconfig.h` 对齐。 |
+| `SDK/hm_build.sh` | 普通应用命令末尾增加 `> "$product_out_dir/sdk-build.log" 2>&1`，保留子构建输出。 |
+| `SDK/build/config/target_config/ws63/config.py` 和 `SDK/libs_url/ws63/cmake/ohos.cmake` | 在 `ws63-liteos-app` 两份库清单中均将 `01_oled_demo`、`oled_ssd1306` 两项换成 `starflash_baseline`。 |
+| `SDK/BUILD.gn` | 给 `run_sdk_build` 的 `deps` 增加 `//base/startup/init/interfaces/innerkits/fs_manager:libfsmanager_static`，在复制产品库前先生成所需归档。 |
+
+### 6.3 构建与取证
+
+按第 3.1 节执行，保存终端输出、退出码、`args.gn`、产品详细日志、`sdk-build.log` 和产物。按第 4 节验证链接输入、MAP 的 `.zinitcall.app_run*.init`、入口地址、应用标识、旧演示库及位图。每次正式构建分配新实验编号并更新[实验总表](EXPERIMENT_LOG.md)。实验 005 的[核验记录](experiments/005_clean_baseline/EXPERIMENT.md)给出原件路径与哈希。
 
 ### 失败排查顺序
 
-1. 检查命令是否在 sdkv102 根目录执行。
+1. 确认 `hb build` 位于工作副本的 OpenHarmony 根目录，`out/ohos_config.json` 的根目录、产品和输出均正确。
 2. 检查 cmake、构建工具和内置工具链路径。
 3. 检查 target 配置和 Kconfig 文件是否属于 sdkv102。
 4. 检查输出目录是否有旧版本残留，必要时先归档再清理。

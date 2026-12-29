@@ -1,6 +1,6 @@
 # 星闪联座项目资料使用指南
 
-资料总索引见 [`references/INDEX.md`](../references/INDEX.md)。本指南面向本地开发、实验记录和故障定位，所有路径均相对于仓库根目录。
+资料总索引见 [`references/INDEX.md`](../references/INDEX.md)。以下阶段编号用于资料分类，项目进度见[路线图](ROADMAP.md)。课件路径相对 `references/`，编号开头的套件目录相对 `references/ws63星闪智能家居套件/`，示例的 `app/` 和 `library/` 相对 `04-参考源代码/wifi-iot/`。
 
 ## 使用原则
 
@@ -27,7 +27,7 @@
 
 ### 阶段 1：最小工程、烧录和串口
 
-先使用 `课件/3.1 HelloWorld.pptx` 理解课程构建流程，再以 `04-参考源代码/wifi-iot/` 的 `BUILD.gn` 和 `bundle.json` 为 WS63 工程入口。烧录时参考：
+实验 001 使用 sdkv102 的 `build.py` 和 `ws63-liteos-app`。实验 005 使用 `~/near_link_sdk_starflash` 根目录下的 `hb build`，由产品 GN 和 SDK 两份库清单共同选入应用。先读[两层构建入口](BASELINE_BUILD_PLAN.md)、[构建复核](BASELINE_BUILD_RESULT.md)和[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)，再查以下资料。
 
 - `00-芯片手册/01.software/tools/WS63V100 BurnTool工具 使用指南_01.pdf`
 - `05-测试固件/星闪固件烧录说明.doc`
@@ -58,7 +58,7 @@
 - 触发后至少等待 75 ms，并处理 busy 状态
 - LDR 使用 ADC channel 2、ADC 初始化/上电/自动扫描和 callback 求均值
 
-ADC 的满量程、输入电压和分压电阻不能从课件示例直接推导。先读取 WS63 数据手册和板卡原理图，确认 ADC 输入范围，再接入 FSR、GL5537 或其他模拟传感器。FSR 只能感知载荷，PIR 只能提供运动热释电信号，两者都不能单独判定真人占座。
+LDR 的 ADC2 与蜂鸣器示例在 GPIO_09 冲突。集成前先核对[引脚复用与分压边界](HARDWARE_BUDGET.md)，再按具体主控及底板确认可用输入。FSR 只能感知载荷，PIR 只能提供活动信号，两者都不能单独判定真人占座。
 
 ### 阶段 4：RTOS 任务与同步
 
@@ -70,7 +70,7 @@ ADC 的满量程、输入电压和分压电阻不能从课件示例直接推导�
 - `课件/样例源码/semp_basic.c`
 - `课件/4.2` 至 `4.7` PPTX
 
-星闪联座的任务边界建议保持为传感器采集、传感器处理、NFC、SLE 通信、显示和 `Seat_Manager_Task`。由 `Seat_Manager_Task` 作为座位状态的唯一写入者，其他任务通过消息队列提交事件。只有在确有共享资源时才使用互斥锁。定时器回调只提交轻量事件，不在回调中执行阻塞操作。
+单板阶段由采集、处理、按键和显示任务配合 `Seat_Manager_Task`。它是座位状态唯一写入者。互斥锁保护共享快照，软件定时器回调以信号量唤醒计时任务，由任务投递事件。NFC 和 SLE 具备条件后接入。
 
 ### 阶段 5：NFC 和 SLE 双端通信
 
@@ -81,13 +81,13 @@ NFC 资料入口：
 - `02-数据手册/HiSpark_WiFi_IoT_NFC_VER.A/NFC_FM11NC08I_2018-02-07.PDF`
 - 对应 `HH-D*` 的 AT 手册和板卡原理图
 
-NFC 只用于演示签到/座位绑定，使用演示卡号或本地匿名映射，不采集真实个人身份信息。
+2026-12-29 复核本地 PDF 文本。`HiSpark_WiFi_IoT_NFC_VER.A.pdf` 的 U1 标注 FM11NC08I，含 SCL、SDA、CSN、IRQ_N。`FM11NC08_datasheet.pdf` 第 8 页描述与外部读卡器或 NFC 手机交互，第 23、25 页说明 I²C 从机、访问前拉低 CSN 和默认可配置 7 位地址 `1010_111`（`0x57`）。实物型号、实际地址、拨码、供电和总线仍需核对。资料支持通道/标签方案，尚无主动读取另一张无源卡的依据。先明确签到对端，使用本地匿名数据。
 
-当前资料库没有已确认的 SLE `uapi_*` C 示例。SLE 开发应先用两台实际兼容设备验证发现、建链、收发、断链和重连，再将协议接入业务。不要把 AT 指令流程、SLE 星形多连接和 SLE Mesh 混为一谈。WS63 连接数需以实际 SDK 配置为准，不能无条件写成 8 条独立 SLE 连接。
+SLE C 示例位于外部 `sdkv102/application/samples/bt/sle/`。先用两台实际兼容设备验证发现、建链、收发、断链和重连，再将协议接入业务。区分 AT 流程、星形多连接与 Mesh，连接数以配置和实测为准。
 
 ### 阶段 6：座位状态机、离线和故障恢复
 
-传感器和通信任务只产生事件。状态机至少需要区分 `FREE`、`OCCUPIED`、`UNCERTAIN`、`OFFLINE` 和数据过期。压力、PIR、光照、NFC 绑定和 SLE 心跳应通过时间窗口组合，避免单次采样改变长期状态。节点断链或数据过期时必须标记 `OFFLINE`/过期，不能直接判为空闲。
+按[课程规格](COURSE_PROJECT_SPEC.md)使用 `FREE`、`RESERVED`、`OCCUPIED`、`TEMP_LEAVE`、`ABNORMAL`、`OFFLINE`。持续载荷与授权矛盾时待确认，节点断链或数据过期优先标记 `OFFLINE`。
 
 建议为每个状态转移记录事件类型、采样时间、节点 ID、原始值摘要、阈值版本、当前链路状态、转移前后状态和拒绝原因。状态转移规则不应直接写在传感器驱动中。
 
@@ -109,5 +109,5 @@ NFC 只用于演示签到/座位绑定，使用演示卡号或本地匿名映射
 - 对 7 份扫描实验 PDF 执行 OCR，并人工核对命令、引脚、地址和版本号。
 - 解包 `ws63-Document-Cn.chm` 和 `WS63硬件模组参考设计.rar` 到独立目录，建立章节级索引。
 - 确认实际开发板属于哪一个 `HH-*` 型号，并把实物丝印与对应原理图绑定。
-- 获取或定位当前使用的 WS63 SDK 源码头文件，核对 SLE、ADC、NFC 和 RTOS 配置。
+- 依据 [SDK 审计复核](WS63V102_SDK_AUDIT.md) 逐项核对本次固件的配置与实际链接对象。
 - 借用或确认第二块兼容 SLE 设备后，记录双端发现、建链、心跳、断链和重连测试结果。

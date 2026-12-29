@@ -1,0 +1,14 @@
+static_library("starflash_baseline") {
+  sources = [ "baseline.c" ]
+
+  include_dirs = [
+    "//device/soc/hisilicon/ws63v100/sdkv102/kernel/osal/include",
+    "//device/soc/hisilicon/ws63v100/sdkv102/middleware/utils/app_init",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+  ]
+}

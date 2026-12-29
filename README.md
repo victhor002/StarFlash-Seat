@@ -1,81 +1,32 @@
-# 星闪联座：Codex 项目上下文包
+# 星闪联座（StarFlash Seat）
 
-## 当前目标：课程作业 V1.0
+**基于 OpenHarmony 与 WS63 的星闪互联自习室智能预约及防占座管理系统**
 
-当前进入 Phase 2 工程落地准备阶段，第一目标是完成本科 OpenHarmony 课程大作业。V1.0 的交付范围是一个管理网关加一个座位检测节点，完成 FSR/ADC 采集、NFC 演示签到、OLED、LED/GPIO、蜂鸣器、WS63 双端 SLE 通信、座位预约与状态管理，并让 ADC、定时器、信号量、消息队列和互斥锁承担明确的业务职责。
+本科《嵌入式系统 - OpenHarmony》课程大作业，**1 月 9 日提交并答辩**。课程版用一块 WS63 管理一个座位，通过按键预约、签到和暂离，通过压力变化辅助判断使用状态。NFC 和双板星闪 SLE 留作后续扩展。
 
-本阶段只做技术规格、工程集成、基线构建计划和双板最小验证计划，不修改 SDK 或现有业务源码，不执行完整构建、烧录和采购。正式开发基线选择 ~/near_link_sdk 中的 sdkv102，实际构建前必须排除 sdkv100/sdkv102 混用。
+## 当前进度（2026-12-29）
 
-主要规划文件：
+| 阶段 | 证据与边界 |
+| --- | --- |
+| Phase 1 · SDK 审计 | 已定位 sdkv102 接口和示例。[审计报告](docs/WS63V102_SDK_AUDIT.md) |
+| Phase 2 · 课程规划 | 已形成[技术规格](docs/COURSE_PROJECT_SPEC.md)和[实施计划](docs/COURSE_IMPLEMENTATION_PLAN.md)。仓库尚无座位业务源码。 |
+| Phase 3.1 · 基线构建 | [实验 005](docs/experiments/005_clean_baseline/EXPERIMENT.md) 已通过 `hb build` 和打包。MAP 中唯一的 `app_run` 入口来自项目最小应用，包内标识 `SF-005-01`，已排除实验 001 的旧 OLED 位图。 |
+| Phase 3.2 · 基线烧录与运行验证 | 仅完成[烧录准备](docs/experiments/002_baseline_flash/FLASH_PREPARATION.md)。已核对候选包的 7 项镜像。烧录、复位、串口运行及课程验收待验证。 |
 
-- docs/COURSE_PROJECT_SPEC.md：V1.0 技术规格、状态机、协议、验收标准和硬件验证顺序。
-- docs/COURSE_IMPLEMENTATION_PLAN.md：sdkv102 工程集成方式、源码目录和实施阶段。
-- docs/BASELINE_BUILD_PLAN.md：构建目标、命令、产物、烧录工具和串口记录方法。
-- docs/SLE_DUAL_BOARD_TEST_PLAN.md：Central/Server 双板最小验证流程和成功判据。
+下一步核对带 Type-C 接口的独立主控、Flash、恢复方案、Windows 实际端口、擦除及覆盖范围。授权上板后，分别记录下载结果和两次复位后的启动标识、递增心跳。正式实验见[实验总表](docs/EXPERIMENT_LOG.md)。
 
-当前尚未验证的内容包括第二块兼容 WS63 的可用性、FSR 分压和 ADC 输入范围、套件 NFC 驱动、实际板卡引脚、双板 SLE 链路以及 SLE 多连接数量。所有性能数据和功能完成状态都要以真实实验记录为准。
+## 课程 V1.0
 
-这份资料包用于把 ChatGPT 中关于「星闪联座」的选题讨论，迁移为本地 Codex 可持续读取的项目上下文。它不是原始聊天记录逐字导出，而是将与项目决策、硬件条件、技术路线、预算、风险和阶段规划有关的信息整理成了可维护的项目文档。
+- 目前有 1 块独立 WS63 主控，第二块暂借不到。新增硬件预算目标为 100 元以内，采购前单独确认。[硬件与预算](docs/HARDWARE_BUDGET.md)
+- 基线启动通过后，先用套件光敏电阻（LDR）验证 ADC。取得固定电阻和万用表、核实分压安全后，再接入 FSR402B 并标定载荷。压力只能作为载荷证据。
+- 规划由 `Seat_Manager_Task` 统一更新座位状态，OLED、LED 和蜂鸣器提供反馈。采样过期或节点失联标记为 `OFFLINE`，保留最后有效状态。
+- ADC、定时器、信号量、消息队列和互斥锁按实际需求尽量使用，课程不强制集齐五项。双端通信在取得第二块兼容设备后按[双板计划](docs/SLE_DUAL_BOARD_TEST_PLAN.md)实测。
 
-## 如何导入到本地 Codex
+## 工程与资料
 
-### 方法 A：放进现有 OpenHarmony 工程（推荐）
+项目维护[最小应用源码](src/platform/ws63v102/starflash_baseline/baseline.c)和 [GN 目标](src/platform/ws63v102/starflash_baseline/BUILD.gn)。修改后先同步到 WSL2 工作副本 `~/near_link_sdk_starflash` 的 `applications/sample/wifi-iot/app/starflash_baseline/`，核对两处内容，再在副本根运行 `hb build`。产品 `nearlink_dk_3863` 调用 sdkv102 的 `ws63-liteos-app` 目标，宏 `SDK_VERSION="1.10.102"`。原树 `~/near_link_sdk` 仍选中 `01_oled_demo`。环境和配置见[基线构建步骤](docs/BASELINE_BUILD_PLAN.md)。
 
-1. 解压本压缩包。
-2. 将解压后文件夹中的 `AGENTS.md`、`README.md`、`docs/`、`references/` 复制到你准备开发星闪联座的工程根目录。
-3. 如果工程根目录已经有 `AGENTS.md`，不要直接覆盖。先合并两份内容，保留原项目已有的构建/开发约束。
-4. 使用 Codex CLI 或 Codex IDE，在这个工程根目录打开项目。
-5. 将 `docs/CODEX_FIRST_PROMPT.md` 中的提示词粘贴给 Codex。
-
-如果你仍采用「Windows 上的 VS Code 连接 Ubuntu 虚拟机」的开发方式，务必在实际代码所在的 Ubuntu 工作区根目录中放置这些文件，并确认 Codex 运行/读取的是同一个工作区。历史环境线索见 `docs/ENVIRONMENT_NOTES.md`，其中路径和构建报错必须重新核实。
-6. 让 Codex 先做只读检查，不要一上来就生成或覆盖源代码。
-
-Codex 会识别项目中的 `AGENTS.md`，并将适用的项目指令作为持久上下文加载。`AGENTS.md` 已要求 Codex 在开始任务前阅读 `docs/` 中的详细文档。
-
-### 方法 B：新建独立项目目录
-
-如果你还没有为星闪联座建立代码工程，可以先把整个文件夹解压到一个固定目录，例如：
-
-```text
-D:\OpenHarmony\StarFlash-Seat\
-```
-
-然后在该目录中启动 Codex。后续把 OpenHarmony 工程代码放进这个目录，或将这些文档复制到真实工程根目录。
-
-如果你的实际开发环境是 Ubuntu 虚拟机，也可以将目录放到 Ubuntu 工程根目录中，再从 VS Code Remote SSH/Remote-WSL 等你当前使用的方式打开。
-
-## 建议的目录结构
-
-```text
-StarFlash-Seat/
-├── AGENTS.md
-├── README.md
-├── docs/
-│   ├── PROJECT_CONTEXT.md
-│   ├── SESSION_HANDOFF.md
-│   ├── ENVIRONMENT_NOTES.md
-│   ├── TECHNICAL_PLAN.md
-│   ├── HARDWARE_BUDGET.md
-│   ├── ROADMAP.md
-│   ├── DECISIONS_AND_OPEN_QUESTIONS.md
-│   ├── REFERENCE_SOURCES.md
-│   └── CODEX_FIRST_PROMPT.md
-└── references/
-    ├── kit-chip-specs-and-box-list.webp
-    ├── kit-overview-and-board-specs.webp
-    └── class-topic-selection-table.png
-```
-
-后续可以在此基础上增加 `src/`、`tests/`、`docs/test-results/`、`hardware/` 等目录，但应以实际 SDK 工程模板为准，不要提前假设目录结构。
-
-## 如何维护上下文
-
-- 项目目标、硬件数量、预算发生变化：更新 `docs/PROJECT_CONTEXT.md` 和 `docs/HARDWARE_BUDGET.md`。
-- 技术架构确定或调整：更新 `docs/TECHNICAL_PLAN.md` 和 `docs/DECISIONS_AND_OPEN_QUESTIONS.md`。
-- 阶段完成：更新 `docs/ROADMAP.md`，附实际构建与测试证据。
-- 每次 Codex 完成重要工作：要求它总结新增事实、实测结果和未决问题，并更新对应文档。
-- 不要把未实测的性能目标写成实验结果。
-
-## 重要边界
-
-这份上下文包基于当前对话、用户上传的三张图片，以及截至 2026-12-23 可查到的官方资料整理。它不能自动带入 ChatGPT 的全部原始消息、隐藏附件或后续对话；它的目的是保存本项目需要的有效上下文。若以后有新的硬件照片、SDK 版本、开发板数量或实验结果，应继续补充到本包中。
+- [路线图](docs/ROADMAP.md)记录阶段和验收条件，[决策表](docs/DECISIONS_AND_OPEN_QUESTIONS.md)记录已确认事项与待核实问题。
+- [项目背景](docs/PROJECT_CONTEXT.md)和[技术方案](docs/TECHNICAL_PLAN.md)说明课程目标及后续研究方向。
+- [资料指南](docs/REFERENCE_GUIDE.md)、[示例映射](docs/SDK_EXAMPLE_MAP.md)和[本地资料索引](references/INDEX.md)用于定位硬件手册与参考工程。原始资料仅在本地保存。
+- 协作遵循 [AGENTS.md](AGENTS.md) 和[版本管理规范](docs/PROJECT_VERSIONING.md)。按公开仓库审查资料、日志、照片和固件。

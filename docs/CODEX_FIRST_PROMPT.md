@@ -5,9 +5,9 @@
 ```text
 你现在接手的项目叫「星闪联座」（StarFlash Seat）。请先阅读项目根目录的 AGENTS.md，以及 docs/PROJECT_CONTEXT.md、docs/TECHNICAL_PLAN.md、docs/HARDWARE_BUDGET.md、docs/ROADMAP.md、docs/DECISIONS_AND_OPEN_QUESTIONS.md 和 docs/REFERENCE_SOURCES.md。
 
-我的目标是把它做成 OpenHarmony 课程大作业，并持续发展为嵌入式竞赛作品和本科毕业设计。当前额外硬件预算原则上不超过 100 元；独立 WS63 主控板数量尚未确认。首版目标是一个 WS63 SLE Central 管理网关 + 一个 WS63 SLE Server 座位检测节点；如果目前只有一块主控，先做单板 ADC/RTOS 和官方例程验证，不要假装已经实现双端 SLE。
+优先完成 OpenHarmony 课程大作业，额外硬件预算 100 元以内。已有一块独立主控，先做单板，第二块到位后再实测双端 SLE。请核对 README、课程规格、实施计划、版本管理规范、实验总表和最新阶段记录，沿用既有成果。
 
-现在只做 Phase 0 的只读检查，不要修改、创建、删除或覆盖任何源代码/配置文件。请完成：
+现在按 docs/ROADMAP.md 中的当前阶段做只读检查，不修改、创建、删除或覆盖文件。请完成：
 1. 展示当前仓库目录结构，识别实际 OpenHarmony/WS63 SDK 版本、产品配置、工具链和构建入口；
 2. 搜索现有 ADC、SLE Central、SLE Server/SSAP、I2C/NFC、OLED、定时器、信号量、互斥锁和消息队列的官方示例或项目代码；
 3. 找出与实际 SDK 版本一致的 API、配置项和示例路径，不要凭记忆编造函数名；

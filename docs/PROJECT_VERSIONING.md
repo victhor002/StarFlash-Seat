@@ -6,7 +6,7 @@
 >
 > 开发环境：WSL2 + Ubuntu 22.04
 >
-> SDK：WS63 V1.0.2
+> SDK：WS63 sdkv102（SDK_VERSION 为 1.10.102）
 >
 > 版本管理工具：Git
 
@@ -56,17 +56,7 @@ Git 仓库根目录：
 
 ### 2.3 SDK 与业务工程的关系
 
-SDK 根目录：
-
-`~/near_link_sdk`
-
-业务项目目录：
-
-`~/projects/StarFlash-Seat`
-
-两者独立管理。
-
-业务源码最终应根据 WS63V102 实际构建机制确定集成位置，不得在尚未确认构建方式前随意迁移或复制 SDK 文件。
+项目源码和 GN 目标在 `~/projects/StarFlash-Seat` 维护。原 SDK 树为 `~/near_link_sdk`，课程产品使用独立副本 `~/near_link_sdk_starflash`。两棵 SDK 树均位于仓库外。应用同步和副本配置见[基线构建步骤](BASELINE_BUILD_PLAN.md)。
 
 ## 3. 原始参考资料管理
 

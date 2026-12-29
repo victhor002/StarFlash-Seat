@@ -4,9 +4,9 @@
 
 ## 1. 用户提供的第一手资料
 
-- `../references/kit-chip-specs-and-box-list.webp`：套件芯片参数、软件/通信能力、装箱清单。
-- `../references/kit-overview-and-board-specs.webp`：产品概述、产品特性和各功能板规格。
-- `../references/class-topic-selection-table.png`：班级其他选题截图，用于避免简单重复。
+- `../references/说明书/kit-chip-specs-and-box-list.webp`：套件芯片参数、软件/通信能力、装箱清单。
+- `../references/说明书/kit-overview-and-board-specs.webp`：产品概述、产品特性和各功能板规格。
+- `../references/说明书/开发板.jpg`：主控、OLED 和炫彩灯板外观。屏幕含个人信息，仅限本地核对。早期班级选题截图当前未在资料目录找到。
 
 这些图片来自用户上传，不应当被替换为网络上相似产品的规格。
 

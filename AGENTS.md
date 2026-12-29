@@ -1,13 +1,14 @@
 # 星闪联座（StarFlash Seat）项目指令
 
 ## 项目目标
-本仓库用于开发「星闪联座」：基于 OpenHarmony 与 HiSilicon WS63 的星闪 SLE 多节点自习室/公共学习空间座位多源感知与协同管理系统。项目规划兼顾 OpenHarmony 课程大作业、后续嵌入式竞赛和本科毕业设计。
+「星闪联座」课程作业 1 月 9 日提交并答辩，排期见 `docs/ROADMAP.md`。优先交付可编译、烧录、运行和演示的单板闭环。双端 SLE 为后续实测目标，课程验收不依赖第二块板。
 
 ## 开始任何工作前
 1. 使用中文与用户沟通，代码标识符按项目现有风格；技术名词保留英文/API 原名。
-2. 先阅读 `docs/PROJECT_CONTEXT.md`、`docs/TECHNICAL_PLAN.md`、`docs/HARDWARE_BUDGET.md`、`docs/DECISIONS_AND_OPEN_QUESTIONS.md`。
-3. 检查仓库现状、实际 SDK 版本、开发板型号和可用示例；不要假设仓库已经有特定代码或目录。
-4. `references/` 中的三张图片是用户提供的套件说明书与班级选题表。需要核实硬件接口时，先检查这些图片及板卡原理图/官方文档。
+2. 先阅读 README、`docs/PROJECT_CONTEXT.md`、`docs/TECHNICAL_PLAN.md`、`docs/HARDWARE_BUDGET.md`、`docs/DECISIONS_AND_OPEN_QUESTIONS.md` 和 `docs/ROADMAP.md`。核对 `.gitignore`、资料索引、课程规格、实施计划、SDK 审计、实验总表及本阶段相关文档与证据。
+3. 用 `pwd`、`git rev-parse --show-toplevel`、`git branch --show-current`、`git rev-parse HEAD`、`git log -5 --oneline`、`git status --short` 和暂存、未暂存 diff 核对工作区。检查实际 SDK、板卡和可用示例。
+4. 本地 `references/说明书/` 含两张说明书和一张开发板照片。按 `references/INDEX.md` 核对照片、实物丝印、原理图和匹配的手册。照片含个人信息，仅限本地核对。
+5. Windows Codex 与 WSL2 CLI 共享同一仓库。每次只由一个入口主导修改，另一入口仅执行明确分配的检查、构建或测试。以路线图和实验记录判断当前阶段。
 
 ## 事实与假设管理
 - 用户明确确认的决策优先级最高。
@@ -19,17 +20,20 @@
 
 ## 工程约束
 - 现阶段额外硬件预算目标：人民币 100 元以内。
-- 独立 WS63 主控板数量尚未确认。子功能板不等于独立 WS63 节点。双端 SLE 演示至少需要两个独立、兼容的 SLE 设备；优先借用第二块开发板，不要未经确认购买。
-- 首版目标是「一个管理网关 + 一个座位检测节点」，先验证双端通信和传感器采集，再扩展多节点。
+- 当前有 1 块独立 WS63 主控，第二块暂时借不到。功能子板不计独立节点。先做单板，取得第二块兼容设备后实测一个管理网关与一个座位节点。采购需用户确认。
+- 正式基线为 `device/soc/hisilicon/ws63v100/sdkv102`，宏 `1.10.102`，目标 `ws63-liteos-app`。核查源码、头文件、静态库来源与 MAP，防止混用 `sdk/`、`sdkv100/` 与 `sdkv102/`。实验 001 的旧 OLED 演示和适配库见构建结果复核。
+- 在仓库 `src/platform/ws63v102/starflash_baseline/` 维护最小应用。先核对并同步副本 `applications/sample/wifi-iot/app/starflash_baseline/`，再在 `~/near_link_sdk_starflash` 根执行 `hb build`。原树 `~/near_link_sdk` 用于实验 001 对照。直接运行 sdkv102 的 `build.py` 会沿用已有产品库。
+- 实验 005 已构建 `SF-005-01`，上板待验证。切换应用时按 `docs/BASELINE_BUILD_PLAN.md` 同步 GN 与 SDK 两处库清单，隔离产品输出和 SDK 中间库，复核入口、标识、包与哈希。
+- 用户确认旧 OLED 演示程序无需保留。进入烧录前按准备稿核实板型、Flash、固件哈希、端口、启动区与 NV 影响、擦除范围和恢复方案。取得用户对具体覆盖范围的授权后再操作硬件。
 - 不要把手机、云服务、复杂 Web 前端、AI/机器学习或硬件自动化作为首版必需项。
-- NFC 用于演示签到/座位绑定；不要收集或上传真实个人身份信息。可使用演示卡号或本地匿名映射。
+- 课程版以按键完成预约、签到和暂离。后续扩展 NFC 时先核实子板角色、对端和驱动。仅使用演示数据或本地匿名映射。
 - 压力传感器只能感知载荷，不能可靠地区分真人与书包；人体红外也不能单独证明有人/无人。必须使用多条件、时间窗口和不确定状态处理，禁止宣称百分之百准确识别真人占座。
 - 通信中断的节点必须标记为 `OFFLINE` 或数据过期，不得把离线座位直接判为空闲。
 
 ## 软件设计原则
 - 优先模块化：传感器采集、传感器处理、座位状态机、NFC、SLE 通信、显示与业务逻辑分离。
-- 建议由 `Seat_Manager_Task` 作为座位状态的唯一写入者；其他任务通过消息队列提交事件，减少共享状态竞争。
-- 互斥锁、信号量、消息队列和定时器必须服务于明确的并发/同步需求，不为展示课程知识而机械添加。
+- `Seat_Manager_Task` 是座位业务状态的唯一写入者。其他任务通过消息队列提交事件。按 sdkv102 `osal_msgqueue.h` 约束，软件定时器回调和中断中禁止读写 OSAL 队列，先安全唤醒任务，由任务投递。
+- 课程鼓励结合实际需求使用 ADC、定时器、信号量、消息队列和互斥锁，五项不强制集齐。对采用的机制说明用途并保留证据。FSR402B 分压与 ADC 仍是项目核心目标。V154 手动采样实现返回 0，先核验自动扫描、单位与样本新鲜度。
 - 先复用实际 SDK 的官方 API 与样例；不要凭空编造函数名。改动前阅读相关头文件、示例和构建配置。
 - 每个阶段完成后，记录构建命令、测试方法、实际结果和未解决问题。不得编造测试通过、测量数据或性能指标。
 - 避免未经用户确认执行破坏性操作、覆盖用户文件、提交 Git、推送远端、下载不明二进制或修改系统级工具链配置。
@@ -41,16 +45,20 @@
 - 结束时总结修改文件、运行过的命令、观察到的测试证据、限制与下一步。
 
 ## 项目资料索引
-- `README.md`：如何使用这份 Codex 上下文包。
+- `README.md`、`docs/ROADMAP.md`：当前进度、阶段边界和下一步。
+- `docs/COURSE_PROJECT_SPEC.md`、`docs/COURSE_IMPLEMENTATION_PLAN.md`：课程规格与实施顺序。
+- `docs/WS63V102_SDK_AUDIT.md`、`docs/SDK_EXAMPLE_MAP.md`、`docs/REFERENCE_GUIDE.md`：SDK、示例及资料检索。
+- `docs/BASELINE_BUILD_PLAN.md`、`docs/BASELINE_BUILD_RESULT.md`、`docs/EXPERIMENT_LOG.md`：构建与实验证据。
+- `docs/experiments/002_baseline_flash/FLASH_PREPARATION.md`：Phase 3.2 准备稿。实际实验另记。
+- `docs/SLE_DUAL_BOARD_TEST_PLAN.md`：有第二块板后的链路验证。
 - `docs/PROJECT_CONTEXT.md`：项目完整背景和本次讨论结论。
-- `docs/SESSION_HANDOFF.md`：本次讨论交接摘要。
-- `docs/ENVIRONMENT_NOTES.md`：用户既往 OpenHarmony 开发环境线索（仅供核对，不代表当前环境）。
+- `docs/SESSION_HANDOFF.md`：早期选题讨论存档。
+- `docs/ENVIRONMENT_NOTES.md`：当前工具链核验结果与早期开发环境线索。
 - `docs/TECHNICAL_PLAN.md`：系统架构、状态机、任务划分和通信协议草案。
 - `docs/HARDWARE_BUDGET.md`：现有套件、候选采购清单和预算边界。
-- `docs/ROADMAP.md`：课程大作业、竞赛、毕设的分阶段路线。
 - `docs/DECISIONS_AND_OPEN_QUESTIONS.md`：已确定决策与待确认事项。
 - `docs/REFERENCE_SOURCES.md`：海思与 OpenAI Codex 官方参考资料。
-- `docs/CODEX_FIRST_PROMPT.md`：导入项目后首次发给 Codex 的提示词。
+- `docs/CODEX_FIRST_PROMPT.md`：只读接手和阶段工作提示词。
 
 ## Git Version Management
 

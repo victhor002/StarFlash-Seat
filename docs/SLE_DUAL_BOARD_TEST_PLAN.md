@@ -1,7 +1,7 @@
 # SLE 双板最小验证计划
 
-更新时间：2026-12-28
-验证状态：仅规划，尚未构建、烧录或连接硬件
+更新时间：2026-12-29
+验证状态：仅规划，现有 1 块主控，等待第二块兼容设备。实验 001 未构建双板角色固件。
 
 ## 1. 验证目标
 
@@ -15,7 +15,7 @@
 
 - Server：device/soc/hisilicon/ws63v100/sdkv102/application/samples/bt/sle/sle_uuid_server
 - Central/Client：device/soc/hisilicon/ws63v100/sdkv102/application/samples/bt/sle/sle_uuid_client
-- 公共配置：sdkv102/application/samples/bt/Kconfig、sdkv102/application/samples/bt/sle/Kconfig
+- 公共配置：sdkv102/application/samples/Kconfig、其下 bt/Kconfig 和 bt/sle/Kconfig
 - 相关头文件：sdkv102/include/middleware/services/bts/sle/sle_ssap_client.h 和 sle_ssap_server.h
 
 Kconfig 层级已经确认以下开关名称：
@@ -48,7 +48,7 @@ sdkv102 原生验证目标为 ws63-liteos-app。配置完成后，执行阶段�
 1. 两块板是独立的 WS63 主控板，型号和固件接口兼容。
 2. 两块板都能被同一烧录工具识别，且烧录包与板卡型号匹配。
 3. 每块板的串口设备和物理位置可区分。
-4. 控制台使用目标配置中的 115200，烧录串口默认速率 921600 只用于工具传输。
+4. 分别核实两板端口。下载候选速率 921600，控制台先核对 115200、8N1，另有 UART1 日志速率 921600，实际映射以单板验证为准。
 5. 板间没有额外的 UART、GPIO 或 Wi-Fi 依赖，SLE 空口是唯一通信链路。
 
 如果当前只有一块独立 WS63，先完成单板构建和串口启动，不把单板结果写成双板验证通过。
@@ -176,7 +176,7 @@ SLE 双板最小验证只有在以下证据齐全时才标记通过：
 
 ## 10. 与座位业务的边界
 
-双板最小验证通过后，才能进入业务集成。业务集成阶段仍需增加：
+单板先通过本地队列验证状态机。双板最小验证通过后再接入 SLE 业务，需增加：
 
 - protocol_version、node_id、seat_id、sequence_number 和 uptime_ms。
 - 心跳、数据过期、OFFLINE、重复包和重连状态快照。
