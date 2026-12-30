@@ -89,7 +89,7 @@ sdkv102 原生 `build.py` 适合直接验证底层目标和原生样例。实验
 | OLED | `references/ws63星闪智能家居套件/04-参考源代码/wifi-iot/app/01_oled_demo` 与 `library/third_party/oled_ssd1306` | SSD1306 初始化、字符显示、I2C1 | 底板供电、GPIO15/16、7-bit 地址和总线冲突 |
 | GPIO/LED | `references/.../library/sensor/light`、sdkv102 `peripheral/blinky` | `uapi_gpio_*`、pin mux 和输出 | 实际 LED 引脚、有效电平和板卡复用 |
 | PWM/蜂鸣器 | `references/.../library/sensor/buzzer`、sdkv102 `peripheral/pwm` | PWM 初始化、启停、占空比 | pin/channel、频率限制和蜂鸣器电气连接 |
-| 按键 | `sdkv102/include/driver/gpio.h`、`pinctrl.h` 及[显示板原理图](HARDWARE_BUDGET.md) | 单键输入候选 `uapi_gpio_get_val`，任务消抖 | 先核对共用信号的实际走线、电压门限和复用，双键分档另评估 |
+| 按键 | `sdkv102/include/driver/gpio.h`、`pinctrl.h` 及[板载 USER 电路](HARDWARE_BUDGET.md) | GPIO13 输入、`uapi_gpio_get_val`、任务消抖 | [单键已实测](experiments/019_button_confirm/EXPERIMENT.md)，显示板双键共用信号另评估 |
 | RTOS 任务协同 | `sdkv102/kernel/osal` 头文件和 `vendor/.../ws63_sample/03_mutex`、`04_semaphore`、`05_message` | 任务、互斥锁、信号量、消息队列和定时器样例 | 统一使用 OSAL，队列深度和回调限制 |
 | NFC | FM11NC08I 参考图和芯片手册 | 通道角色与硬件接口 | 实际对端、sdkv102 驱动、I²C 地址、CSN、IRQ 与匿名事件 |
 
@@ -122,7 +122,9 @@ Phase 3.1 有[原生对照 001](experiments/001_baseline_build/EXPERIMENT.md)和
 
 LDR 自动扫描已完成两轮采集。[实验 011](experiments/011_ldr_build/EXPERIMENT.md) 已构建独立 ADC3 程序。已核对[同源供电方案](HARDWARE_BUDGET.md)与三线照片，[实验 012](experiments/012_ldr_flash/EXPERIMENT.md) 工具报告下载成功。[实验 013](experiments/013_ldr_serial/EXPERIMENT.md) 实测中断响应、回调长度、时间戳及遮挡重复性。正常、增强和恢复段均低于量程下限。手动采样固定返回 0。
 
-后续独立任务按硬件核对表实测 FSR402B 分压安全后再接 ADC。等器材时优先验证按键和 OLED，再单测 GPIO/LED、PWM 蜂鸣器。每个实验独立记录硬件、配置、串口输出和限制。
+HH-D01 板载 USER 已完成独立验证。[014](experiments/014_button_build/EXPERIMENT.md) 沿用调度锁，[015](experiments/015_button_flash/EXPERIMENT.md) 下载成功。按键任务约每 20 ms 采样，至少 3 个同值样本且跨度至少 30 ms 才确认，稳定按下 1000 ms 单次报告 LONG。重复性和限制见[实验 019](experiments/019_button_confirm/EXPERIMENT.md)。
+
+后续独立任务按硬件核对表实测 FSR402B 分压安全后再接 ADC。等器材时优先验证 OLED，再单测 GPIO/LED、PWM 蜂鸣器。每个实验独立记录硬件、配置、串口输出和限制。
 
 ### 阶段 D：单板业务集成
 

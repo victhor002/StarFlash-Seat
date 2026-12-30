@@ -23,7 +23,7 @@
 独立小板背面可见 `HiHope` 和 `HH-D01`，正面带 Type-C、RST、USER。Windows 设备管理器显示 `USB-SERIAL CH340K (COM6)`，另两项为蓝牙串口。对应资料在套件 `00-芯片手册/document/HH-D01/`。
 
 - `HH-D01 星闪开发板规格说明书-20241212-V03.pdf` 第 3、5–8 页列出 WS63 方案、4 MB 内嵌 Flash、HH-SPARK_WS63E 模组及 CH340K。V03 是文档版本，PCB 修订和 Flash 厂商 ID 未从照片确定。
-- RST 用于复位。USER 通过 GPIO13 上报按键状态，后续可先用它单独测试按键和消抖，避开 OLED 子板的 `SWITCH` 电阻网络。按键有效电平与时序待测。
+- RST 用于复位。单板输入使用独立主控上的 USER（GPIO13），实测空闲高、按下低、释放高。显示子板的 `SWITCH` 电阻网络另行评估。
 - `HH-D01 开发板原理图.pdf` 第 1–2 页列出 U3 模组、U1 CH340K 及串口信号。规格书表 2-1 的排针 14、15 为 UART1 TXD、RXD，与 I²C1 复用。`HH-D01 星闪开发板使用说明书-20240715.pdf` 第 14–15 页说明 BurnTool 选 WS63，串口观察先用 115200。现场步骤见[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)。
 
 四张底板照片显示主控插座空置。正面可见 P07、P08、P09、P10、P11、P12 和供电标记，背面标出以下复用关系。照片和交易快照仅用于本地核对。丝印用于查找候选排针，实际占用、连通和电压仍需结合独立主控与子板核对。
@@ -58,10 +58,10 @@
 
 ### 按键电路
 
-**HH-D01 板载 USER（实验 014）**
+**HH-D01 板载 USER（实验 014–019）**
 
 - 2026-12-30 复核本地套件说明、开发板照片和 011 接线近照。元件面 Type-C 朝下时，左侧为 USER，右侧为 RST。排针面可见 HH-D01 和 GPIO13，位于 GPIO07 与 GPIO05 之间。规格书 V03 第 6、8 页说明 USER 为 S2、排针第 6 脚为 GPIO13。
-- HH-D01 原理图第 1–2 页将 U3-27、J5-6、S2 接到同一 GPIO_13 网络。R18（47 kΩ）接 3V3，Z4 对地保护，S2 闭合接地。S1 另接 POWER_ON_C。[按键程序](experiments/014_button_build/EXPERIMENT.md) 设为输入并关闭内部上下拉，预期松开高、按下低。仅需主控，先拔 USB 再拆 DCL 三线，脱离底板。实装阻值、电压及逻辑响应待测。
+- HH-D01 原理图第 1–2 页将 U3-27、J5-6、S2 接到同一 GPIO_13 网络。R18（47 kΩ）接 3V3，Z4 对地保护，S2 闭合接地。S1 另接 POWER_ON_C。[按键程序](experiments/014_button_build/EXPERIMENT.md) 设为输入并关闭内部上下拉，预期松开高、按下低。仅需主控，先拔 USB 再拆 DCL 三线，脱离底板。[016](experiments/016_button_serial/EXPERIMENT.md) 和 [017](experiments/017_button_repeat/EXPERIMENT.md) 串口确认读出的逻辑电平符合预期，实装阻值、触点波形和电压未测量。
 - WS63 硬件用户指南正文第 11、17、30–31 页和表 3-5 中，GPIO_13 为芯片 PIN24，默认模式 0。复用还包括 UART1 CTS、RADAR_ANT0_SW 和 JTAG_TMS/SWD，模式 3 保留。板卡表还列 DFT_JTAG_TDO，本实验只选模式 0。启动配置中的 PIN13 对应 GPIO09。GPIO03 决定 FLASH_BOOT，GPIO04 上电为高会让 GPIO13/14 固定为 JTAG。保持 GPIO04 无外接上拉，排除调试器及外接负载。实际启动模式和运行占用由读回与按键测试复核。
 
 **OLED 子板按键（独立电路）**

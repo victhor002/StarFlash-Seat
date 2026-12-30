@@ -2,7 +2,7 @@
 
 ## 课程 V1.0 进度（2026-12-30）
 
-**阶段 C 首项 LDR 已完成构建、下载和两轮实测。** 实板最近验证版本为 `SF-011-01`。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
+**阶段 C 已完成 LDR 与板载 USER 两项独立验证。** 实板最近验证版本为 `SF-014-01`。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
 
 | 阶段 | 状态 | 成果或通过条件 |
 | --- | --- | --- |
@@ -11,18 +11,18 @@
 | Phase 3.1 · sdkv102 基线 | 产品构建与打包完成 | [实验 001 复核](BASELINE_BUILD_RESULT.md)识别旧演示和历史依赖。修正 003、004 的失败后，[实验 005](experiments/005_clean_baseline/EXPERIMENT.md)通过 `hb build`、应用入口及包内容核验。 |
 | Phase 3.2 · 烧录与运行 | 007 两轮通过 | 005 下载后[循环重启](experiments/006_baseline_serial/EXPERIMENT.md)。[007 修正版](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)首次下载[超时](experiments/008_scheduler_fix_flash/EXPERIMENT.md)，下一条操作[成功](experiments/009_scheduler_fix_flash/EXPERIMENT.md)。[010 两轮复测](experiments/010_scheduler_fix_serial/EXPERIMENT.md)各捕获 `SF-007-01` 和心跳 1–6，满足至少 3 条的要求。间隔 4.993–5.023 秒，未见处理器异常或意外重启。 |
 | 阶段 C · LDR | 013 遮挡响应通过 | [独立 ADC3 候选](experiments/011_ldr_build/EXPERIMENT.md)已归档。已核对[同源供电与接线照片](HARDWARE_BUDGET.md)。[012](experiments/012_ldr_flash/EXPERIMENT.md) 窗口报告下载成功，[D-019](DECISIONS_AND_OPEN_QUESTIONS.md) 已使用。[013](experiments/013_ldr_serial/EXPERIMENT.md) 复位后 336 个连续窗口，两轮遮挡中位数均为 3273.5 mV。其他六段低于量程下限，无法定量分档。 |
-| 阶段 C · USER | 014 构建通过 | [按键程序与验证方案](experiments/014_button_build/EXPERIMENT.md)使用 GPIO13 外部上拉，任务双边沿消抖。已核对 007、011 恢复包和 014 两项包，待新授权、下载与实测。 |
+| 阶段 C · USER | 018 第二轮与 019 通过 | [014 构建](experiments/014_button_build/EXPERIMENT.md)，[015 单次下载成功](experiments/015_button_flash/EXPERIMENT.md)，D-020 已使用。016、017 各有一个短按窗口无确认，018 首轮多一次实际长按。[最后两轮](experiments/019_button_confirm/EXPERIMENT.md)各 5 次短按、1 次长按，每次一对事件，长按只报一次 LONG。Q-013 持续。 |
 
 ## 下一项独立任务的新对话提示词
 
-> 继续接管 StarFlash-Seat，仅完成阶段 C 的 HH-D01 板载 USER 下载和实板验证。先定位 feat/user-button 工作树，按 AGENTS.md 核对 Git 和实验 014，保留其他入口成果。SDK 副本已构建 SF-014-01，板上最近为 SF-011-01。D-019 已使用。复核 014 两项包哈希、镜像、覆盖范围、NV、恢复方案和 COM6。取得本次明确授权后再指导 Windows 单次手动 normal 下载，Auto burn 关闭。断电拆三线，只用独立主控。失败即停，禁止全片擦除、eFuse 操作和擅自重试。下载和串口分别取下一空号，按 014 计划核验两轮短按、长按、释放和去重，记录 Q-013、原件和局限。更新文档、Git 检查及下一项提示词。禁止暂存、提交、推送或进入其他外设。
+> 继续接管 StarFlash-Seat。本次仅做阶段 C 的 OLED 独立显示验证。先用 git worktree list 定位含实验 019 的工作树，按 AGENTS.md 和版本规范核对 Git、路线图、硬件资料、SDK 与实验 006–019，保留其他入口成果。课程 1 月 9 日答辩，单板优先。当前 HiHope HH-D01 与 SDK 副本为 SF-014-01，板载 USER 已验证，Q-013 持续，D-019、D-020 已使用。先只读核对子板实物、原理图、控制器、供电、I²C 地址、上拉、引脚复用与启动冲突，按 sdkv102 1.10.102 驱动和示例制定最小方案。保留 007、011、014 的源码、配置和固件，沿用调度锁，在 SDK 副本用 hb build 构建 ws63-liteos-app。烧录前复核哈希、镜像、覆盖范围、NV 与恢复方案，另取明确授权后再指导 Windows 单次手动 normal 下载，关闭 Auto burn。禁止全片擦除、额外 NV 写入和 eFuse 操作。从下一空号分别记录构建、下载、串口与实物显示证据，更新文档并检查 Git。仅验证显示，禁止擅自暂存、提交或推送。
 
 ## 课程倒排建议（待实施）
 
 | 建议时间 | 目标与证据 |
 | --- | --- |
-| 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。阶段 C 已验证 LDR 自动扫描。按[实施计划](COURSE_IMPLEMENTATION_PLAN.md)，等待分压器材时可先单测板载 USER。 |
-| 1 月 1–3 日 | 基线启动通过后，分项测试按键、OLED、LED 和蜂鸣器。确认分压安全后采集 FSR 空载、物品、坐下和离座样本。若电阻或仪表未到位，先测按键与显示，载荷验证单列待办。 |
+| 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。阶段 C 已验证 LDR 自动扫描和板载 USER，详见[实施计划](COURSE_IMPLEMENTATION_PLAN.md)。 |
+| 1 月 1–3 日 | 分项测试 OLED、LED 和蜂鸣器。确认分压安全后采集 FSR 空载、物品、坐下和离座样本。若电阻或仪表未到位，先测显示，载荷验证单列待办。 |
 | 1 月 4–6 日 | 联调按键预约、签到、暂离、载荷滤波和六态管理。检查预约超时、异常、采样过期与恢复，记录状态变化和实际使用的课程机制。 |
 | 1 月 7–8 日 | 按[课程规格](COURSE_PROJECT_SPEC.md)复查源码、构建、烧录和实测记录。留出 1 月 8 日做断电重启、完整演示彩排和材料核对。 |
 | 1 月 9 日 | 提交并答辩，按证据说明已验证功能与限制。 |

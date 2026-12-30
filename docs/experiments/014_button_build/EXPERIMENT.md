@@ -47,9 +47,9 @@
 - 两项包无根参数、分区表、SSB、主备 flashboot、NV 或 eFuse 镜像。对照全包 1,506,024 字节，CRC16 0x8C76，前六项与 007、011 逐字节一致。全包涉及首扇区、启动区和 16 KiB 运行 NV，排除在申请外。两项包依赖 [009](../009_scheduler_fix_flash/EXPERIMENT.md) 的启动链和分区。原厂启动仍含 `uapi_efuse_init` 和 NV 初始化路径，按键任务无 eFuse、NV 或 ADC 调用。系统运行期 NV 行为未验证。
 - Windows PowerShell 读取本地 windows-command.txt 执行 `Get-Item`、`Get-FileHash -Algorithm SHA256`、`Get-CimInstance` 和 `Get-Process`。14:52:23 副本及归档 014、两版恢复包与 WSL 哈希一致，COM6/CH340 匹配 0，BurnTool 进程 0。套件 BurnTool 5.0.39 EXE 哈希与 [002](../002_baseline_flash/FLASH_PREPARATION.md) 相同，配置文件为 WS63（13）和 921600。现场端口、GUI 和实际尝试次数须另核。
 - 首选恢复为本地 `previous-011/` 下同产品路径的 011 两项包，1,381,268 字节，SHA-256 `f34a440b7d6af4e4f08209ad4a9eb90d2cef3940b0a3dcc3a84510ddaea8a0f5`。备用为 [011 归档](../011_ldr_build/EXPERIMENT.md) 的 `previous-007/` 下 007 两项包，1,378,068 字节，SHA-256 `1fddbc14a19c1cd4f4b208ab3b1a647166ffd30e7c21f91e2f26d45e5320a32c`。各自与对应全包载荷一致。恢复能力未实测，无法靠应用包找回原 NV。异常先保留日志并核实可否重入下载模式。
-- 待新授权。仅同一 HH-D01、CH340K COM6、921600、normal、Auto burn 关闭、Auto disconnect 开启、单次手动。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另取授权。下载与串口按实际发生顺序分别取下一空号，原件含工具配置、窗口回显和工具日志，避免仅依赖 [012](../012_ldr_flash/EXPERIMENT.md) 中只记启停的 optLog。
+- 2026-12-30 补记，用户已授权[实验 015](../015_button_flash/EXPERIMENT.md) 一次下载，见 [D-020](../../DECISIONS_AND_OPEN_QUESTIONS.md)。仅同一 HH-D01、CH340K COM6、921600、normal、Auto burn 关闭、Auto disconnect 开启、单次手动。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另取授权。[015](../015_button_flash/EXPERIMENT.md) 已使用该授权，工具报告成功，串口记录见 [016](../016_button_serial/EXPERIMENT.md)、[017](../017_button_repeat/EXPERIMENT.md)、[018](../018_button_guided/EXPERIMENT.md) 和 [019](../019_button_confirm/EXPERIMENT.md)。
 
-## 实板测试计划（未执行）
+## 实板测试计划（014 构建时未执行）
 
 1. 仅在下载成功、工具释放端口后用 COM6、115200、8N1、无流控、DTR/RTS 关，只读采集复位前后的原始字节、接收块时间戳、偏移和长度，记录操作标记与实际完成次数。每轮短按一次 RST，USER 保持释放，按启动边界剔除复位前数据。要求 `SF-014-01 USER started pin=13 active=0 debounce_ms=30 long_ms=1000`、RAW 高、READY，空闲 5 秒无按键事件。逐项摘录 Q-013。
 2. 每轮 5 次短按（每次约 0.2–0.5 秒，完全松开至少 1 秒），再按住约 3 秒、松开，静置 5 秒。重复两轮。按人工标记逐次核对按下低、释放高、每轮 6 对 PRESS/RELEASE、仅长按有一次 LONG，静置和持续按住无额外动作。人工标记允许反应延迟，不能直接用于计算电气延时。

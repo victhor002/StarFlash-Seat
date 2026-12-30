@@ -19,5 +19,10 @@
 | 011 | 2026-12-29 | HH-D01 独立 LDR 自动扫描构建 `SF-011-01` | `hb build` 退出 0，547/547。入口、V154、两项包和全包已核对，21 项主机模拟通过，007 已归档 | [实验 011](experiments/011_ldr_build/EXPERIMENT.md) · [校验清单](experiments/011_ldr_build/artifacts.sha256) | GPIO10 / ADC3 方案。未独立验签，构建时未上板，下载见 012 |
 | 012 | 2026-12-30 | `SF-011-01` 两项包 normal 下载 | COM6、921600，窗口显示一段 `StartBurn`、`0x149840`、`All images burn successfully`，D-019 已使用 | [实验 012](experiments/012_ldr_flash/EXPERIMENT.md) | `StartBurn` 前有两条 `Load Fail!`。optLog 仅记启停，未回读 Flash。串口见 013 |
 | 013 | 2026-12-30 | `SF-011-01` 启动与 DCL 四种光照两轮验证 | ADC3 注册成功，复位后序号 1–336，无 INVALID。板端平均间隔 540.021 ms，两轮遮挡各 19 个稳态 IN，中位数均 3273.5 mV | [实验 013](experiments/013_ldr_serial/EXPERIMENT.md) | 其他六段均低于量程下限。两槽独立新鲜度、绝对电压未验证，Q-013 告警仍在 |
-| 014 | 2026-12-30 | HH-D01 独立 USER 按键构建 `SF-014-01` | `hb build` 退出 0，547/547。唯一入口、GPIO V150、两项包与恢复包核对通过，主机模拟 7 组通过 | [实验 014](experiments/014_button_build/EXPERIMENT.md) · [清单](experiments/014_button_build/artifacts.sha256) | 未独立验签。待新授权，未下载、未采集实板按键 |
+| 014 | 2026-12-30 | HH-D01 独立 USER 按键构建 `SF-014-01` | `hb build` 退出 0，547/547。唯一入口、GPIO V150、两项包与恢复包核对通过，主机模拟 7 组通过 | [实验 014](experiments/014_button_build/EXPERIMENT.md) · [清单](experiments/014_button_build/artifacts.sha256) | 未独立验签。构建时未下载、未采集实板按键，后续授权见 D-020 |
+| 015 | 2026-12-30 | HH-D01 下载 `SF-014-01` 两项包 | COM6、921600、normal。窗口一段 StartBurn，应用 0x148EC0，All images burn successfully。D-020 已使用 | [实验 015](experiments/015_button_flash/EXPERIMENT.md) | 未回读 Flash，optLog 缺逐项结果，实板见 016–019 |
+| 016 | 2026-12-30 | SF-014-01 启动与板载 USER 两轮验证 | 两轮 5、6 对 PRESS/RELEASE，LONG 各一次，22 个边沿跨 40 ms 确认 | [实验 016](experiments/016_button_serial/EXPERIMENT.md) | 首轮第 2 个短按窗口无 RAW，另两次在完成标记后才收到事件，原因未定 |
+| 017 | 2026-12-30 | 同一应用只读复测 | 两轮 6、5 对，LONG 各一次。次轮首个低样本 20 ms 后已读高，未生成按键事件 | [实验 017](experiments/017_button_repeat/EXPERIMENT.md) | 未达两轮各 6 对。采样间隔无法确定物理脉宽，Q-013 仍在 |
+| 018 | 2026-12-30 | 提示松开，两轮只读复测 | 各 6 对，第一轮两次按住超过 1 秒，各一次 LONG。第二轮 5 短 1 长，符合计划 | [实验 018](experiments/018_button_guided/EXPERIMENT.md) | 首轮第一短按实际确认 3821 ms，未按提示完成 5 短 1 长 |
+| 019 | 2026-12-30 | 同样提示单轮补采 | 与 018 第二轮连续两轮均 5 短 1 长，各 6 对，LONG 均在 PRESS 后 1000 ms 仅报一次。019 一次低候选在第三个采样点反转，未多报 | [实验 019 及汇总](experiments/019_button_confirm/EXPERIMENT.md) | 逻辑响应通过，机械抖动与软硬件去抖贡献未量化，Q-013 持续 |
 
