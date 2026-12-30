@@ -4,7 +4,9 @@
 
 状态：课程 V1.0 单板优先。Phase 3.2 已通过启动与心跳验证。`SF-005-01` 在[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)中循环重启。[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)加调度锁后构建 `SF-007-01`，[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次复位均捕获启动标识和连续心跳 1–6。阶段 C 首项 [LDR 实验 011](experiments/011_ldr_build/EXPERIMENT.md) 已构建独立 ADC3 候选。已核对[三线照片和同源供电设计](HARDWARE_BUDGET.md)，单次下载授权见 [D-019](DECISIONS_AND_OPEN_QUESTIONS.md)，[012](experiments/012_ldr_flash/EXPERIMENT.md) 工具报告下载成功。单次授权已使用。[013](experiments/013_ldr_serial/EXPERIMENT.md) 实板运行 `SF-011-01`，两轮遮挡均升高、移开后回落。正常、增强和恢复均低于量程下限。
 
-板载 USER 的 [014 构建](experiments/014_button_build/EXPERIMENT.md)与 [015 下载](experiments/015_button_flash/EXPERIMENT.md)完成，D-020 已使用。当前实板与 SDK 副本为 `SF-014-01`。GPIO13 输入、双边沿确认与长按去重已实测。018 第二轮和 019 各完成 5 短 1 长。初测偏差、重复性与 Q-013 见[串口汇总](experiments/019_button_confirm/EXPERIMENT.md)和[路线图](ROADMAP.md)。
+板载 USER 的 [014 构建](experiments/014_button_build/EXPERIMENT.md)与 [015 下载](experiments/015_button_flash/EXPERIMENT.md)完成，D-020 已使用。GPIO13 输入、双边沿确认与长按去重已实测。018 第二轮和 019 各完成 5 短 1 长。初测偏差、重复性与 Q-013 见[串口汇总](experiments/019_button_confirm/EXPERIMENT.md)和[路线图](ROADMAP.md)。
+
+实板和 SDK 副本当前为 [020 OLED](experiments/020_oled_build/EXPERIMENT.md) 的 SF-020-01。[021](experiments/021_oled_flash/EXPERIMENT.md) 单次手动下载成功，D-021 已使用。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮复位后均连续报帧 1–6，独立视频可见 A 左、B 右交替。Q-013 仍在。
 
 ## 1. 项目名称
 

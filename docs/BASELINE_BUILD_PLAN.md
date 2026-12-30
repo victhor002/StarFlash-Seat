@@ -1,6 +1,6 @@
 # 星闪联座基线构建计划
 
-2026-12-30 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-014-01`，见第 6.5 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
+2026-12-30 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-020-01`，见第 6.6 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
 
 ## 1. 基线目标
 
@@ -146,7 +146,13 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 
 [实验 014](experiments/014_button_build/EXPERIMENT.md) 先按 011 清单核验，再将 14 份配置、007 和 011 的源码及 GN、产品 `out/`、SDK `output/` 与 `interim_binary/ws63/libs/ohos/` 归档到本地 `.local/experiments/014_button_build/previous-011/`。007 备份位置见第 6.4 节。
 
-将[按键应用](../src/platform/ws63v102/starflash_button/button.c)与同目录 BUILD.gn 同步到副本 `applications/sample/wifi-iot/app/starflash_button/`。第 6.4 节三处选择均由 `starflash_ldr` 改为 `starflash_button`。新目标引入 GPIO、PINCTRL porting 和 GPIO V150 HAL 头文件目录。按第 3.1、6.3 节构建并核对唯一入口、GPIO 驱动和两项包。当前副本同名包指向 014，回退时使用对应实验的归档和哈希。
+将[按键应用](../src/platform/ws63v102/starflash_button/button.c)与同目录 BUILD.gn 同步到副本 `applications/sample/wifi-iot/app/starflash_button/`。第 6.4 节三处选择均由 `starflash_ldr` 改为 `starflash_button`。新目标引入 GPIO、PINCTRL porting 和 GPIO V150 HAL 头文件目录。按第 3.1、6.3 节构建并核对唯一入口、GPIO 驱动和两项包。当时副本同名包指向 014，回退时使用对应实验的归档和哈希。
+
+### 6.6 实验 020 的应用切换与 014 备份
+
+[实验 020](experiments/020_oled_build/EXPERIMENT.md) 先核对三版源码、应用选择和产物清单。将 14 份配置、三版源码和 GN、产品 `out/`、SDK `output/` 和 `interim_binary/ws63/libs/ohos/` 归档至 `.local/experiments/020_oled_build/previous-014/`。007、011 的备份位置见上两节。
+
+将[独立显示应用](../src/platform/ws63v102/starflash_oled/oled.c)与同目录 BUILD.gn 同步到副本 `applications/sample/wifi-iot/app/starflash_oled/`。产品 features、config.py、ohos.cmake 各将 `starflash_button` 换成 `starflash_oled`。仅新目标定义 `CONFIG_I2C_SUPPORT_MASTER=1`，按第 3.1、6.3 节构建，再核对 mconfig.h、V150、唯一入口和包哈希。副本同名包现指向 020，恢复用归档。
 
 ### 失败排查顺序
 

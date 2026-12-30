@@ -25,4 +25,7 @@
 | 017 | 2026-12-30 | 同一应用只读复测 | 两轮 6、5 对，LONG 各一次。次轮首个低样本 20 ms 后已读高，未生成按键事件 | [实验 017](experiments/017_button_repeat/EXPERIMENT.md) | 未达两轮各 6 对。采样间隔无法确定物理脉宽，Q-013 仍在 |
 | 018 | 2026-12-30 | 提示松开，两轮只读复测 | 各 6 对，第一轮两次按住超过 1 秒，各一次 LONG。第二轮 5 短 1 长，符合计划 | [实验 018](experiments/018_button_guided/EXPERIMENT.md) | 首轮第一短按实际确认 3821 ms，未按提示完成 5 短 1 长 |
 | 019 | 2026-12-30 | 同样提示单轮补采 | 与 018 第二轮连续两轮均 5 短 1 长，各 6 对，LONG 均在 PRESS 后 1000 ms 仅报一次。019 一次低候选在第三个采样点反转，未多报 | [实验 019 及汇总](experiments/019_button_confirm/EXPERIMENT.md) | 逻辑响应通过，机械抖动与软硬件去抖贡献未量化，Q-013 持续 |
+| 020 | 2026-12-30 | HH-D01 独立 OLED 构建 `SF-020-01` | `hb build` 退出 0，547/547。V150、唯一入口、两项包和三版恢复包已核对。主机模拟 6 帧及 278 个故障位置通过 | [实验 020](experiments/020_oled_build/EXPERIMENT.md) | 未独立验签。实板见 021、022 |
+| 021 | 2026-12-30 | HH-D01 手动下载 SF-020-01 两项包 | COM6、921600、normal。窗口一段 StartBurn，应用 0x149740，All images burn successfully。D-021 已使用 | [实验 021](experiments/021_oled_flash/EXPERIMENT.md) | optLog 仅记启停，未回读 Flash |
+| 022 | 2026-12-30 | SF-020-01 独立 OLED 串口与画面 | 两轮复位各连续 1–6 帧，前六帧平均间隔 2141.6、2144.4 ms。独立视频显示 A 左、B 右、A 左 | [实验 022](experiments/022_oled_serial/EXPERIMENT.md) | 视频与串口分时采集，过渡帧有新旧内容共存。Q-013 持续 |
 

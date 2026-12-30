@@ -272,6 +272,8 @@ PIN 复用使用 uapi_pin_init 和 uapi_pin_set_mode。参考源码的 GPIO 灯�
 
 ### 5.2 I2C 与 OLED/AHT20
 
+2026-12-30 [020 构建复核](experiments/020_oled_build/EXPERIMENT.md)确认当前目标使用 V150 轮询主机。GPIO15/16 模式 2 与 UART1 互斥。uapi_i2c_master_write 接收七位地址，HAL 左移。驱动在数据批次内锁中断，独立应用限制单次数据长度，并核对每次返回值。旧 oled_ssd1306 的 GN 引用 sdk/，与原生 easy_i2c 示例的依赖不同。[022](experiments/022_oled_serial/EXPERIMENT.md) 在 I²C1、0x3C 配置下完成两轮串口验证，实物视频可见 A/B 切换。未测电气波形。
+
 头文件 sdkv102/include/driver/i2c.h 已确认：
 
 - uapi_i2c_master_init

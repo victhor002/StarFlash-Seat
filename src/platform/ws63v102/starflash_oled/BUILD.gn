@@ -1,0 +1,19 @@
+static_library("starflash_oled") {
+  sources = [ "oled.c" ]
+
+  sdk_root = "//device/soc/hisilicon/ws63v100/sdkv102"
+  include_dirs = [
+    "$sdk_root/drivers/chips/ws63/porting/i2c",
+    "$sdk_root/drivers/chips/ws63/porting/pinctrl",
+    "$sdk_root/drivers/drivers/hal/i2c",
+    "$sdk_root/kernel/osal/include",
+    "$sdk_root/middleware/utils/app_init",
+  ]
+  defines = [ "CONFIG_I2C_SUPPORT_MASTER=1" ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+  ]
+}

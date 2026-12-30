@@ -26,6 +26,7 @@
 | D-018 | 2026-12-29 用户授权同一块 HH-D01 一次 `SF-007-01` 完整包 normal 烧录，沿用情况 A、D-017 的覆盖范围与恢复方案。禁止全片擦除及 eFuse 操作 | 工具记录[008 超时](experiments/008_scheduler_fix_flash/EXPERIMENT.md)后又有[009 成功](experiments/009_scheduler_fix_flash/EXPERIMENT.md)。第二次触发方式未知，未见独立授权记录。后续写入须另行授权 |
 | D-019 | 2026-12-30 用户允许原厂 ADC 驱动内部只读出厂校准参数。电气核验通过后，授权当前 HH-D01 一次 `SF-011-01` 的 `ws63-liteos-app_load_only.fwpkg` normal 烧录，仅加载 Loader 并覆盖应用，估算映射范围 `[0x230000, 0x37A000)` | [011 镜像清单](experiments/011_ldr_build/EXPERIMENT.md)对应 SHA-256 `f34a440b7d6af4e4f08209ad4a9eb90d2cef3940b0a3dcc3a84510ddaea8a0f5`。[实验 012](experiments/012_ldr_flash/EXPERIMENT.md) 已使用该次授权，工具报告成功。禁止全片擦除、额外 NV 写入、独立 eFuse 操作及任何 eFuse 写入。关闭 Auto burn，失败立即停止，重试或恢复另行授权 |
 | D-020 | 2026-12-30 用户明确授权[实验 015](experiments/015_button_flash/EXPERIMENT.md)，当前 HH-D01 单次手动 normal 下载 `SF-014-01` 两项包 `ws63-liteos-app_load_only.fwpkg`，加载 Loader、仅覆盖应用，估算映射 `[0x230000, 0x379000)`。成功后进行 016 串口和 USER 验证 | [014 清单](experiments/014_button_build/artifacts.sha256) 对应 SHA-256 `6bc7fa3eb54a5f429422c87b4ae5b1f945eb93d5fec4d8d83cb2e970d69f711b`。关闭 Auto burn，禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另取授权。015 已使用本次授权，窗口报告下载成功 |
+| D-021 | 2026-12-30 用户明确授权[实验 021](experiments/021_oled_flash/EXPERIMENT.md)，同一 HH-D01、COM6、921600，单次手动 normal 下载 SF-020-01 的 ws63-liteos-app_load_only.fwpkg。加载 Loader、仅覆盖应用，估算映射 [0x230000, 0x37A000) | [020 清单](experiments/020_oled_build/artifacts.sha256) 对应 SHA-256 da5cbb73c05fb58eaf76289996cee86b31a5ac42f1a75d5e1b42ac7da033b4e5。Auto burn 关、Auto disconnect 开。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另取授权。工具报告成功，D-021 已使用 |
 
 ## B. 待核实事项
 
@@ -43,10 +44,11 @@
 | Q-010 | 预约与临时离座的时间策略？ | 状态机业务规则尚未定 | 根据答辩需求确定可配置参数 |
 | Q-011 | 已解决（授权）· 是否接受恢复方案并授权一次 005 全包 normal 烧录？ | 见 D-016、D-017。套件 OLED 包仅作演示恢复候选，无法找回个性化 NV | [BurnTool 配置及镜像表](experiments/002_baseline_flash/FLASH_PREPARATION.md)已核对。实际下载与启动分别见实验 002、006 |
 | Q-012 | 已复测 · 调度锁修正后 006 的初始化读异常是否复现？ | [010 两轮](experiments/010_scheduler_fix_serial/EXPERIMENT.md)均进入调度器并输出 `SF-007-01` 和连续心跳 1–6，未复现读异常 | 观察窗口各约 35 秒，长期稳定性另测 |
-| Q-013 | 010 中早期 Flash、IRQ、LittleFS 和空任务句柄报错如何影响 ADC？ | [011 静态复核](experiments/011_ldr_build/EXPERIMENT.md) 发现 007 和 011 的 LittleFS 均选零长度分区 `0x33`，任务 11 为 `radar_demo` 空入口。IRQ 53、46 与 ADC 的 72 分属不同外设 | [013](experiments/013_ldr_serial/EXPERIMENT.md) 注册成功，336 个窗口 IRQ 增量均为正，未见序号断档和意外重启。[016–019](experiments/019_button_confirm/EXPERIMENT.md) 七次启动仍见同组告警，USER 任务持续运行。Flash ID、持久化、重复注册来源及两条空句柄优先级告警仍待查 |
+| Q-013 | 010 中早期 Flash、IRQ、LittleFS 和空任务句柄报错如何影响 ADC？ | [011 静态复核](experiments/011_ldr_build/EXPERIMENT.md) 发现 007 和 011 的 LittleFS 均选零长度分区 `0x33`，任务 11 为 `radar_demo` 空入口。IRQ 53、46 与 ADC 的 72 分属不同外设 | [013](experiments/013_ldr_serial/EXPERIMENT.md) 注册成功，336 个窗口 IRQ 增量均为正，未见序号断档和意外重启。[016–019](experiments/019_button_confirm/EXPERIMENT.md) 七次启动仍见同组告警，USER 任务持续运行。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮 OLED 仍有同组告警，均连续报帧。Flash ID、持久化、重复注册来源及两条空句柄优先级告警仍待查 |
 | Q-014 | DCL 脱离底板后，PHO_RES 能否安全接入 HH-D01 的 GPIO10 / ADC3？ | [实物针位](HARDWARE_BUDGET.md)已核对，原槽 GPIO09 与 R11 上拉有冲突。照片无法给出实测电压 | VDDIO 与 DCL 上拉按图同源。三张接线照片中六个针位相符，未见其他供电或负载。013 已观察到两轮遮挡升高与恢复回落，其余状态低于量程下限。通断与电压极值未独立测量 |
 | Q-015 | 已解决（授权）· 011 的一次应用包下载和原厂 ADC 校准项内部只读 | 见 D-019，单次下载以 Q-014 电气核验通过为前提 | 012 已执行。任何重试或恢复写入均需另行授权 |
 | Q-016 | 已验证（逻辑响应）· 板载 USER 输入、消抖和重复性 | S2 接 GPIO13，R18 外部上拉。GPIO04 启动高电平可能使 JTAG 占用 GPIO13。[014](experiments/014_button_build/EXPERIMENT.md) 通过 7 组主机模拟 | [016–019 汇总](experiments/019_button_confirm/EXPERIMENT.md) 记录 40 对事件，确认间隔 39–41 ms。最后两轮各 5 短 1 长，按下低、释放高，长按单报。016 首轮一窗口无 RAW 原因未定，机械抖动波形未测 |
+| Q-017 | OLED 子板能否按 0x3C 稳定刷新？ | [022](experiments/022_oled_serial/EXPERIMENT.md) 两轮串口各通过 6 帧，独立视频显示 A 左、B 右、A 左。短时功能通过，过渡帧可见局部新旧内容 | 缺同框逐帧对照。上拉、地址选阻、波形与长时稳定性未测。底板及 UART1 日志共用问题另核 |
 
 ## C. 需要谨慎对待的说法
 

@@ -1,8 +1,14 @@
 # 项目路线图
 
+## 当前交接
+
+- **阶段 C** · 用 git worktree list 定位 feat/oled-display。实板与 SDK 副本为 SF-020-01。[020 构建](experiments/020_oled_build/EXPERIMENT.md)、[021 下载](experiments/021_oled_flash/EXPERIMENT.md)、[022 实板](experiments/022_oled_serial/EXPERIMENT.md) 已归档。007、011、014 有备份。Q-013 持续。
+- **下一项** · 待用户启动 GPIO/LED 独立验证。先核对 020 备份和当前[四线接法](HARDWARE_BUDGET.md#oled-独立显示)，改线先断电。OLED 视频与串口分时采集，尚缺逐帧同框对照。
+- **授权** · D-019、D-020、D-021 均已使用。新下载、重试、恢复、Git 暂存、提交、推送分别授权。禁止全片擦除、额外 NV 写入和 eFuse 操作。
+
 ## 课程 V1.0 进度（2026-12-30）
 
-**阶段 C 已完成 LDR 与板载 USER 两项独立验证。** 实板最近验证版本为 `SF-014-01`。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
+**阶段 C 已完成 LDR、板载 USER 和 OLED 独立功能验证。** 实板最近验证版本为 `SF-020-01`。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
 
 | 阶段 | 状态 | 成果或通过条件 |
 | --- | --- | --- |
@@ -12,17 +18,18 @@
 | Phase 3.2 · 烧录与运行 | 007 两轮通过 | 005 下载后[循环重启](experiments/006_baseline_serial/EXPERIMENT.md)。[007 修正版](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)首次下载[超时](experiments/008_scheduler_fix_flash/EXPERIMENT.md)，下一条操作[成功](experiments/009_scheduler_fix_flash/EXPERIMENT.md)。[010 两轮复测](experiments/010_scheduler_fix_serial/EXPERIMENT.md)各捕获 `SF-007-01` 和心跳 1–6，满足至少 3 条的要求。间隔 4.993–5.023 秒，未见处理器异常或意外重启。 |
 | 阶段 C · LDR | 013 遮挡响应通过 | [独立 ADC3 候选](experiments/011_ldr_build/EXPERIMENT.md)已归档。已核对[同源供电与接线照片](HARDWARE_BUDGET.md)。[012](experiments/012_ldr_flash/EXPERIMENT.md) 窗口报告下载成功，[D-019](DECISIONS_AND_OPEN_QUESTIONS.md) 已使用。[013](experiments/013_ldr_serial/EXPERIMENT.md) 复位后 336 个连续窗口，两轮遮挡中位数均为 3273.5 mV。其他六段低于量程下限，无法定量分档。 |
 | 阶段 C · USER | 018 第二轮与 019 通过 | [014 构建](experiments/014_button_build/EXPERIMENT.md)，[015 单次下载成功](experiments/015_button_flash/EXPERIMENT.md)，D-020 已使用。016、017 各有一个短按窗口无确认，018 首轮多一次实际长按。[最后两轮](experiments/019_button_confirm/EXPERIMENT.md)各 5 次短按、1 次长按，每次一对事件，长按只报一次 LONG。Q-013 持续。 |
+| 阶段 C · OLED | 独立显示通过 | [022](experiments/022_oled_serial/EXPERIMENT.md) 两轮各连续 1–6 帧。实物视频可见 A 左、B 右、A 左，过渡时有局部新旧内容共存。 |
 
 ## 下一项独立任务的新对话提示词
 
-> 继续接管 StarFlash-Seat。本次仅做阶段 C 的 OLED 独立显示验证。先用 git worktree list 定位含实验 019 的工作树，按 AGENTS.md 和版本规范核对 Git、路线图、硬件资料、SDK 与实验 006–019，保留其他入口成果。课程 1 月 9 日答辩，单板优先。当前 HiHope HH-D01 与 SDK 副本为 SF-014-01，板载 USER 已验证，Q-013 持续，D-019、D-020 已使用。先只读核对子板实物、原理图、控制器、供电、I²C 地址、上拉、引脚复用与启动冲突，按 sdkv102 1.10.102 驱动和示例制定最小方案。保留 007、011、014 的源码、配置和固件，沿用调度锁，在 SDK 副本用 hb build 构建 ws63-liteos-app。烧录前复核哈希、镜像、覆盖范围、NV 与恢复方案，另取明确授权后再指导 Windows 单次手动 normal 下载，关闭 Auto burn。禁止全片擦除、额外 NV 写入和 eFuse 操作。从下一空号分别记录构建、下载、串口与实物显示证据，更新文档并检查 Git。仅验证显示，禁止擅自暂存、提交或推送。
+> 继续 StarFlash-Seat。仅做阶段 C 的 GPIO/LED 独立验证，1 月 9 日答辩，单板优先。先用 git worktree list 定位含实验 022 的工作树，按 AGENTS.md、docs/PROJECT_VERSIONING.md 和 docs/ROADMAP.md 当前交接核对未提交工作，保留其他入口修改。HH-D01 实板和 SDK 副本当前为 SF-020-01，Q-013 持续。先只读核对可控 LED、原理图、限流、有效电平、复用与启动限制，改线前断电。备份 020 并保留 007、011、014 和调度锁。按 sdkv102 1.10.102 构建单独应用。从下一个空号分别记录构建、下载和实测。D-019 至 D-021 已用，复核哈希、镜像、覆盖、NV 和恢复方案后另取单次授权，优先手动 normal、关闭 Auto burn。禁止全片擦除、额外 NV 写入和 eFuse 操作。保留真实串口与 LED 实物证据，更新文档并检查 Git。暂存、提交、推送分别授权。
 
 ## 课程倒排建议（待实施）
 
 | 建议时间 | 目标与证据 |
 | --- | --- |
-| 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。阶段 C 已验证 LDR 自动扫描和板载 USER，详见[实施计划](COURSE_IMPLEMENTATION_PLAN.md)。 |
-| 1 月 1–3 日 | 分项测试 OLED、LED 和蜂鸣器。确认分压安全后采集 FSR 空载、物品、坐下和离座样本。若电阻或仪表未到位，先测显示，载荷验证单列待办。 |
+| 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。阶段 C 已验证 LDR 自动扫描、板载 USER 和 OLED，详见[实施计划](COURSE_IMPLEMENTATION_PLAN.md)。 |
+| 1 月 1–3 日 | 分项测试 LED 和蜂鸣器。确认分压安全后采集 FSR 空载、物品、坐下和离座样本。若电阻或仪表未到位，载荷验证单列待办。 |
 | 1 月 4–6 日 | 联调按键预约、签到、暂离、载荷滤波和六态管理。检查预约超时、异常、采样过期与恢复，记录状态变化和实际使用的课程机制。 |
 | 1 月 7–8 日 | 按[课程规格](COURSE_PROJECT_SPEC.md)复查源码、构建、烧录和实测记录。留出 1 月 8 日做断电重启、完整演示彩排和材料核对。 |
 | 1 月 9 日 | 提交并答辩，按证据说明已验证功能与限制。 |

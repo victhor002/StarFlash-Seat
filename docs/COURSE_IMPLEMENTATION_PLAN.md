@@ -124,7 +124,7 @@ LDR 自动扫描已完成两轮采集。[实验 011](experiments/011_ldr_build/E
 
 HH-D01 板载 USER 已完成独立验证。[014](experiments/014_button_build/EXPERIMENT.md) 沿用调度锁，[015](experiments/015_button_flash/EXPERIMENT.md) 下载成功。按键任务约每 20 ms 采样，至少 3 个同值样本且跨度至少 30 ms 才确认，稳定按下 1000 ms 单次报告 LONG。重复性和限制见[实验 019](experiments/019_button_confirm/EXPERIMENT.md)。
 
-后续独立任务按硬件核对表实测 FSR402B 分压安全后再接 ADC。等器材时优先验证 OLED，再单测 GPIO/LED、PWM 蜂鸣器。每个实验独立记录硬件、配置、串口输出和限制。
+[020](experiments/020_oled_build/EXPERIMENT.md) 已构建独立 OLED 应用，已确认[四线接法](HARDWARE_BUDGET.md#oled-独立显示)，[021](experiments/021_oled_flash/EXPERIMENT.md) 单次下载成功。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮串口帧号连续，独立视频显示 A 左、B 右交替。后续独立任务再单测 GPIO/LED、PWM 蜂鸣器，按硬件核对表实测 FSR402B 分压安全后再接 ADC。每个实验独立记录硬件、配置、串口输出和限制。
 
 ### 阶段 D：单板业务集成
 

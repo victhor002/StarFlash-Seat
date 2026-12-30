@@ -72,7 +72,7 @@ flowchart LR
 | 传感器滤波和时间窗口 | 必须完成 | 属于业务设计，未实现 | 连续样本、迟滞和超时事件可以从日志复核 |
 | NFC 签到或座位绑定 | 后续扩展 | 参考图 U1 为 FM11NC08I 通道芯片，主动读卡能力和驱动待核实 | 明确对端，实测匿名交互、签到事件和显示 |
 | 按键预约与签到 | 必须完成 | 套件显示板含按键，实际接线待核实 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
-| OLED 信息显示 | 必须完成 | SSD1306、I2C1、GPIO15/16、7-bit 地址 `0x3C` 的参考代码已确认 | 原理图确认后显示 FREE、RESERVED、OCCUPIED、ABNORMAL、OFFLINE 等状态 |
+| OLED 信息显示 | 必须完成 | [独立 A/B 图案通过](experiments/022_oled_serial/EXPERIMENT.md) | 集成后显示 FREE、RESERVED、OCCUPIED、ABNORMAL、OFFLINE 等状态 |
 | LED/GPIO 状态指示 | 必须完成 | 参考灯代码使用 GPIO 11，板卡引脚仍需核对 | 至少能显示在线、占用或异常三类状态，实际 pin mux 有记录 |
 | 蜂鸣器异常提醒 | 必须完成 | sdkv102 PWM API 和参考 pin 9/channel 1 已确认，板卡连接和频率限制需实测 | ABNORMAL 或节点离线时可以发声并可停止，记录实际频率和有效电平 |
 | SLE 双端通信 | 后续扩展 | sdkv102 提供 UUID Client/Server 样例及 SSAP API，第二块板暂缺 | 两块兼容 WS63 完成发现、配对、收发、断开、重连和快照恢复 |
@@ -88,7 +88,7 @@ flowchart LR
 | 模块 | 计划位置 | 参考接口或引脚 | 确认状态与使用限制 |
 | --- | --- | --- | --- |
 | FSR 分压 | 检测侧 | 待选独立 ADC 通道 | LDR 示例的 ADC2 与蜂鸣器 PWM1 共用 GPIO_09，LED 示例占用 ADC4 对应 GPIO_11。先检查[引脚复用](HARDWARE_BUDGET.md)和分压限制 |
-| OLED SSD1306 | 管理网关 | I2C1，GPIO15/16，7-bit `0x3C` | 源码级参考已确认，底板连接、上拉和供电仍待原理图核验 |
+| OLED SSD1306 | 管理网关 | I2C1，GPIO15/16，7-bit `0x3C` | [四线设计](HARDWARE_BUDGET.md#oled-独立显示)已实测刷新，实装选阻和上拉未测 |
 | NFC 参考板 FM11NC08I | 管理侧 | I²C 从机默认 7 位地址 `0x57`，可配置 | 核对实际地址、CSN、IRQ、总线和对端，见[资料指南](REFERENCE_GUIDE.md) |
 | LED/GPIO | 管理网关 | 灯参考代码使用 GPIO 11 | 仅为参考 pin，必须核对底板和 pin mux |
 | 蜂鸣器 | 管理网关 | 参考代码使用 PWM pin 9、channel 1 | 必须核对 pin mux、有效电平和 PWM 频率限制。资料提示低于约 1230 Hz 的输出受限，最终以头文件和实测为准 |

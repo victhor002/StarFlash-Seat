@@ -13,14 +13,14 @@
 | 按键预约与签到 | `uapi_gpio_set_dir`、`uapi_gpio_get_val` | `sdkv102/include/driver/gpio.h`，`vendor/hihope/nearlink_dk_3863/ws63_sample/07_gpiobutton` | 示例 README 写核心板 USER 键 GPIO5，`button_example.c` 第 26 行定义 13，`BUILD.gn` 引用旧 `sdk/` | 2 | 示例引脚不可照搬，先核实[显示板按键共用信号](HARDWARE_BUDGET.md)与输入门限 |
 | PWM | `uapi_pwm_*` | `library/sensor/buzzer/buzzer.c`、`app/02_buzzer_demo/` | PWM pin 9、channel 1 | 2 | 频率、占空比、pin mux 和有效电平需实测 |
 | PWM 课程示例 | `hi_pwm.h`、`hi_io.h`、`iot_gpio.h` | `课件/样例源码/pwm_music.c`、`课件/5.3*` | Hi3861/Pegasus 语境 | 2 | 不能当作 WS63 V102 官方示例 |
-| I2C 初始化 | `uapi_pin_set_mode`、`uapi_i2c_master_init` | `library/easy_tool/easy_i2c/easy_i2c.c/.h` | I2C bus 1、GPIO15/16、100000 | 2-3 | 参数类型、时钟单位和返回值需按当前头文件核对 |
-| I2C 收发 | `uapi_i2c_master_write/read` | `library/easy_tool/easy_i2c/`、OLED/AHT20 实现 | WS63 V102 风格源码 | 2-3 | 与旧 `IoTI2cWrite/Read` 不兼容 |
+| I2C 初始化 | `uapi_pin_set_mode`、`uapi_i2c_master_init` | `library/easy_tool/easy_i2c/easy_i2c.c/.h` | I2C bus 1、GPIO15/16、100000 | 2-3 | 020 使用 I2C_BUS_1、100000 Hz、hscode 0，检查 errcode_t |
+| I2C 收发 | `uapi_i2c_master_write/read` | sdkv102 `application/samples/peripheral/i2c/i2c_master_demo.c`、`library/easy_tool/easy_i2c/` | [020](experiments/020_oled_build/EXPERIMENT.md) 直接调用 V150 主机写 | 2-3 | 传七位地址，HAL 左移。板级复用另核 |
 | 旧 I2C HAL | `IoTI2cInit/Write/Read`、`IoSetFunc` | `03-实验手册/实验附件/easy_tool/easy_i2c/`、`课件/6.3` | 旧 OpenHarmony HAL/课程样例 | 2-3 | 版本和板卡不同，必须通过头文件和编译确认 |
 | AHT20 | `0x38`、`0xAC` | `library/sensor/aht20/aht20.c/.h`、`app/03_aht20_demo/` | WS63 源码确认触发、busy、至少 75 ms | 3 | 供电、上拉和地址需核对实物 |
 | ADC | `uapi_adc_init`、`uapi_adc_power_en`、`uapi_adc_auto_scan_ch_enable` | `library/sensor/ldr/ldr.c/.h`、`app/04_ldr_demo/` | ADC channel 2、callback 求均值 | 3 | 不能用课程 ADC 数值推断 WS63 满量程，分压需受输入范围约束 |
 | WS63 V154 自动扫描 | `adc_port_read`、`uapi_adc_auto_scan_ch_disable` | sdkv102 的 `application/samples/peripheral/adc/adc_demo_inc.c`、`drivers/chips/ws63/porting/adc/adc_porting.c` | IRQ 填槽，关闭通道时回调，单位 mV | 3 | [011](experiments/011_ldr_build/EXPERIMENT.md) 选独立 ADC3，[013](experiments/013_ldr_serial/EXPERIMENT.md) 实测 IRQ 增量、两槽报告和遮挡响应，未证明每槽独立刷新 |
 | ADC 课程流程 | ADC 读取模拟量 | `课件/6.1 ...pptx` | 课程板卡示例 | 3 | 只作概念参考，非 WS63 电气规格 |
-| OLED 控制器 | `OledInit`、`OledSetPosition`、`OledFillScreen`、`OledShowChar`、`OledShowString` | `library/third_party/oled_ssd1306/`、`app/01_oled_demo/` | WS63 源码，I2C1、`0x3C`、GPIO15/16 | 2 | 供电、VCC 和地址脚需看原理图 |
+| OLED 控制器 | `OledInit`、`OledSetPosition`、`OledFillScreen`、`OledShowChar`、`OledShowString` | `library/third_party/oled_ssd1306/`、`app/01_oled_demo/` | WS63 源码，I2C1、`0x3C`、GPIO15/16 | 2 | 旧库用 IoTI2c* 和旧 sdk/ 头路径。见[供电和地址](HARDWARE_BUDGET.md#oled-独立显示) |
 | SSD1306 课程流程 | 页寻址、列地址、初始化 | `课件/7.1 ...pptx`、`02-数据手册/.../SSD1306.pdf` | 课件使用 8-bit `0x78` 表达 | 2 | `0x78` 与 `0x3C` 是地址表达差异，统一驱动约定 |
 | OLED 旧 HAL | `IoTI2c*`、`IOT_IO_NAME_GPIO_15/16` | `03-实验手册/实验附件/third_party/oled_ssd1306/` | 旧实验附件源码 | 2 | 只能作移植参考，不能直接依赖 |
 | RTOS 线程 | CMSIS-RTOS2 线程 API | `课件/4.2 线程管理.pptx` | OpenHarmony 课程 | 4 | 当前 SDK 的线程栈和配置需确认 |
