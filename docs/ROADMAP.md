@@ -11,10 +11,11 @@
 | Phase 3.1 · sdkv102 基线 | 产品构建与打包完成 | [实验 001 复核](BASELINE_BUILD_RESULT.md)识别旧演示和历史依赖。修正 003、004 的失败后，[实验 005](experiments/005_clean_baseline/EXPERIMENT.md)通过 `hb build`、应用入口及包内容核验。 |
 | Phase 3.2 · 烧录与运行 | 007 两轮通过 | 005 下载后[循环重启](experiments/006_baseline_serial/EXPERIMENT.md)。[007 修正版](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)首次下载[超时](experiments/008_scheduler_fix_flash/EXPERIMENT.md)，下一条操作[成功](experiments/009_scheduler_fix_flash/EXPERIMENT.md)。[010 两轮复测](experiments/010_scheduler_fix_serial/EXPERIMENT.md)各捕获 `SF-007-01` 和心跳 1–6，满足至少 3 条的要求。间隔 4.993–5.023 秒，未见处理器异常或意外重启。 |
 | 阶段 C · LDR | 013 遮挡响应通过 | [独立 ADC3 候选](experiments/011_ldr_build/EXPERIMENT.md)已归档。已核对[同源供电与接线照片](HARDWARE_BUDGET.md)。[012](experiments/012_ldr_flash/EXPERIMENT.md) 窗口报告下载成功，[D-019](DECISIONS_AND_OPEN_QUESTIONS.md) 已使用。[013](experiments/013_ldr_serial/EXPERIMENT.md) 复位后 336 个连续窗口，两轮遮挡中位数均为 3273.5 mV。其他六段低于量程下限，无法定量分档。 |
+| 阶段 C · USER | 014 构建通过 | [按键程序与验证方案](experiments/014_button_build/EXPERIMENT.md)使用 GPIO13 外部上拉，任务双边沿消抖。已核对 007、011 恢复包和 014 两项包，待新授权、下载与实测。 |
 
 ## 下一项独立任务的新对话提示词
 
-> 继续接管 StarFlash-Seat，仅执行阶段 C 下一项独立任务，验证 HH-D01 板载 USER 按键的输入电平与任务消抖。先按 AGENTS.md 和 docs/PROJECT_VERSIONING.md 核查 Git、文档、实验 006–013 和实际 SDK，保留所有成果。实板已运行 SF-011-01，实验 013 证明自动扫描和遮挡响应，低端超量程。先只读核对板型、原理图、GPIO13 映射、上下拉、有效电平和复用冲突。插拔杜邦线前先拔掉 USB，单独使用主控。备份 007 和 011，沿用调度保护，在副本用 hb build 构建独立最小程序。D-019 已使用，任何写入须先核验范围、哈希、NV 与恢复方案，并取得新的明确授权。禁止全片擦除、eFuse 操作和擅自重试。构建、下载、实测分别按下一个空闲编号留证，实测按下、释放、长按及消抖重复性。只做 USER，更新文档与 Git 检查，禁止 Git add、commit、push。
+> 继续接管 StarFlash-Seat，仅完成阶段 C 的 HH-D01 板载 USER 下载和实板验证。先定位 feat/user-button 工作树，按 AGENTS.md 核对 Git 和实验 014，保留其他入口成果。SDK 副本已构建 SF-014-01，板上最近为 SF-011-01。D-019 已使用。复核 014 两项包哈希、镜像、覆盖范围、NV、恢复方案和 COM6。取得本次明确授权后再指导 Windows 单次手动 normal 下载，Auto burn 关闭。断电拆三线，只用独立主控。失败即停，禁止全片擦除、eFuse 操作和擅自重试。下载和串口分别取下一空号，按 014 计划核验两轮短按、长按、释放和去重，记录 Q-013、原件和局限。更新文档、Git 检查及下一项提示词。禁止暂存、提交、推送或进入其他外设。
 
 ## 课程倒排建议（待实施）
 

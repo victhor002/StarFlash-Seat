@@ -45,6 +45,7 @@
 | Q-013 | 010 中早期 Flash、IRQ、LittleFS 和空任务句柄报错如何影响 ADC？ | [011 静态复核](experiments/011_ldr_build/EXPERIMENT.md) 发现 007 和 011 的 LittleFS 均选零长度分区 `0x33`，任务 11 为 `radar_demo` 空入口。IRQ 53、46 与 ADC 的 72 分属不同外设 | [013](experiments/013_ldr_serial/EXPERIMENT.md) 注册成功，336 个窗口 IRQ 增量均为正，未见序号断档和意外重启。Flash ID、持久化、重复注册来源及两条空句柄优先级告警仍待查 |
 | Q-014 | DCL 脱离底板后，PHO_RES 能否安全接入 HH-D01 的 GPIO10 / ADC3？ | [实物针位](HARDWARE_BUDGET.md)已核对，原槽 GPIO09 与 R11 上拉有冲突。照片无法给出实测电压 | VDDIO 与 DCL 上拉按图同源。三张接线照片中六个针位相符，未见其他供电或负载。013 已观察到两轮遮挡升高与恢复回落，其余状态低于量程下限。通断与电压极值未独立测量 |
 | Q-015 | 已解决（授权）· 011 的一次应用包下载和原厂 ADC 校准项内部只读 | 见 D-019，单次下载以 Q-014 电气核验通过为前提 | 012 已执行。任何重试或恢复写入均需另行授权 |
+| Q-016 | 板载 USER 输入、消抖和重复性是否符合预期？ | S2 接 GPIO13，R18 外部上拉。GPIO04 启动电平可能使 JTAG 占用 GPIO13。[014](experiments/014_button_build/EXPERIMENT.md) 仅完成构建和主机模拟 | D-019 已用。新授权后单次下载，复核空闲高、按下低、释放高，两轮对照 RAW、PRESS、LONG、RELEASE 和人工标记，跟踪 Q-013 |
 
 ## C. 需要谨慎对待的说法
 

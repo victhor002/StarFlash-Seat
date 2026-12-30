@@ -19,4 +19,5 @@
 | 011 | 2026-12-29 | HH-D01 独立 LDR 自动扫描构建 `SF-011-01` | `hb build` 退出 0，547/547。入口、V154、两项包和全包已核对，21 项主机模拟通过，007 已归档 | [实验 011](experiments/011_ldr_build/EXPERIMENT.md) · [校验清单](experiments/011_ldr_build/artifacts.sha256) | GPIO10 / ADC3 方案。未独立验签，构建时未上板，下载见 012 |
 | 012 | 2026-12-30 | `SF-011-01` 两项包 normal 下载 | COM6、921600，窗口显示一段 `StartBurn`、`0x149840`、`All images burn successfully`，D-019 已使用 | [实验 012](experiments/012_ldr_flash/EXPERIMENT.md) | `StartBurn` 前有两条 `Load Fail!`。optLog 仅记启停，未回读 Flash。串口见 013 |
 | 013 | 2026-12-30 | `SF-011-01` 启动与 DCL 四种光照两轮验证 | ADC3 注册成功，复位后序号 1–336，无 INVALID。板端平均间隔 540.021 ms，两轮遮挡各 19 个稳态 IN，中位数均 3273.5 mV | [实验 013](experiments/013_ldr_serial/EXPERIMENT.md) | 其他六段均低于量程下限。两槽独立新鲜度、绝对电压未验证，Q-013 告警仍在 |
+| 014 | 2026-12-30 | HH-D01 独立 USER 按键构建 `SF-014-01` | `hb build` 退出 0，547/547。唯一入口、GPIO V150、两项包与恢复包核对通过，主机模拟 7 组通过 | [实验 014](experiments/014_button_build/EXPERIMENT.md) · [清单](experiments/014_button_build/artifacts.sha256) | 未独立验签。待新授权，未下载、未采集实板按键 |
 

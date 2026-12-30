@@ -1,6 +1,6 @@
 # 星闪联座基线构建计划
 
-2026-12-29 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-011-01`，见第 6.4 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
+2026-12-30 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-014-01`，见第 6.5 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
 
 ## 1. 基线目标
 
@@ -141,6 +141,12 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 [实验 011](experiments/011_ldr_build/EXPERIMENT.md) 在原副本中另建 `applications/sample/wifi-iot/app/starflash_ldr/`，与[项目源码](../src/platform/ws63v102/starflash_ldr/ldr.c)和同目录 `BUILD.gn` 比对。第 6.2 节的产品 `features`、`config.py` 和 `ohos.cmake` 三处各把 `starflash_baseline` 改成 `starflash_ldr`。产品库先于 SDK 生成 `mconfig.h`，故仅在 LDR 目标定义 `CONFIG_ADC_SUPPORT_AUTO_SCAN=1`，构建后核对 SDK 的同名宏及 `CONFIG_ADC_USING_V154`。
 
 本地 `.local/experiments/011_ldr_build/previous-007/` 按副本相对路径保存 007 的 14 份配置、基线两份源文件、`out/`、`SDK/output/` 和 `SDK/interim_binary/ws63/libs/ohos/`。`config/` 与 `sdk-config.diff` 记录 011 的配置与差异。复建基线时先核对[007 清单](experiments/007_baseline_scheduler_fix/artifacts.sha256)和旧配置，归档当前输出与中间库，对照三处差异切回基线，再按第 3.1、6.3 节执行。每次切换后，同名产品包路径指向新构建，恢复包按实验归档与哈希识别。
+
+### 6.5 实验 014 的应用切换与 011 备份
+
+[实验 014](experiments/014_button_build/EXPERIMENT.md) 先按 011 清单核验，再将 14 份配置、007 和 011 的源码及 GN、产品 `out/`、SDK `output/` 与 `interim_binary/ws63/libs/ohos/` 归档到本地 `.local/experiments/014_button_build/previous-011/`。007 备份位置见第 6.4 节。
+
+将[按键应用](../src/platform/ws63v102/starflash_button/button.c)与同目录 BUILD.gn 同步到副本 `applications/sample/wifi-iot/app/starflash_button/`。第 6.4 节三处选择均由 `starflash_ldr` 改为 `starflash_button`。新目标引入 GPIO、PINCTRL porting 和 GPIO V150 HAL 头文件目录。按第 3.1、6.3 节构建并核对唯一入口、GPIO 驱动和两项包。当前副本同名包指向 014，回退时使用对应实验的归档和哈希。
 
 ### 失败排查顺序
 
