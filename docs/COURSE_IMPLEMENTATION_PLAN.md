@@ -136,6 +136,8 @@ D1 已完成 [SeatEvent](../src/common/sf_event.h)、[状态机与快照](../src
 
 D2 已实现 [starflash_seat](../src/platform/ws63v102/starflash_seat/seat_app.c) 四任务与快照，使用 GPIO13、模拟采样和单次定时器。[032 主机验证](experiments/032_seat_flow/EXPERIMENT.md) 覆盖上述流程与失败处理。用户已确认[单键方案 A（D-025）](DECISIONS_AND_OPEN_QUESTIONS.md)。[033 正式构建](experiments/033_seat_build/EXPERIMENT.md) 已核对唯一入口、四任务和封包。[034 单次下载](experiments/034_seat_flash/EXPERIMENT.md)成功。[035 串口](experiments/035_seat_serial/EXPERIMENT.md) 分段验证 USER、四任务、六态、到期及恢复。队列饱和与同刻冲突在主机模拟。后续真实 FSR、OLED、LED 和蜂鸣器联动另定范围。
 
+D3.1 正在核对[电路、引脚及接入条件](D3_FSR_HARDWARE.md)。电测确认后再按[分阶段计划](D3_FSR_PLAN.md)分别开展 D3.2 独立采样和标定、D3.3 判定与回放、D3.4 真实模式接入。保留独立 D2 模拟演示。
+
 ### 阶段 E：课程验收
 
 对照 `COURSE_PROJECT_SPEC.md` 逐项取得证据，记录构建和测试命令，更新 `ROADMAP.md`。按实际使用的 ADC 和 RTOS 机制准备演示，1 月 9 日提交并答辩。

@@ -2,14 +2,14 @@
 
 ## 当前交接
 
-- **阶段 D2** · `git worktree list` 定位 `feat/seat-rtos-integration`。硬件 `1efd4b7` → D1 `6505018` → D2 源码与构建记录 `5d98d9e`。2027-01-09 提交并答辩。实板和 SDK 副本当前均为 `SF-D2-01 SIMULATED`。
+- **D3.1 进行中** · `feat/fsr-load-sensing` 从 D2 `9091033` 新建。硬件 `1efd4b7` → D1 `6505018` → D2 构建 `5d98d9e` → 034、035 已提交。2027-01-09 提交并答辩。SDK 副本与实板最近验证版为 `SF-D2-01 SIMULATED`。
 - **证据** · [032](experiments/032_seat_flow/EXPERIMENT.md) 三种主机配置各通过 D1 11 组、D2 8 组，另有 14 个入口模拟用例和目标 GCC 语法检查。[033 构建](experiments/033_seat_build/EXPERIMENT.md) 549/549，[034 单次下载](experiments/034_seat_flash/EXPERIMENT.md)成功。[035](experiments/035_seat_serial/EXPERIMENT.md) 四段采集、五次复位，分段验证六态、两种到期和停采恢复。Q-013 启动告警持续。
-- **下一步** · 复核 034、035 记录。按 [D-024、D-025](DECISIONS_AND_OPEN_QUESTIONS.md) 演示，USER 消抖释放后短于 1 s 执行业务动作，1 s 至不足 3 s 切换模拟载荷，至少 3 s 停采或恢复。真实 FSR、显示和告警联动待另定范围。实物接线需现场核对，改线前断电。028 恢复候选在 D2 工作树的 `.local/experiments/033_seat_build/previous-028/`。
-- **授权** · D-019 至 D-023、D-026 单次下载均已使用。035 已结束，下一阶段须另行确认。后续 BurnTool 界面由用户自行核对，无需发送截图，优先读取工具回显与日志。新下载、重试、恢复、Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
+- **下一步** · 长尾两脚 FSR 已到货，已有面包板和杜邦线。先补厂牌、额定值、实物接线现状、仪表和电阻。评审 [GPIO10/ADC3 与三电阻方案](D3_FSR_HARDWARE.md)，ADC 保持隔离。Q-005、006、020、021 待确认。[D3.2–D3.4](D3_FSR_PLAN.md) 仅作计划。D2 演示沿用 D-024、025。028 恢复候选仍在 D2 工作树的 `.local/experiments/033_seat_build/previous-028/`。
+- **授权** · D-019 至 D-023、D-026 单次下载均已使用。仅 D3.1 核查与准备。采购、最终方案、改线、上电、各后续阶段、SDK 修改、构建及采集分别确认。后续 BurnTool 界面由用户自行核对，无需发送截图，优先读取工具回显与日志。新下载、重试、恢复、Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
 
 ## 课程 V1.0 进度（2026-12-30）
 
-**阶段 C 已完成 LDR、板载 USER、OLED、GPIO/LED 和 PWM 蜂鸣器独立功能验证。** 实板最近验证版本为 `SF-D2-01 SIMULATED`。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
+**阶段 C 已完成 LDR、板载 USER、OLED、GPIO/LED 和 PWM 蜂鸣器独立功能验证。** 实板最近验证版本为 `SF-D2-01 SIMULATED`。用户确认 **2027-01-09** 提交并答辩。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
 
 | 阶段 | 状态 | 成果或通过条件 |
 | --- | --- | --- |
@@ -24,14 +24,15 @@
 | 阶段 C · PWM 蜂鸣器 | 短响和停止通过 | [028 构建](experiments/028_buzzer_build/EXPERIMENT.md)、[029 下载](experiments/029_buzzer_flash/EXPERIMENT.md)、[030 两轮串口与现场听感](experiments/030_buzzer_serial/EXPERIMENT.md)。波形待测。 |
 | 阶段 D1 · 业务逻辑 | WSL2 模拟通过 | [031 事件与六态](experiments/031_seat_host/EXPERIMENT.md) 覆盖预约、签到、暂离、异常、过期和恢复。D2 复用该状态机。 |
 | 阶段 D2 · 单板 RTOS | 实板模拟载荷六态验证完成 | [032 事件流](experiments/032_seat_flow/EXPERIMENT.md)、[033 构建](experiments/033_seat_build/EXPERIMENT.md)、[034 下载](experiments/034_seat_flash/EXPERIMENT.md)、[035 串口](experiments/035_seat_serial/EXPERIMENT.md)。队列饱和与同刻冲突仅有主机证据。 |
+| 阶段 D3 · 真实载荷 | D3.1 待实物核验 | [电气设计及测量单](D3_FSR_HARDWARE.md) 已拟，待实测分压。独立 ADC、算法及 RTOS 真实闭环均待验证。 |
 
 ## 课程倒排建议（待实施）
 
 | 建议时间 | 目标与证据 |
 | --- | --- |
 | 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。阶段 C 已验证 LDR 自动扫描、板载 USER、OLED、单路 LED 和 PWM 蜂鸣器，详见[实施计划](COURSE_IMPLEMENTATION_PLAN.md)。 |
-| 1 月 1–3 日 | 确认分压安全后采集 FSR 空载、物品、坐下和离座样本。若电阻或仪表未到位，载荷验证单列待办。 |
-| 1 月 4–6 日 | 联调按键预约、签到、暂离、载荷滤波和六态管理。检查预约超时、异常、采样过期与恢复，记录状态变化和实际使用的课程机制。 |
+| 1 月 1–3 日 | D3.1 安全确认后，按授权开展独立 ADC 和安装标定。缺器件或仪表时保留真实载荷验收缺口。 |
+| 1 月 4–6 日 | 4 日按实测做判定回放，5–6 日争取完成 RTOS 真载荷六态、停采恢复与多次复位。见[验收取证计划](D3_FSR_PLAN.md)。 |
 | 1 月 7–8 日 | 按[课程规格](COURSE_PROJECT_SPEC.md)复查源码、构建、烧录和实测记录。留出 1 月 8 日做断电重启、完整演示彩排和材料核对。 |
 | 1 月 9 日 | 提交并答辩，按证据说明已验证功能与限制。 |
 

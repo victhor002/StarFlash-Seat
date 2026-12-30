@@ -50,7 +50,7 @@ flowchart TB
 
 ### FSR 压力传感器
 
-- FSR402B 与固定电阻构成分压电路。按同款参数和实测选阻，工具与接入顺序见[硬件清单](HARDWARE_BUDGET.md)。
+- FSR402B 与固定电阻构成分压电路。按同款参数和实测选阻，工具与接入顺序见[硬件清单](HARDWARE_BUDGET.md)。 详见 [D3.1 分压与测量](D3_FSR_HARDWARE.md)和[独立采样、回放与 RTOS 计划](D3_FSR_PLAN.md)。
 - 实测分压安全且确认无复用冲突后，将分压中点接入 WS63 ADC 输入。
 - 供电和 ADC 输入必须遵循 WS63 ADC 允许范围及开发板电气设计；先用万用表和低风险测试电路确认。
 - 记录无载荷、轻载荷、典型载荷、物品载荷下带单位的未滤波采样值。V154 自动扫描会换算电压，选脚前检查[复用冲突](HARDWARE_BUDGET.md)。
@@ -94,7 +94,7 @@ OFFLINE --恢复新鲜采样或重连并同步完整快照--> 按载荷、预约
 
 失联或数据过期优先于到期释放。[D-024 课程演示规则](COURSE_PROJECT_SPEC.md#73-d1-课程演示规则) 采用预约 30 秒、暂离 20 秒。
 
-### D2 单键方案 A（已确认，待实板验证）
+### D2 单键方案 A（035 已分段验证）
 
 [019](experiments/019_button_confirm/EXPERIMENT.md) 已独立验证 USER。按 [D-025](DECISIONS_AND_OPEN_QUESTIONS.md)，从消抖确认按下计时至消抖确认释放，释放时只分派一次。短于 1 秒的按键在 `FREE` 预约、`RESERVED` 签到、`OCCUPIED` 申请暂离、`ABNORMAL` 稳定空载后确认。`OFFLINE` 和 `TEMP_LEAVE` 忽略短按。按住 1 至不足 3 秒切换模拟载荷，至少 3 秒暂停或恢复采样。停采期间可切换下次恢复时的载荷。手动模式方便按讲解节奏触发异常和恢复，固定时间序列用于主机复现，其他本地输入待独立核实。[按键电路](HARDWARE_BUDGET.md)
 
