@@ -1,7 +1,7 @@
 # 星闪联座课程作业 V1.0 工程实施计划
 
 更新时间：2026-12-29
-修正版 `SF-007-01` 已通过 Phase 3.2 两次复位和连续心跳验证。D2 已完成单板 RTOS 源码、主机模拟和 SDK 构建。当前阶段以[路线图](ROADMAP.md)为准。
+修正版 `SF-007-01` 已通过 Phase 3.2 两次复位和连续心跳验证。D2 已完成单板 RTOS 源码、主机模拟、SDK 构建及实板模拟载荷六态验证。当前阶段以[路线图](ROADMAP.md)为准。
 
 ## 1. 实施原则
 
@@ -134,7 +134,7 @@ PWM 蜂鸣器已通过 [028 构建](experiments/028_buzzer_build/EXPERIMENT.md)�
 
 D1 已完成 [SeatEvent](../src/common/sf_event.h)、[状态机与快照](../src/common/sf_seat_state.h) 和 [WSL 测试](../tests/test_seat_state.c)。[实验 031](experiments/031_seat_host/EXPERIMENT.md) 使用模拟分类结果，覆盖事件漏投后的时限复核。实际队列容量、溢出计数、重投和任务时序待集成验证。
 
-D2 已实现 [starflash_seat](../src/platform/ws63v102/starflash_seat/seat_app.c) 四任务与快照，使用 GPIO13、模拟采样和单次定时器。[032 主机验证](experiments/032_seat_flow/EXPERIMENT.md) 覆盖上述流程与失败处理。用户已确认[单键方案 A（D-025）](DECISIONS_AND_OPEN_QUESTIONS.md)。[033 正式构建](experiments/033_seat_build/EXPERIMENT.md) 已核对唯一入口、四任务和封包。下载和串口测试分别授权，实板核查按键、队列与时限。后续真实 FSR、OLED、LED 和蜂鸣器联动另定范围。
+D2 已实现 [starflash_seat](../src/platform/ws63v102/starflash_seat/seat_app.c) 四任务与快照，使用 GPIO13、模拟采样和单次定时器。[032 主机验证](experiments/032_seat_flow/EXPERIMENT.md) 覆盖上述流程与失败处理。用户已确认[单键方案 A（D-025）](DECISIONS_AND_OPEN_QUESTIONS.md)。[033 正式构建](experiments/033_seat_build/EXPERIMENT.md) 已核对唯一入口、四任务和封包。[034 单次下载](experiments/034_seat_flash/EXPERIMENT.md)成功。[035 串口](experiments/035_seat_serial/EXPERIMENT.md) 分段验证 USER、四任务、六态、到期及恢复。队列饱和与同刻冲突在主机模拟。后续真实 FSR、OLED、LED 和蜂鸣器联动另定范围。
 
 ### 阶段 E：课程验收
 

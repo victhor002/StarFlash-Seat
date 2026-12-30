@@ -71,13 +71,13 @@ flowchart LR
 | FSR402B 分压和 ADC 采集 | 必须完成 | V154 手动采样固定返回 0，计划验证自动扫描。分压、独立通道和传感器参数待核实 | 核实原理图和输入范围，保存空载及不同载荷的未滤波读数、单位、有效性和时间戳 |
 | 传感器滤波和时间窗口 | 必须完成 | D1 已验证分类后的连续样本窗口与过期处理，FSR 滤波、迟滞与标定待测 | 连续样本、迟滞和超时事件可以从日志复核 |
 | NFC 签到或座位绑定 | 后续扩展 | 参考图 U1 为 FM11NC08I 通道芯片，主动读卡能力和驱动待核实 | 明确对端，实测匿名交互、签到事件和显示 |
-| 按键预约与签到 | 必须完成 | [019 板载 USER](experiments/019_button_confirm/EXPERIMENT.md) 独立验证通过，[032 事件流](experiments/032_seat_flow/EXPERIMENT.md) 主机模拟通过，实板业务待验 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
+| 按键预约与签到 | 必须完成 | [019 板载 USER](experiments/019_button_confirm/EXPERIMENT.md) 独立验证通过，[032 事件流](experiments/032_seat_flow/EXPERIMENT.md) 主机模拟通过，[035](experiments/035_seat_serial/EXPERIMENT.md) 实板预约、签到与暂离已验证 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
 | OLED 信息显示 | 必须完成 | [独立 A/B 图案通过](experiments/022_oled_serial/EXPERIMENT.md) | 集成后显示 FREE、RESERVED、OCCUPIED、ABNORMAL、OFFLINE 等状态 |
 | LED/GPIO 状态指示 | 必须完成 | [027 单路闪烁通过](experiments/027_led_serial/EXPERIMENT.md) | 至少能显示在线、占用或异常三类状态，实际 pin mux 有记录 |
 | 蜂鸣器异常提醒 | 必须完成 | [030 两轮短响和停止通过](experiments/030_buzzer_serial/EXPERIMENT.md)，GPIO10 / PWM2，实际波形和业务联动待验 | ABNORMAL 或节点离线时可以发声并可停止，记录实际频率和有效电平 |
 | SLE 双端通信 | 后续扩展 | sdkv102 提供 UUID Client/Server 样例及 SSAP API，第二块板暂缺 | 两块兼容 WS63 完成发现、配对、收发、断开、重连和快照恢复 |
-| 座位预约与状态管理 | 必须完成 | [031 六态主机验证](experiments/031_seat_host/EXPERIMENT.md) 通过，单板集成待验 | 管理端能处理预约、签到、暂离、异常和离线事件并显示结果 |
-| 定时器、信号量、消息队列、互斥锁 | 按需采用 | 任务协同方案见第 8 节，ADC 已列入载荷采集 | 记录实际采用的机制、业务理由、代码位置和运行日志或测试证据 |
+| 座位预约与状态管理 | 必须完成 | [031 六态主机验证](experiments/031_seat_host/EXPERIMENT.md) 通过，[035 单板模拟载荷](experiments/035_seat_serial/EXPERIMENT.md) 验证六态及串口反馈 | 管理端能处理预约、签到、暂离、异常和离线事件并显示结果 |
+| 定时器、信号量、消息队列、互斥锁 | 按需采用 | [D2 四任务](TECHNICAL_PLAN.md#d2-单板任务与事件流)已采用四种机制，[033](experiments/033_seat_build/EXPERIMENT.md) 核验链接，[035](experiments/035_seat_serial/EXPERIMENT.md) 记录运行结果 | 记录实际采用的机制、业务理由、代码位置和运行日志或测试证据 |
 | PIR 活动辅助 | 可选 | 套件含 PIR 说明，接口和安装条件未确认 | 只有完成接口、电压和时间窗口验证后才能加入，不作为真人判断依据 |
 | 多节点扩展 | 后续扩展 | 连接模型存在，数量未验证 | V2.0 实测 |
 
