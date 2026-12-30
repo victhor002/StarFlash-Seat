@@ -1,0 +1,19 @@
+static_library("starflash_fsr_gpio") {
+  sources = [ "fsr_gpio.c" ]
+
+  sdk_root = "//device/soc/hisilicon/ws63v100/sdkv102"
+  include_dirs = [
+    "$sdk_root/drivers/chips/ws63/porting/gpio",
+    "$sdk_root/drivers/chips/ws63/porting/pinctrl",
+    "$sdk_root/drivers/drivers/hal/gpio",
+    "$sdk_root/drivers/drivers/hal/gpio/v150",
+    "$sdk_root/kernel/osal/include",
+    "$sdk_root/middleware/utils/app_init",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+  ]
+}

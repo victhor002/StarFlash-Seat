@@ -1,6 +1,6 @@
 # D3 · 独立采样、标定和业务接入计划
 
-2026-12-30。当前仅开展 [D3.1 设计核查](D3_FSR_HARDWARE.md)。D3.2–D3.4 均待分别确认，以下为实施与验收设计。沿用 [D-005、006、009、010、012、024、025](DECISIONS_AND_OPEN_QUESTIONS.md)。
+2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。独立 ADC、D3.3、D3.4 后续分别确认。
 
 ## 基线与回退
 
@@ -9,7 +9,11 @@
 - 未来获准切换前再按[构建计划 §6.9](BASELINE_BUILD_PLAN.md) 核对工作区、工具链、66 项和本次输入。保留 14 份配置、七版应用及 common、产品 out、SDK output、interim_binary/ws63/libs/ohos（含 MAP 和两处包），完整隔离到私有 previous-033 并复核。当前未做该次切换。仓库源码从 `src/platform/ws63v102/` 同名同步到副本 `applications/sample/wifi-iot/app/`，分别核对 app/BUILD.gn、build/config/target_config/ws63/config.py、libs_url/ws63/cmake/ohos.cmake。只改应用与选择配置。原树仅对照。
 - 独立授权构建后在副本根按计划选产品、运行 `hb build`。核对 ADC 宏、实际依赖路径、库、唯一 app_run、任务、ELF/MAP、模式串和两处包哈希。回退先隔离新输出，再按同一归档成套恢复 D2 配置、应用及输出并逐项验哈希。恢复实板须另核板型、端口、镜像、启动区、擦写范围、NV 及恢复包，按[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)取得当次授权。D-026 已使用，禁止全片擦除、额外 NV 写入、独立 eFuse 操作及任何 eFuse 写入。失败即停。
 
-## D3.2 独立 ADC
+## D3.2 独立数字输入
+
+[starflash_fsr_gpio](../src/platform/ws63v102/starflash_fsr_gpio/) 单任务 SeatFSR 读取 GPIO10，标识 `SF-D3-GPIO-01 FSR_DIGITAL`。先核启动行 pull=UP、active=0。松开应为 raw=1 / RELEASED，按住应为 raw=0 / PRESSED。观察三轮完整变化、持续保持、轻点与上电按住。记录 poll、ms、gap、edges、run_ms 和 gaps。断档须重新稳定，配置异常停止。确认端子接触和持续读数后再评估业务接入。
+
+### 独立 ADC 预案（待电测）
 
 前提为同款额定及电路、实际电压、接入条件均已确认，另获开发授权。建议独立目标标识 `SF-D3-ADC-01 FSR`。依据 [011](experiments/011_ldr_build/EXPERIMENT.md)、[ldr.c](../src/platform/ws63v102/starflash_ldr/ldr.c)、[SDK 复核](WS63V102_SDK_AUDIT.md) 与 [013](experiments/013_ldr_serial/EXPERIMENT.md)。013 有 336 窗 IRQ 活性，两轮遮挡响应，其他六段低于量测下限。绝对精度与两槽独立新鲜度仍待验证。
 
@@ -34,7 +38,7 @@
 | 未申请暂离直接松手 → 稳定空载后短按 USER | ABNORMAL → FREE |
 | 空闲直接按住 FSR → 松开 → 短按 USER | ABNORMAL → FREE |
 
-当前缺独立电阻和万用表，ADC 实物流程待电测。另有[普通 GPIO 内部上拉候选](D3_FSR_HARDWARE.md)，若获选则先验证数字输入，只报告真实手按与释放。模拟版始终按 D-025 单独演示。
+当前缺独立电阻和万用表，ADC 实物流程待电测。模拟版按 D-025 单独演示。
 
 ## D3.3 判定和主机验证
 
@@ -116,6 +120,7 @@ REAL 模式消抖释放后短于 1 s 触发业务，长按和超长按预留、�
 | 主机合成 | 旧超时、重复、满队列、丢样恢复、部分初始化失败、采样过期和业务到期同刻优先 OFFLINE，模式互斥 |
 | 主机真实回放 | 手按轮次、短峰、保持、释放、误判、时间预算和失效恢复 |
 | SDK 构建与静态 | 独立/REAL/模拟目标分别检查，入口、真实头库、模式与包一致，失败路径可追踪 |
+| 独立 GPIO 实板 | 松手、按住、短按、反复按放、带载启动、保持时误跳变，均待实测 |
 | 独立 ADC 实板 | 电测后比表、启动已按住、松手与按压、停扫/复位、丢窗 |
 | RTOS 实板业务 | 无有效样本 OFFLINE → 稳定空载 FREE → 短按预约 RESERVED → 签到保留截止 → 期内稳定有载 OCCUPIED。申请 TEMP_LEAVE 后先空再于期内加载返回 |
 | RTOS 实板边界 | 预约 30 s、暂离 20 s 到期新鲜空载释放，持续有载异常。FREE 未授权加载、未申请离座均异常，空载后按键解除至 FREE 或有效预约。轻按波动、启动已加载、停采离线及恢复、连续运行和多次复位 |
