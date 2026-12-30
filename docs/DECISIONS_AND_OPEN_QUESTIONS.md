@@ -30,6 +30,7 @@
 | D-022 | 2026-12-30 用户确认三线接法，授权[实验 026](experiments/026_led_flash/EXPERIMENT.md) 在当前 HH-D01 上手动 normal 下载一次 SF-025-01 的 ws63-liteos-app_load_only.fwpkg，仅加载 Loader、覆盖应用，估算映射 [0x230000, 0x379000)。成功后允许实验 027 串口及 LED 验证 | [025 清单](experiments/025_led_build/artifacts.sha256) 对应 SHA-256 `534fc2fc083ef9511b109cf8f8aae0e39a8e4a8488892b48ff2216dfda2bb64f`。Auto burn 关。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另取授权。单次授权已使用，026 成功，实测见 [027](experiments/027_led_serial/EXPERIMENT.md) |
 | D-023 | 2026-12-30 用户确认断电改线 3V3、GND、GPIO10 → SSL BEEP，GPIO07 和 GPIO09 空置。授权[实验 029](experiments/029_buzzer_flash/EXPERIMENT.md) 在当前 HH-D01 上使用 BurnTool 5.0.39、WS63、COM6、921600，Auto burn 关，手动 normal 一次下载 SF-028-01 两项包。成功后允许实验 030 串口和蜂鸣器验证 | [028 清单](experiments/028_buzzer_build/artifacts.sha256) 的 load_only 包 SHA-256 4e9ca2cab193b29696ac1da544a9fb564c65f1aead2ad98c41113f1447612bc1，仅加载 Loader、覆盖应用，估计映射 [0x230000, 0x37A000)。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另取授权。单次授权已使用，029 下载成功 |
 | D-024 | 2026-12-30 用户确认 Q-010 三项均选 A。预约 30 秒，暂离 20 秒。未申请暂离就稳定空载转异常，稳定空载后须按键确认解除 | 签到不延长预约，暂离期内先稳定空载再稳定有载才返回。到期时新鲜稳定空载释放、稳定有载转异常，过期或失联优先离线。见[课程规格 §7.3](COURSE_PROJECT_SPEC.md#73-d1-课程演示规则) |
+| D-025 | 2026-12-30 用户确认 D2 采用方案 A，单个 USER 按键按时长分派。短于 1 秒执行业务动作，1 秒至不足 3 秒切换模拟空载与有载，至少 3 秒暂停或恢复采样 | 按消抖确认的按下与释放时刻计时，仅在释放时执行一个动作。业务按 D-024 判定。时长边界见[实验 032](experiments/032_seat_flow/EXPERIMENT.md)，实板手感待测。 |
 
 ## B. 待核实事项
 

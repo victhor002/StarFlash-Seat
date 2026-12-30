@@ -112,6 +112,7 @@ static void test_invalid(void)
     assert(sf_seat_init(&seat, &demo));
     assert(!sf_seat_apply(&seat, NULL));
     assert(!input((SeatEventType)99, 10));
+    assert(!input((SeatEventType)-1, 10));
     assert(!input(SF_EVENT_TICK, UINT64_MAX));
     assert(!input(SF_EVENT_RESERVE, 10));
     assert(!input(SF_EVENT_TICK, 9));

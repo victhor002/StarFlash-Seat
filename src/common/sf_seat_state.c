@@ -176,7 +176,7 @@ bool sf_seat_apply(SeatMachine *seat, const SeatEvent *event)
 {
     if (seat == NULL || event == NULL || event->sequence <= seat->snapshot.last_sequence ||
         event->time_ms < seat->now_ms || event->time_ms > UINT64_MAX - UINT32_MAX ||
-        event->type < SF_EVENT_SAMPLE || event->type > SF_EVENT_TICK) {
+        (unsigned int)event->type > SF_EVENT_TICK) {
         return false;
     }
     SeatSnapshot *view = &seat->snapshot;

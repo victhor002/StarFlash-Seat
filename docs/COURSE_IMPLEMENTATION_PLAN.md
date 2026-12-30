@@ -1,7 +1,7 @@
 # 星闪联座课程作业 V1.0 工程实施计划
 
 更新时间：2026-12-29
-计划状态：修正版 `SF-007-01` 已通过 Phase 3.2 两次复位和连续心跳验证。D1 已完成单座位纯 C 逻辑和主机测试，任务接入待开展。当前阶段以[路线图](ROADMAP.md)为准。
+修正版 `SF-007-01` 已通过 Phase 3.2 两次复位和连续心跳验证。D2 已完成单板 RTOS 源码、主机模拟和 SDK 构建。当前阶段以[路线图](ROADMAP.md)为准。
 
 ## 1. 实施原则
 
@@ -76,7 +76,7 @@ OpenHarmony 产品层和 sdkv102 SoC 层使用不同的构建元数据：
 | sdkv102 层 | `sdkv102/CMakeLists.txt`、`build/config/target_config/ws63/target_config.py` | 以 `ws63-liteos-app` 组织底层组件、驱动和固件打包 |
 | 样例层 | `sdkv102/application/samples/**/CMakeLists.txt`、`Kconfig` | 通过 Kconfig 和 CMake 选择 SLE/ADC/PWM 等样例 |
 
-课程产品包含 `wifi_iot_sample_app`。副本的 `applications/sample/wifi-iot/app/BUILD.gn` 选入项目 `starflash_baseline`，同时更新 SDK 的 `config.py` 和 `ohos.cmake` 库清单。改动[项目源码](../src/platform/ws63v102/starflash_baseline/baseline.c)后同步到该应用目录，再从副本根运行 `hb build`。构建配置与核验方法见[基线计划](BASELINE_BUILD_PLAN.md)。
+课程产品包含 `wifi_iot_sample_app`。切换时同步副本 `applications/sample/wifi-iot/app/BUILD.gn`、SDK 的 `config.py` 和 `ohos.cmake` 库清单。将仓库源码同步到同名应用目录，从副本根运行 `hb build`。构建配置与核验方法见[基线计划](BASELINE_BUILD_PLAN.md)。
 
 sdkv102 原生 `build.py` 适合直接验证底层目标和原生样例。实验 001 已证实该路径会沿用产品中间库，修改产品应用时需要从上层重新构建。
 
@@ -134,12 +134,7 @@ PWM 蜂鸣器已通过 [028 构建](experiments/028_buzzer_build/EXPERIMENT.md)�
 
 D1 已完成 [SeatEvent](../src/common/sf_event.h)、[状态机与快照](../src/common/sf_seat_state.h) 和 [WSL 测试](../tests/test_seat_state.c)。[实验 031](experiments/031_seat_host/EXPERIMENT.md) 使用模拟分类结果，覆盖事件漏投后的时限复核。实际队列容量、溢出计数、重投和任务时序待集成验证。
 
-后续接入范围待确认。
-
-- 由采集和输入任务将本地事件转换为 `SeatEvent`，先覆盖采样过期、恢复、队列满和超时冲突。
-- 引入 `Seat_Manager_Task` 和状态快照。
-- 接入 OLED、LED、蜂鸣器。
-- 接入按键，验证预约、签到、暂离和异常待确认。
+D2 已实现 [starflash_seat](../src/platform/ws63v102/starflash_seat/seat_app.c) 四任务与快照，使用 GPIO13、模拟采样和单次定时器。[032 主机验证](experiments/032_seat_flow/EXPERIMENT.md) 覆盖上述流程与失败处理。用户已确认[单键方案 A（D-025）](DECISIONS_AND_OPEN_QUESTIONS.md)。[033 正式构建](experiments/033_seat_build/EXPERIMENT.md) 已核对唯一入口、四任务和封包。下载和串口测试分别授权，实板核查按键、队列与时限。后续真实 FSR、OLED、LED 和蜂鸣器联动另定范围。
 
 ### 阶段 E：课程验收
 

@@ -71,7 +71,7 @@ flowchart LR
 | FSR402B 分压和 ADC 采集 | 必须完成 | V154 手动采样固定返回 0，计划验证自动扫描。分压、独立通道和传感器参数待核实 | 核实原理图和输入范围，保存空载及不同载荷的未滤波读数、单位、有效性和时间戳 |
 | 传感器滤波和时间窗口 | 必须完成 | D1 已验证分类后的连续样本窗口与过期处理，FSR 滤波、迟滞与标定待测 | 连续样本、迟滞和超时事件可以从日志复核 |
 | NFC 签到或座位绑定 | 后续扩展 | 参考图 U1 为 FM11NC08I 通道芯片，主动读卡能力和驱动待核实 | 明确对端，实测匿名交互、签到事件和显示 |
-| 按键预约与签到 | 必须完成 | [019 板载 USER](experiments/019_button_confirm/EXPERIMENT.md) 独立验证通过，D1 使用模拟动作 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
+| 按键预约与签到 | 必须完成 | [019 板载 USER](experiments/019_button_confirm/EXPERIMENT.md) 独立验证通过，[032 事件流](experiments/032_seat_flow/EXPERIMENT.md) 主机模拟通过，实板业务待验 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
 | OLED 信息显示 | 必须完成 | [独立 A/B 图案通过](experiments/022_oled_serial/EXPERIMENT.md) | 集成后显示 FREE、RESERVED、OCCUPIED、ABNORMAL、OFFLINE 等状态 |
 | LED/GPIO 状态指示 | 必须完成 | [027 单路闪烁通过](experiments/027_led_serial/EXPERIMENT.md) | 至少能显示在线、占用或异常三类状态，实际 pin mux 有记录 |
 | 蜂鸣器异常提醒 | 必须完成 | [030 两轮短响和停止通过](experiments/030_buzzer_serial/EXPERIMENT.md)，GPIO10 / PWM2，实际波形和业务联动待验 | ABNORMAL 或节点离线时可以发声并可停止，记录实际频率和有效电平 |

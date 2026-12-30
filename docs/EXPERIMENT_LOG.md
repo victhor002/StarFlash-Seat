@@ -37,4 +37,5 @@
 | 029 | 2026-12-30 | HH-D01 手动 normal 下载 SF-028-01 两项包 | 窗口末帧一次 StartBurn、应用 0x1496C0、All images burn successfully，D-023 已使用 | [实验 029](experiments/029_buzzer_flash/EXPERIMENT.md) | 未回读 Flash，实板见 030 |
 | 030 | 2026-12-30 | SF-028-01 两轮复位及 SSL B1 短响观察 | 两轮各一声短响，随后安静。软件窗口均为 138 ms，3010 ms 后低回读通过 | [实验 030](experiments/030_buzzer_serial/EXPERIMENT.md) | Q-013 持续。频率、占空比和声长未用仪器测量 |
 | 031 | 2026-12-30 | D1 单座位 SeatEvent 与六态状态机 WSL2 模拟 | GCC C11 优化版与 ASan/UBSan 版各通过同一组 11 项测试，覆盖超时冲突、离线恢复与异常确认 | [实验 031](experiments/031_seat_host/EXPERIMENT.md) | 主用策略已按 D-024 确认。未验证实板采样或 RTOS 联调 |
-
+| 032 | 2026-12-30 | D2 SF-D2-01 单板事件流主机模拟、SDK 只读预检 | 三种主机配置各通过 D1 11 组、D2 8 组。入口模拟 14 例与目标 GCC 语法检查通过，028 清单匹配 | [实验 032](experiments/032_seat_flow/EXPERIMENT.md) | SIMULATED 载荷，实验后确认单键方案 A（D-025）。未构建固件、烧录或实测 |
+| 033 | 2026-12-30 | D2 单板 RTOS 应用 SF-D2-01 正式构建 | hb build 退出 0，549/549。三个 SDK 子目标、唯一入口、四任务、OSAL 调用和两处封包核验通过 | [实验 033](experiments/033_seat_build/EXPERIMENT.md) · [九项清单](experiments/033_seat_build/artifacts.sha256) | SIMULATED 载荷。028 已归档，实板仍为 030 验证的 SF-028-01。烧录与串口待授权，Q-013 持续 |

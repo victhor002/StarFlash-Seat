@@ -94,9 +94,9 @@ OFFLINE --恢复新鲜采样或重连并同步完整快照--> 按载荷、预约
 
 失联或数据过期优先于到期释放。[D-024 课程演示规则](COURSE_PROJECT_SPEC.md#73-d1-课程演示规则) 采用预约 30 秒、暂离 20 秒。
 
-### 按键交互建议（待实测）
+### D2 单键方案 A（已确认，待实板验证）
 
-先验证一个可靠的按键输入，OLED 提示当前可执行动作。每次稳定按下只提交一次事件，确认释放后才接收下一次按下。`FREE` 时按键预约，`RESERVED` 时按键签到，载荷仍未稳定时继续显示等待入座。`OCCUPIED` 时按键申请暂离。`ABNORMAL` 时须稳定空载后按键确认解除。`OFFLINE` 时提示数据过期，按键不能绕过采样检查。具体引脚和读取方式见[按键电路核对](HARDWARE_BUDGET.md)。
+[019](experiments/019_button_confirm/EXPERIMENT.md) 已独立验证 USER。按 [D-025](DECISIONS_AND_OPEN_QUESTIONS.md)，从消抖确认按下计时至消抖确认释放，释放时只分派一次。短于 1 秒的按键在 `FREE` 预约、`RESERVED` 签到、`OCCUPIED` 申请暂离、`ABNORMAL` 稳定空载后确认。`OFFLINE` 和 `TEMP_LEAVE` 忽略短按。按住 1 至不足 3 秒切换模拟载荷，至少 3 秒暂停或恢复采样。停采期间可切换下次恢复时的载荷。手动模式方便按讲解节奏触发异常和恢复，固定时间序列用于主机复现，其他本地输入待独立核实。[按键电路](HARDWARE_BUDGET.md)
 
 ## 4. RTOS 任务划分建议
 
@@ -140,6 +140,39 @@ OFFLINE --恢复新鲜采样或重连并同步完整快照--> 按载荷、预约
 - `SAMPLE` 使用严格递增的采集时间 `measured_ms`，输入空载或有载分类。拒绝未来、重复及已过期样本。窗口切换时 `load=SF_LOAD_UNKNOWN`，保留先前业务状态并禁止新预约和释放。仅稳定结果刷新 `last_update_time`。失效用 `DATA_LOST`，恢复样本须晚于失效时刻。
 - `RESERVE`、`CHECK_IN`、`LEAVE`、`ACKNOWLEDGE` 表达已识别的单次意图。计时开始时复制 `snapshot.timer`，`TIMEOUT` 同时核对预约号、计时启动序号和截止时间，避免同一预约两个截止时间重合。截止时间为 0 表示无需定时。
 - 无采样时仍需定期发送 `TICK` 检查采样和业务时限。状态机自身不读时钟。漏投超时可由后续稳定采样或 `TICK` 复核，队列满时的计数与重投由后续任务层承担。
+
+### D2 单板任务与事件流
+
+[入口和 OSAL 适配](../src/platform/ws63v102/starflash_seat/seat_app.c) 使用 [事件流](../src/platform/ws63v102/starflash_seat/seat_flow.c) 和 D1 同一份状态机。应用标识 `SF-D2-01 SIMULATED`。基础策略见 [D-024](DECISIONS_AND_OPEN_QUESTIONS.md)。
+
+```mermaid
+flowchart LR
+    G[GPIO13 USER] --> B[SeatUser 23]
+    B -->|模拟开关| S[SeatSim 25]
+    B -->|业务意图| Q[OSAL FIFO 16]
+    S -->|SAMPLE / DATA_LOST| Q
+    T[单次软件定时器] -->|osal_sem_up| C[SeatClock 26]
+    C -->|TICK / TIMEOUT| Q
+    Q --> M[Seat_Manager_Task 24]
+    M --> D[D1 六态]
+    D --> V[SeatSnapshot]
+    V -->|状态| B
+    V -->|计时标识| C
+    V --> L[串口]
+```
+
+| 任务 | 优先级 | 触发与职责 |
+| --- | ---: | --- |
+| SeatUser | 23 | 请求睡眠 10 ms，GPIO13 低有效，关闭内部上下拉。沿用 014 至少 3 次、30 ms、上电稳定释放。轮询间隔为零或超过 80 ms 时放弃当前手势，等稳定释放再启用。按发布快照冻结按键意图。 |
+| SeatManager | 24 | 唯一初始化和修改 SeatMachine。检查消息尺寸、来源、序号、时间，调用 D1 后即使拒绝也复查快照。变化、业务动作、超时、拒绝和约每秒状态报告包含来源、采集与处理时间、序号、稳定载荷、前后状态、最近原因及剩余毫秒。 |
+| SeatSim | 25 | 启动为空载，每轮请求间隔 250 ms，3 个同类样本稳定。停采停止投样，由 3000 ms 新鲜度触发离线。恢复重建窗口。后续 FSR 可替换此生产者，实际参数待标定。 |
+| SeatClock | 26 | 每轮启动 250 ms 单次定时器，等信号量最多 500 ms。唤醒后读取 64 位时钟和快照计时标识。去除过近唤醒，到期投 TIMEOUT，否则投 TICK。启动失败时改用任务睡眠，等待失败记日志并复核时限。 |
+
+同一任务内顺序分配 `source_id`，入队按值复制。管理任务拒绝重复或倒序来源号、未来采集时间和过时按键，再以消费顺序赋 `SeatEvent.sequence` 和 `time_ms`。样本保留 `measured_ms`。全程使用 `uapi_tcxo_get_ms()` 的 uint64_t，32 位间隔只表达相对等待。D1 先复核过期，再判预约号、计时启动序号和截止时间。无有效数据时保留上下文。检测延迟取决于下一次消费，定时器唤醒不延长截止时间。
+
+FIFO 写等待 0 tick。失败按来源累计 `drops` 并打印。按键由用户核对状态再按，漏掉的 TICK 由下一轮补查。TIMEOUT 成功入队才标已通知，失败且仍到期则重投。丢样后下次采样机会优先投 DATA_LOST，直至成功，再重建窗口。读等待 500 ms 转 tick，返回失败时 OSAL 合并超时与错误，累计 `read_miss`、生成本地 TICK 并短暂休眠。拒绝另计 `rejected`。互斥锁只保护模拟开关与快照复制，入队、等待、日志均在锁外。未来显示或通信可按同一锁复制发布值。
+
+初始化依次检查 GPIO、队列、互斥锁、信号量、定时器。沿用 [007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)，调度锁内创建所有 detached 任务、设置优先级并逐个释放 OSAL 句柄，发布整体成功标志后解锁，锁外打印。部分失败时已创建任务检查标志后直接退出，入口反序释放已建同步资源。每栈 4096 B，共 16 KiB。队列节点 72 B，按 `LOS_QUEUEMEM_SIZE` 估算含长度字段 1216 B，另计内核控制块。实际堆栈余量待测。[032 接口依据](experiments/032_seat_flow/EXPERIMENT.md)
 
 ### 双板协议草案
 
