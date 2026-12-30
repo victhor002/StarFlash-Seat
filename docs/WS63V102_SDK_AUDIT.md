@@ -19,9 +19,11 @@
 2. **打开通道。** `drivers/drivers/driver/adc/adc.c` 校验通道、上电状态、回调、`type` 和 `freq`。`drivers/drivers/hal/adc/v154/hal_adc_v154.c` 第 194–236、298–317 行把 ADC3 映射至 GPIO10，关上下拉、选模式 0、设输入。自动配置会忽略引脚设置返回值，011 先单独检查 `uapi_adc_open_channel`。V154 忽略传入的扫描配置，porting 层时钟设置为空。`hal_adc_v154_regs_op.c` 选八次平均，`hal_adc_v154_regs_op.h` 设置 `rxintsize=0x6`。观测周期须从时间戳计算。
 3. **中断与回调。** `adc_port_register_irq` 请求 IRQ 72，失败只打印，`uapi_adc_init` 成功仍需核查注册日志。`hal_adc_irq_handler` 每次从槽 0 开始，至多保存两项，其余读出丢弃。`uapi_adc_auto_scan_ch_disable` 关闭指定通道，V154 在返回前同步转换两个 RAM 槽，按通道分组回调，随后停扫。`length` 为该组的元素个数，`next` 未参与控制。单通道接受一次、非空、同通道的两项回调。通用 `adc.h` 所列 128/1/0 不能直接作为 V154 的有效长度。
 4. **单位与授权。** HAL 第 240–283 行取 FIFO 的 14 位数据和 3 位通道，换算为 mV，负结果置零。`adc_port_get_cali_param` 经 `efuse_read_item` 读取 S、B、K 工厂项，换算中使用 B、K。`drivers/chips/ws63/porting/efuse/efuse_porting.c` 第 74–112 行调用只读 API。读失败后仍可能回调，出现 `efuse read failed!` 须判该段无效。011 应用无直接 eFuse 调用，运行此原厂 HAL 涉及上述内部读取，须先明确许可。手动路径在 011 ELF 的 `0x35F2A0` 直接返回 0。
-5. **新鲜度。** V154 上电执行复位、校准及有限次数的 FIFO 排空，`on=false` 只更新驱动电源状态。RAM 两槽在窗口间保留，可能复现整对或仅更新第一项。011 在启用前与关闭前各读一次 `LOS_HwiRespCntGet`。ELF 中 `OsIntHandle` 在调用处理函数前增加该 IRQ 计数，计数增量只反映窗口内有响应。通道关闭时仍有中断时序边界，两项无独立生成时间或有效计数。即使中断有增量，也必须对照外部光照与电测变化检验响应。禁止把两个槽当成两个独立的新样本。
+5. **新鲜度。** V154 上电执行复位、校准及有限次数的 FIFO 排空，`on=false` 只更新驱动电源状态。RAM 两槽在窗口间保留，可能复现整对或仅更新第一项。011 在启用前与关闭前各读一次 `LOS_HwiRespCntGet`。ELF 中 `OsIntHandle` 在调用处理函数前增加该 IRQ 计数，计数增量只反映窗口内有响应。通道关闭时仍有中断时序边界，两项无独立生成时间或有效计数。即使中断有增量，也必须对照外部光照切换时间和两轮恢复情况检验响应。有独立电测时再核对电压变化。禁止把两个槽当成两个独立的新样本。
 
 011 的 `application/ws63/ws63_liteos_application/main.c` 第 379–409 行在启动时配置 GPIO11、12 并初始化 pin、GPIO、TCXO。ELF 中 `0x2545A6`、`0x2545AA` 分别调用 `uapi_pin_init` 和 `uapi_gpio_init`。MAP 第 80287 行对应 `hal_adc_v154.c.obj` 的通道表，在 ELF 的 `.text` 第 `0x373DE8` 处为 `07 08 09 0A 0B 0C`，索引 3 指向 GPIO10。实物接入条件见[硬件核对](HARDWARE_BUDGET.md)，时间戳、异常标记与验收计划见[实验 011](experiments/011_ldr_build/EXPERIMENT.md)。
+
+[实验 013](experiments/013_ldr_serial/EXPERIMENT.md) 实板复位后连续收到 336 个 `ch=3 cb=1 n=2` 窗口，IRQ 72 增量 1240–1754。相邻 335 对窗口中有 135 对两槽值完全相同。两轮遮挡和恢复均有响应，支持窗口级变化判断。每槽独立新鲜度仍未验证。
 
 ## 2026-12-27 原始审计
 

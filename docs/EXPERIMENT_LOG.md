@@ -16,5 +16,7 @@
 | 008 | 2026-12-29 | 007 首次下载 | COM6、921600，22:07:38–22:08:12，失败，错误码 14。窗口提示 `Wait SELoader ACK overtime` | [实验 008](experiments/008_scheduler_fix_flash/EXPERIMENT.md) | 可能部分写入，具体扇区及超时根因未知 |
 | 009 | 2026-12-29 | 007 第二条下载记录 | COM6、921600，22:08:25–22:08:57，7 项，BurnTool 报告成功 | [实验 009](experiments/009_scheduler_fix_flash/EXPERIMENT.md) | 触发方式未确认，未回读 Flash |
 | 010 | 2026-12-29 | 007 两次 RST 串口复测 | COM6、115200、8N1，两轮各 1 条启动标识、连续心跳 1–6，10 个间隔均值 5009.2 ms，未见循环重启 | [实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md) | 启动及心跳通过。早期 Flash、IRQ、LittleFS 和任务参数错误待查 |
-| 011 | 2026-12-29 | HH-D01 独立 LDR 自动扫描构建 `SF-011-01` | `hb build` 退出 0，547/547。入口、V154、两项包和全包已核对，21 项主机模拟通过，007 已归档 | [实验 011](experiments/011_ldr_build/EXPERIMENT.md) · [校验清单](experiments/011_ldr_build/artifacts.sha256) | GPIO10 / ADC3 方案。未独立验签，电测、烧录、启动和光照采集未执行 |
+| 011 | 2026-12-29 | HH-D01 独立 LDR 自动扫描构建 `SF-011-01` | `hb build` 退出 0，547/547。入口、V154、两项包和全包已核对，21 项主机模拟通过，007 已归档 | [实验 011](experiments/011_ldr_build/EXPERIMENT.md) · [校验清单](experiments/011_ldr_build/artifacts.sha256) | GPIO10 / ADC3 方案。未独立验签，构建时未上板，下载见 012 |
+| 012 | 2026-12-30 | `SF-011-01` 两项包 normal 下载 | COM6、921600，窗口显示一段 `StartBurn`、`0x149840`、`All images burn successfully`，D-019 已使用 | [实验 012](experiments/012_ldr_flash/EXPERIMENT.md) | `StartBurn` 前有两条 `Load Fail!`。optLog 仅记启停，未回读 Flash。串口见 013 |
+| 013 | 2026-12-30 | `SF-011-01` 启动与 DCL 四种光照两轮验证 | ADC3 注册成功，复位后序号 1–336，无 INVALID。板端平均间隔 540.021 ms，两轮遮挡各 19 个稳态 IN，中位数均 3273.5 mV | [实验 013](experiments/013_ldr_serial/EXPERIMENT.md) | 其他六段均低于量程下限。两槽独立新鲜度、绝对电压未验证，Q-013 告警仍在 |
 

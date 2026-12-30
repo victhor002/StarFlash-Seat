@@ -1,8 +1,8 @@
 # 项目路线图
 
-## 课程 V1.0 进度（2026-12-29）
+## 课程 V1.0 进度（2026-12-30）
 
-**阶段 C 首项 LDR 已完成程序构建，待现场验证。** 实板最近验证版本为 `SF-007-01`。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
+**阶段 C 首项 LDR 已完成构建、下载和两轮实测。** 实板最近验证版本为 `SF-011-01`。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
 
 | 阶段 | 状态 | 成果或通过条件 |
 | --- | --- | --- |
@@ -10,18 +10,18 @@
 | Phase 2 · 课程工程规划 | 文档完成 | [技术规格](COURSE_PROJECT_SPEC.md)、[实施计划](COURSE_IMPLEMENTATION_PLAN.md)、[基线计划](BASELINE_BUILD_PLAN.md)和[双板计划](SLE_DUAL_BOARD_TEST_PLAN.md)已建立。 |
 | Phase 3.1 · sdkv102 基线 | 产品构建与打包完成 | [实验 001 复核](BASELINE_BUILD_RESULT.md)识别旧演示和历史依赖。修正 003、004 的失败后，[实验 005](experiments/005_clean_baseline/EXPERIMENT.md)通过 `hb build`、应用入口及包内容核验。 |
 | Phase 3.2 · 烧录与运行 | 007 两轮通过 | 005 下载后[循环重启](experiments/006_baseline_serial/EXPERIMENT.md)。[007 修正版](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)首次下载[超时](experiments/008_scheduler_fix_flash/EXPERIMENT.md)，下一条操作[成功](experiments/009_scheduler_fix_flash/EXPERIMENT.md)。[010 两轮复测](experiments/010_scheduler_fix_serial/EXPERIMENT.md)各捕获 `SF-007-01` 和心跳 1–6，满足至少 3 条的要求。间隔 4.993–5.023 秒，未见处理器异常或意外重启。 |
-| 阶段 C · LDR | 011 构建通过，实测待办 | [独立 ADC3 候选](experiments/011_ldr_build/EXPERIMENT.md)已归档。先核对 [DCL 丝印、通断与输出电压](HARDWARE_BUDGET.md)，确认授权后再下载。实测两轮正常、遮挡、增强、恢复，对照 IRQ、时间戳、mV 方向、范围与重复性。 |
+| 阶段 C · LDR | 013 遮挡响应通过 | [独立 ADC3 候选](experiments/011_ldr_build/EXPERIMENT.md)已归档。已核对[同源供电与接线照片](HARDWARE_BUDGET.md)。[012](experiments/012_ldr_flash/EXPERIMENT.md) 窗口报告下载成功，[D-019](DECISIONS_AND_OPEN_QUESTIONS.md) 已使用。[013](experiments/013_ldr_serial/EXPERIMENT.md) 复位后 336 个连续窗口，两轮遮挡中位数均为 3273.5 mV。其他六段低于量程下限，无法定量分档。 |
 
 ## 下一项独立任务的新对话提示词
 
-> 继续接管 StarFlash-Seat，仅完成阶段 C 的 HH-D01 + DCL 光敏电阻现场验证。按 AGENTS.md 先读项目文件和实验 006–011，核对 Git 与实物，保留所有改动。实板上次通过 SF-007-01，副本已构建 SF-011-01。先查硬件清单和 Q-013～015，复核 DCL 两面及 HH-D01 接头方向，确认断电通断和信号隔离电测方案，按安全条件分步指导。原槽 GPIO09 有上拉冲突，011 固定用独立 IO10 / ADC3。重新核对 011 load_only 包、007 恢复包、哈希、镜像、normal 范围、NV 和内部校准读取。仅在取得对应明确授权后指导一次 Windows 烧录，禁止全片擦除、独立 eFuse 操作和任何 eFuse 写入。失败停下，重试或恢复另授权。按 011 计划采集两轮四种光照的原始串口数据、时间戳与操作标记，分析新鲜度、方向、范围、恢复和重复性。电测、下载及采集按实际执行分别取下一个可用编号留证。更新文档并检查 Git，给出后续独立任务提示词。仅做 LDR，禁止 Git add、commit、push。
+> 继续接管 StarFlash-Seat，仅执行阶段 C 下一项独立任务，验证 HH-D01 板载 USER 按键的输入电平与任务消抖。先按 AGENTS.md 和 docs/PROJECT_VERSIONING.md 核查 Git、文档、实验 006–013 和实际 SDK，保留所有成果。实板已运行 SF-011-01，实验 013 证明自动扫描和遮挡响应，低端超量程。先只读核对板型、原理图、GPIO13 映射、上下拉、有效电平和复用冲突。插拔杜邦线前先拔掉 USB，单独使用主控。备份 007 和 011，沿用调度保护，在副本用 hb build 构建独立最小程序。D-019 已使用，任何写入须先核验范围、哈希、NV 与恢复方案，并取得新的明确授权。禁止全片擦除、eFuse 操作和擅自重试。构建、下载、实测分别按下一个空闲编号留证，实测按下、释放、长按及消抖重复性。只做 USER，更新文档与 Git 检查，禁止 Git add、commit、push。
 
 ## 课程倒排建议（待实施）
 
 | 建议时间 | 目标与证据 |
 | --- | --- |
-| 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。当前按[实施计划](COURSE_IMPLEMENTATION_PLAN.md)阶段 C 核实 DCL 接头、借表电测并验证 LDR 自动扫描。 |
-| 1 月 1–3 日 | 基线启动通过后，分项测试 LDR 自动扫描、按键、OLED、LED 和蜂鸣器。确认分压安全后采集 FSR 空载、物品、坐下和离座样本。若电阻或仪表未到位，先测按键与显示，载荷验证单列待办。 |
+| 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。阶段 C 已验证 LDR 自动扫描。按[实施计划](COURSE_IMPLEMENTATION_PLAN.md)，等待分压器材时可先单测板载 USER。 |
+| 1 月 1–3 日 | 基线启动通过后，分项测试按键、OLED、LED 和蜂鸣器。确认分压安全后采集 FSR 空载、物品、坐下和离座样本。若电阻或仪表未到位，先测按键与显示，载荷验证单列待办。 |
 | 1 月 4–6 日 | 联调按键预约、签到、暂离、载荷滤波和六态管理。检查预约超时、异常、采样过期与恢复，记录状态变化和实际使用的课程机制。 |
 | 1 月 7–8 日 | 按[课程规格](COURSE_PROJECT_SPEC.md)复查源码、构建、烧录和实测记录。留出 1 月 8 日做断电重启、完整演示彩排和材料核对。 |
 | 1 月 9 日 | 提交并答辩，按证据说明已验证功能与限制。 |

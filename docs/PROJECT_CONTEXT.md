@@ -1,8 +1,8 @@
 # 项目上下文：星闪联座
 
-更新时间：2026-12-29
+更新时间：2026-12-30
 
-状态：课程 V1.0 单板优先。Phase 3.2 已通过启动与心跳验证。`SF-005-01` 在[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)中循环重启。[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)加调度锁后构建 `SF-007-01`，[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次复位均捕获启动标识和连续心跳 1–6。阶段 C 首项 [LDR 实验 011](experiments/011_ldr_build/EXPERIMENT.md) 已构建独立 ADC3 候选，实板仍以 007 为最近验证版本，待电测、授权、下载及采集。[路线图](ROADMAP.md)
+状态：课程 V1.0 单板优先。Phase 3.2 已通过启动与心跳验证。`SF-005-01` 在[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)中循环重启。[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)加调度锁后构建 `SF-007-01`，[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次复位均捕获启动标识和连续心跳 1–6。阶段 C 首项 [LDR 实验 011](experiments/011_ldr_build/EXPERIMENT.md) 已构建独立 ADC3 候选。已核对[三线照片和同源供电设计](HARDWARE_BUDGET.md)，单次下载授权见 [D-019](DECISIONS_AND_OPEN_QUESTIONS.md)，[012](experiments/012_ldr_flash/EXPERIMENT.md) 工具报告下载成功。单次授权已使用。[013](experiments/013_ldr_serial/EXPERIMENT.md) 实板运行 `SF-011-01`，两轮遮挡均升高、移开后回落。正常、增强和恢复均低于量程下限。[路线图](ROADMAP.md)
 
 ## 1. 项目名称
 

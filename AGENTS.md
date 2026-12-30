@@ -98,7 +98,7 @@ Follow its Git workflow and file management rules.
 - Inspect relevant untracked files.
 - Run `git diff --check`.
 - Identify generated artifacts or files that should remain untracked.
-- Provide a suggested commit message when appropriate.
+- 在“项目记录与 Git 状态”中，按实际改动、分支和远端给出用户可直接复制的完整 Git 命令，逐步说明用途。包含具体路径的 `git add --`、暂存差异与公开文件检查、带建议提交信息的 `git commit`、目标明确的 `git push` 和推送后核验。提供命令不代表授权执行，暂存、提交和推送均须用户明确授权。
 
 ### After Completing a Phase
 

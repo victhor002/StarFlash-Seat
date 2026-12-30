@@ -120,7 +120,7 @@ Phase 3.1 有[原生对照 001](experiments/001_baseline_build/EXPERIMENT.md)和
 
 ### 阶段 C：单外设实验
 
-当前仅做 LDR。[实验 011](experiments/011_ldr_build/EXPERIMENT.md) 已构建独立 ADC3 程序。先核对[实物与电压](HARDWARE_BUDGET.md)，再按授权范围进行单次下载，实测 V154 自动扫描的中断响应、关通道回调、有效长度、时间戳、mV 方向与重复性。手动采样固定返回 0。
+LDR 自动扫描已完成两轮采集。[实验 011](experiments/011_ldr_build/EXPERIMENT.md) 已构建独立 ADC3 程序。已核对[同源供电方案](HARDWARE_BUDGET.md)与三线照片，[实验 012](experiments/012_ldr_flash/EXPERIMENT.md) 工具报告下载成功。[实验 013](experiments/013_ldr_serial/EXPERIMENT.md) 实测中断响应、回调长度、时间戳及遮挡重复性。正常、增强和恢复段均低于量程下限。手动采样固定返回 0。
 
 后续独立任务按硬件核对表实测 FSR402B 分压安全后再接 ADC。等器材时优先验证按键和 OLED，再单测 GPIO/LED、PWM 蜂鸣器。每个实验独立记录硬件、配置、串口输出和限制。
 
