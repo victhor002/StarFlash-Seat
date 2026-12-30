@@ -87,8 +87,8 @@ sdkv102 原生 `build.py` 适合直接验证底层目标和原生样例。实验
 | SLE 双端 | `sdkv102/application/samples/bt/sle/sle_uuid_client` 和 `sle_uuid_server` | 发现、配对、SSAP 服务、写入、通知、连接回调 | 回调上下文、通知注册、服务 UUID 和重连策略 |
 | ADC | `sdkv102/application/samples/peripheral/adc`、`references/.../library/sensor/ldr` | `uapi_adc_*`、自动扫描、采样任务和均值 | FSR 分压、ADC 输入范围、通道引出和阈值 |
 | OLED | `references/ws63星闪智能家居套件/04-参考源代码/wifi-iot/app/01_oled_demo` 与 `library/third_party/oled_ssd1306` | SSD1306 初始化、字符显示、I2C1 | 底板供电、GPIO15/16、7-bit 地址和总线冲突 |
-| GPIO/LED | `references/.../library/sensor/light`、sdkv102 `peripheral/blinky` | `uapi_gpio_*`、pin mux 和输出 | 实际 LED 引脚、有效电平和板卡复用 |
-| PWM/蜂鸣器 | `references/.../library/sensor/buzzer`、sdkv102 `peripheral/pwm` | PWM 初始化、启停、占空比 | pin/channel、频率限制和蜂鸣器电气连接 |
+| GPIO/LED | `references/.../library/sensor/light`、sdkv102 `peripheral/blinky` | `uapi_gpio_*`、pin mux 和输出 | [GPIO07 → SSL RED](HARDWARE_BUDGET.md#gpio07-与红绿灯板)，已核照片，现场确认高有效 |
+| PWM/蜂鸣器 | `references/.../library/sensor/buzzer`、sdkv102 `peripheral/pwm` | PWM 初始化、启停、占空比 | GPIO10 / PWM2，组 1，关断路径和短响已核对 |
 | 按键 | `sdkv102/include/driver/gpio.h`、`pinctrl.h` 及[板载 USER 电路](HARDWARE_BUDGET.md) | GPIO13 输入、`uapi_gpio_get_val`、任务消抖 | [单键已实测](experiments/019_button_confirm/EXPERIMENT.md)，显示板双键共用信号另评估 |
 | RTOS 任务协同 | `sdkv102/kernel/osal` 头文件和 `vendor/.../ws63_sample/03_mutex`、`04_semaphore`、`05_message` | 任务、互斥锁、信号量、消息队列和定时器样例 | 统一使用 OSAL，队列深度和回调限制 |
 | NFC | FM11NC08I 参考图和芯片手册 | 通道角色与硬件接口 | 实际对端、sdkv102 驱动、I²C 地址、CSN、IRQ 与匿名事件 |
@@ -124,7 +124,11 @@ LDR 自动扫描已完成两轮采集。[实验 011](experiments/011_ldr_build/E
 
 HH-D01 板载 USER 已完成独立验证。[014](experiments/014_button_build/EXPERIMENT.md) 沿用调度锁，[015](experiments/015_button_flash/EXPERIMENT.md) 下载成功。按键任务约每 20 ms 采样，至少 3 个同值样本且跨度至少 30 ms 才确认，稳定按下 1000 ms 单次报告 LONG。重复性和限制见[实验 019](experiments/019_button_confirm/EXPERIMENT.md)。
 
-[020](experiments/020_oled_build/EXPERIMENT.md) 已构建独立 OLED 应用，已确认[四线接法](HARDWARE_BUDGET.md#oled-独立显示)，[021](experiments/021_oled_flash/EXPERIMENT.md) 单次下载成功。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮串口帧号连续，独立视频显示 A 左、B 右交替。后续独立任务再单测 GPIO/LED、PWM 蜂鸣器，按硬件核对表实测 FSR402B 分压安全后再接 ADC。每个实验独立记录硬件、配置、串口输出和限制。
+[020](experiments/020_oled_build/EXPERIMENT.md) 已构建独立 OLED 应用，已确认[四线接法](HARDWARE_BUDGET.md#oled-独立显示)，[021](experiments/021_oled_flash/EXPERIMENT.md) 单次下载成功。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮串口帧号连续，独立视频显示 A 左、B 右交替。
+
+GPIO/LED 已完成 [025 构建](experiments/025_led_build/EXPERIMENT.md)。[026](experiments/026_led_flash/EXPERIMENT.md) 单次下载成功。[027](experiments/027_led_serial/EXPERIMENT.md) 两轮 RST 输出通过，补采时用户确认 D1 低灭高亮。三态指示另行验收。
+
+PWM 蜂鸣器已通过 [028 构建](experiments/028_buzzer_build/EXPERIMENT.md)，[029](experiments/029_buzzer_flash/EXPERIMENT.md) 单次下载成功。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮 GPIO10 / PWM2 短响与停止通过，实际频率、占空比和电平待仪器核验。后续按硬件核对表实测 FSR402B 分压安全后再接 ADC。每个实验独立记录硬件、配置、串口输出和限制。
 
 ### 阶段 D：单板业务集成
 

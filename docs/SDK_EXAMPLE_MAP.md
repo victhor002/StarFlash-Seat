@@ -8,10 +8,10 @@
 | --- | --- | --- | --- | --- | --- |
 | 构建 | `hb build`、GN/Ninja、`BUILD.gn`、`bundle.json` | `课件/3.1`、`3.2`、`3.3`；`04-参考源代码/wifi-iot/` | WS63 工程 `BUILD.gn` 路径含 `device/soc/hisilicon/ws63v100/sdkv102/`，依赖 `liteos_m` | 0-1 | 课程目标名和产品配置不是 WS63 工程模板 |
 | 烧录 | BurnTool、`.fwpkg` | [基线准备稿](experiments/002_baseline_flash/FLASH_PREPARATION.md) | 工具 WS63 配置 `CurrentChipTypeId=13` | 1 | 核对实物、候选包、备份及擦除模式，历史日志仅供参考 |
-| GPIO 输出 | `uapi_gpio_*` | `library/sensor/light/light.c`、`app/05_light_demo/` | 源码使用 GPIO pin 11 | 2 | pin 只对示例板/工程有效，需核对原理图和 pin mux |
+| GPIO 输出 | `uapi_gpio_set_val`、`uapi_gpio_get_output_val` | sdkv102 `application/samples/peripheral/blinky/`，套件 `library/sensor/light/` | blinky 默认 2，套件 light.h 使用 11 | 2 | [025](experiments/025_led_build/EXPERIMENT.md) 选 GPIO07 → SSL RED，[027](experiments/027_led_serial/EXPERIMENT.md) 现场确认高有效，未见复用变化 |
 | GPIO 输入 | 课程 GPIO API | `课件/5.2 GPIO按键输入-1/2.pptx` | Hi3861/Pegasus 课程语境 | 2 | 不能直接替换为 WS63 `uapi_gpio_*`，中断参数需重查 |
 | 按键预约与签到 | `uapi_gpio_set_dir`、`uapi_gpio_get_val` | `sdkv102/include/driver/gpio.h`，`vendor/hihope/nearlink_dk_3863/ws63_sample/07_gpiobutton` | 示例 README 写核心板 USER 键 GPIO5，`button_example.c` 第 26 行定义 13，`BUILD.gn` 引用旧 `sdk/` | 2 | 示例引脚不可照搬，先核实[显示板按键共用信号](HARDWARE_BUDGET.md)与输入门限 |
-| PWM | `uapi_pwm_*` | `library/sensor/buzzer/buzzer.c`、`app/02_buzzer_demo/` | PWM pin 9、channel 1 | 2 | 频率、占空比、pin mux 和有效电平需实测 |
+| PWM | `uapi_pwm_*` | `library/sensor/buzzer/buzzer.c`、`app/02_buzzer_demo/` | 套件 pin 9、channel 1，sdkv102 peripheral/pwm 示例默认 pin 20 | 2 | [028](experiments/028_buzzer_build/EXPERIMENT.md) 使用 GPIO10 / PWM2、组 1、V151。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 短响与停止通过，波形未测 |
 | PWM 课程示例 | `hi_pwm.h`、`hi_io.h`、`iot_gpio.h` | `课件/样例源码/pwm_music.c`、`课件/5.3*` | Hi3861/Pegasus 语境 | 2 | 不能当作 WS63 V102 官方示例 |
 | I2C 初始化 | `uapi_pin_set_mode`、`uapi_i2c_master_init` | `library/easy_tool/easy_i2c/easy_i2c.c/.h` | I2C bus 1、GPIO15/16、100000 | 2-3 | 020 使用 I2C_BUS_1、100000 Hz、hscode 0，检查 errcode_t |
 | I2C 收发 | `uapi_i2c_master_write/read` | sdkv102 `application/samples/peripheral/i2c/i2c_master_demo.c`、`library/easy_tool/easy_i2c/` | [020](experiments/020_oled_build/EXPERIMENT.md) 直接调用 V150 主机写 | 2-3 | 传七位地址，HAL 左移。板级复用另核 |

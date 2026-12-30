@@ -1,6 +1,6 @@
 # 星闪联座基线构建计划
 
-2026-12-30 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-020-01`，见第 6.6 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
+2026-12-30 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-028-01`，见第 6.8 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
 
 ## 1. 基线目标
 
@@ -152,7 +152,21 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 
 [实验 020](experiments/020_oled_build/EXPERIMENT.md) 先核对三版源码、应用选择和产物清单。将 14 份配置、三版源码和 GN、产品 `out/`、SDK `output/` 和 `interim_binary/ws63/libs/ohos/` 归档至 `.local/experiments/020_oled_build/previous-014/`。007、011 的备份位置见上两节。
 
-将[独立显示应用](../src/platform/ws63v102/starflash_oled/oled.c)与同目录 BUILD.gn 同步到副本 `applications/sample/wifi-iot/app/starflash_oled/`。产品 features、config.py、ohos.cmake 各将 `starflash_button` 换成 `starflash_oled`。仅新目标定义 `CONFIG_I2C_SUPPORT_MASTER=1`，按第 3.1、6.3 节构建，再核对 mconfig.h、V150、唯一入口和包哈希。副本同名包现指向 020，恢复用归档。
+将[独立显示应用](../src/platform/ws63v102/starflash_oled/oled.c)与同目录 BUILD.gn 同步到副本 `applications/sample/wifi-iot/app/starflash_oled/`。产品 features、config.py、ohos.cmake 各将 `starflash_button` 换成 `starflash_oled`。仅新目标定义 `CONFIG_I2C_SUPPORT_MASTER=1`，按第 3.1、6.3 节构建，再核对 mconfig.h、V150、唯一入口和包哈希。当时副本同名包指向 020，恢复用归档。
+
+### 6.7 LED 应用切换与构建核对
+
+[023](experiments/023_led_build/EXPERIMENT.md) 校验 020 后，按第 6.6 节方式把 14 份配置、007、011、014、020 的源码与 GN、产品 out、SDK output 和 ohos 中间库归档至 `.local/experiments/023_led_build/previous-020/`。恢复 OLED 用该目录下的[原始清单路径](experiments/020_oled_build/artifacts.sha256)。
+
+将[独立 LED 应用](../src/platform/ws63v102/starflash_led/led.c)及同目录 BUILD.gn 同步到副本 `applications/sample/wifi-iot/app/starflash_led/`。产品 features、config.py、ohos.cmake 各将 starflash_oled 改为 starflash_led，沿用按键目标的 GPIO V150 头路径。023 产品生成失败，[024](experiments/024_led_rebuild/EXPERIMENT.md) 外层成功但 flashboot 内存统计失败。两次重建分别隔离到 024 的 previous-023/ 和 025 的 previous-024/，只改应用版本标识，按第 3.1、6.3 节重建。
+
+[025](experiments/025_led_build/EXPERIMENT.md) 为 LED 验证版本。除外层退出码，逐一核对 sdk-build.log 中 ws63_flashboot、ws63_loaderboot、ws63_liteos_app 成功、flashboot.mem 非空及 packet success，再核验 ELF、MAP 和[包哈希](experiments/025_led_build/artifacts.sha256)。三次两项包同名等长。
+
+### 6.8 蜂鸣器应用切换
+
+[028](experiments/028_buzzer_build/EXPERIMENT.md) 核验 007、011、014、020、025 后，将副本的 14 份配置、五版源码及 GN、产品 out、SDK output 和 interim_binary/ws63/libs/ohos 归档至 .local/experiments/028_buzzer_build/previous-025/。025 恢复包使用[原清单](experiments/025_led_build/artifacts.sha256)中的产品相对路径。
+
+同步 [buzzer.c](../src/platform/ws63v102/starflash_buzzer/buzzer.c) 和同目录 BUILD.gn 到副本 applications/sample/wifi-iot/app/starflash_buzzer/。产品 features、config.py 和 ohos.cmake 各替换一次 starflash_led 为 starflash_buzzer。仅应用目标定义 CONFIG_PWM_USING_V151=1，核对 mconfig.h、组 API、V151 HAL 和入口。按第 3.1、6.3、6.7 节检查子构建及封包。副本同名两项包已指向 028。
 
 ### 失败排查顺序
 

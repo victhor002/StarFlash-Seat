@@ -73,8 +73,8 @@ flowchart LR
 | NFC 签到或座位绑定 | 后续扩展 | 参考图 U1 为 FM11NC08I 通道芯片，主动读卡能力和驱动待核实 | 明确对端，实测匿名交互、签到事件和显示 |
 | 按键预约与签到 | 必须完成 | 套件显示板含按键，实际接线待核实 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
 | OLED 信息显示 | 必须完成 | [独立 A/B 图案通过](experiments/022_oled_serial/EXPERIMENT.md) | 集成后显示 FREE、RESERVED、OCCUPIED、ABNORMAL、OFFLINE 等状态 |
-| LED/GPIO 状态指示 | 必须完成 | 参考灯代码使用 GPIO 11，板卡引脚仍需核对 | 至少能显示在线、占用或异常三类状态，实际 pin mux 有记录 |
-| 蜂鸣器异常提醒 | 必须完成 | sdkv102 PWM API 和参考 pin 9/channel 1 已确认，板卡连接和频率限制需实测 | ABNORMAL 或节点离线时可以发声并可停止，记录实际频率和有效电平 |
+| LED/GPIO 状态指示 | 必须完成 | [027 单路闪烁通过](experiments/027_led_serial/EXPERIMENT.md) | 至少能显示在线、占用或异常三类状态，实际 pin mux 有记录 |
+| 蜂鸣器异常提醒 | 必须完成 | [030 两轮短响和停止通过](experiments/030_buzzer_serial/EXPERIMENT.md)，GPIO10 / PWM2，实际波形和业务联动待验 | ABNORMAL 或节点离线时可以发声并可停止，记录实际频率和有效电平 |
 | SLE 双端通信 | 后续扩展 | sdkv102 提供 UUID Client/Server 样例及 SSAP API，第二块板暂缺 | 两块兼容 WS63 完成发现、配对、收发、断开、重连和快照恢复 |
 | 座位预约与状态管理 | 必须完成 | 状态机为设计内容，未实现 | 管理端能处理预约、签到、暂离、异常和离线事件并显示结果 |
 | 定时器、信号量、消息队列、互斥锁 | 按需采用 | 任务协同方案见第 8 节，ADC 已列入载荷采集 | 记录实际采用的机制、业务理由、代码位置和运行日志或测试证据 |
@@ -90,8 +90,8 @@ flowchart LR
 | FSR 分压 | 检测侧 | 待选独立 ADC 通道 | LDR 示例的 ADC2 与蜂鸣器 PWM1 共用 GPIO_09，LED 示例占用 ADC4 对应 GPIO_11。先检查[引脚复用](HARDWARE_BUDGET.md)和分压限制 |
 | OLED SSD1306 | 管理网关 | I2C1，GPIO15/16，7-bit `0x3C` | [四线设计](HARDWARE_BUDGET.md#oled-独立显示)已实测刷新，实装选阻和上拉未测 |
 | NFC 参考板 FM11NC08I | 管理侧 | I²C 从机默认 7 位地址 `0x57`，可配置 | 核对实际地址、CSN、IRQ、总线和对端，见[资料指南](REFERENCE_GUIDE.md) |
-| LED/GPIO | 管理网关 | 灯参考代码使用 GPIO 11 | 仅为参考 pin，必须核对底板和 pin mux |
-| 蜂鸣器 | 管理网关 | 参考代码使用 PWM pin 9、channel 1 | 必须核对 pin mux、有效电平和 PWM 频率限制。资料提示低于约 1230 Hz 的输出受限，最终以头文件和实测为准 |
+| LED/GPIO | 管理网关 | [独立验证 GPIO07 → SSL RED](HARDWARE_BUDGET.md#gpio07-与红绿灯板) | 现场确认高有效，避开 UART2_RXD、ADC0 等复用 |
+| 蜂鸣器 | 管理网关 | [SSL BEEP](HARDWARE_BUDGET.md#gpio10-与-ssl-蜂鸣器) 独立验证用 GPIO10、channel 2，与 011 的 ADC3 共脚 | 必须核对 pin mux、有效电平和 PWM 频率限制。资料提示低于约 1230 Hz 的输出受限，最终以头文件和实测为准 |
 | PIR | 座位检测节点，可选 | 未指定 | 只有接口、电压、输出类型和安装位置确认后再规划 |
 | 调试串口 | 两端 | 目标配置 console 为 115200 | 以实际板卡串口和烧录工具为准，保存完整日志 |
 

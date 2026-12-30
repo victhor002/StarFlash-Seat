@@ -6,7 +6,11 @@
 
 板载 USER 的 [014 构建](experiments/014_button_build/EXPERIMENT.md)与 [015 下载](experiments/015_button_flash/EXPERIMENT.md)完成，D-020 已使用。GPIO13 输入、双边沿确认与长按去重已实测。018 第二轮和 019 各完成 5 短 1 长。初测偏差、重复性与 Q-013 见[串口汇总](experiments/019_button_confirm/EXPERIMENT.md)和[路线图](ROADMAP.md)。
 
-实板和 SDK 副本当前为 [020 OLED](experiments/020_oled_build/EXPERIMENT.md) 的 SF-020-01。[021](experiments/021_oled_flash/EXPERIMENT.md) 单次手动下载成功，D-021 已使用。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮复位后均连续报帧 1–6，独立视频可见 A 左、B 右交替。Q-013 仍在。
+[020 OLED](experiments/020_oled_build/EXPERIMENT.md) 生成 SF-020-01。[021](experiments/021_oled_flash/EXPERIMENT.md) 单次手动下载成功，D-021 已使用。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮复位后均连续报帧 1–6，独立视频可见 A 左、B 右交替。Q-013 仍在。
+
+实板和 SDK 副本当前为 [SF-028-01](experiments/028_buzzer_build/EXPERIMENT.md)。[029](experiments/029_buzzer_flash/EXPERIMENT.md) 下载成功，D-023 已使用。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮复位，用户均确认一声短响后安静，GPIO10 低回读通过。
+
+此前 LED 版本为 [SF-025-01](experiments/025_led_build/EXPERIMENT.md)。[026](experiments/026_led_flash/EXPERIMENT.md) 单次下载成功，D-022 已使用。[027](experiments/027_led_serial/EXPERIMENT.md) GPIO07 两轮输出与回读一致，补采时用户确认 SSL 红灯 D1 低灭高亮。
 
 ## 1. 项目名称
 

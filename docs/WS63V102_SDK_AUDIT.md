@@ -270,6 +270,11 @@ adc_clock_t 提供 500kHz、250kHz、125kHz 和 15kHz。头文件注明一次采
 
 PIN 复用使用 uapi_pin_init 和 uapi_pin_set_mode。参考源码的 GPIO 灯示例使用 pin 11，蜂鸣器使用 pin 9/channel 1。证据等级 A。
 
+2026-12-30 [025](experiments/025_led_build/EXPERIMENT.md) 核对 `include/driver/gpio.h` 第 64–107 行、`pinctrl.h`、设备驱动开发指南第 2.3 节和 `application/samples/peripheral/blinky/blinky_demo.c`。官方示例先选模式、设输出、写低再翻转，Kconfig 默认 pin 2。当前产品启用 GPIO V150，未启用 blinky。main.c 第 379–409 行先配置 GPIO11/12、初始化 PINCTRL、GPIO 和 TCXO。PINCTRL 接口地址对应 `drivers/chips/ws63/rom_config/acore/acore.sym` 第 48–55 行。
+
+- `platform_core_rom.h` 定义 GPIO_07=7，`pinctrl_porting.h` 定义 HAL_PIO_FUNC_GPIO 为模式 0，`pinctrl_porting_ws63.c` 允许该模式。`gpio_porting.c` 将该脚归入通道 0、组 0、位 7。DEBUG、AT 默认 UART0，动态绑定已启用。`uart_porting.c` 第 132–164 行显示 ASIC UART2 会将 GPIO07/08 改为模式 2。[027](experiments/027_led_serial/EXPERIMENT.md) 两轮启动及补采均未报复用异常，命令与输出回读一致。
+- `drivers/drivers/driver/gpio/gpio.c` 与 `drivers/drivers/hal/gpio/v150/hal_gpio_v150.c` 第 48–149 行显示，输出时关闭硬件去毛刺，未使能输出时写入可报 STATE_MISMATCH。写操作经锁中断保护，更新 DATA_SET/CLR。`uapi_gpio_get_output_val` 经 HAL 读取 gpio_sw_out。未初始化也可返回低。程序同时核对设置返回值与配置，灯光另看实物。
+
 ### 5.2 I2C 与 OLED/AHT20
 
 2026-12-30 [020 构建复核](experiments/020_oled_build/EXPERIMENT.md)确认当前目标使用 V150 轮询主机。GPIO15/16 模式 2 与 UART1 互斥。uapi_i2c_master_write 接收七位地址，HAL 左移。驱动在数据批次内锁中断，独立应用限制单次数据长度，并核对每次返回值。旧 oled_ssd1306 的 GN 引用 sdk/，与原生 easy_i2c 示例的依赖不同。[022](experiments/022_oled_serial/EXPERIMENT.md) 在 I²C1、0x3C 配置下完成两轮串口验证，实物视频可见 A/B 切换。未测电气波形。
@@ -290,8 +295,10 @@ OLED、AHT20 和 NFC 都被资料描述为 I2C 设备，但当前工作区没有
 
 ### 5.3 PWM、蜂鸣器和定时器
 
-- uapi_pwm_init、uapi_pwm_open、uapi_pwm_start、uapi_pwm_stop、uapi_pwm_close 和 uapi_pwm_update_duty_ratio 位于 include/driver/pwm.h。
-- 蜂鸣器参考实现使用 uapi_pin_set_mode、PWM channel 1 和 group API。源码注释称 PWM 接口不能输出低于 1230Hz 的频率，低频需另行设计。
+- [028](experiments/028_buzzer_build/EXPERIMENT.md) 核对 sdkv102 的 ws63_liteos_app.config、mconfig.h 和 include/driver/pwm.h。产品启用 V151、6 通道、8 组，PRELOAD 关。uapi_pwm_stop 和 uapi_pwm_update_duty_ratio 仅供 V150。产品 GN 单独定义 CONFIG_PWM_USING_V151=1 暴露组接口。设备驱动指南第 8 章和 application/samples/peripheral/pwm/pwm_demo.c 可参考固定周期流程。示例默认 pin 20、模式 3、通道和组均为 0，V151 分支将组号传给 close。实际 uapi_pwm_close 参数为通道号。
+- drivers/chips/ws63/porting/pwm/pwm_porting.c 在使能时将 0x44001134 的 bit 7 置 1。海思文档将该配置对应到 80 MHz PLL。uapi_pwm_get_frequency 经 porting 固定返回 40 MHz，未读取硬件。套件 buzzer.c 使用两倍返回值，注释另写 32 MHz，配套实验手册对象为环境监测板。028 按 PLL 推算，未测时钟。[海思 WS63 PWM 工作方式](https://docs.hisilicon.com/projects/fbb_ws63/master/hardware-guide/datasheet/peripherals/PWM.html)
+- drivers/drivers/driver/pwm/pwm.c 和 hal/pwm/v151/hal_pwm_v151.c 结合 porting 限制 high_time + low_time ≤ 65535、offset_time ≤ low_time、cycles ≤ 32767。HAL 写周期总和与高计数。80 MHz 下最低约 1220.72 Hz，套件 1230 Hz 为近似参考。028 高低各 14815，推算 2699.97 Hz、50%，324 周期约 120 ms。若实际为 40 MHz 则约 1350 Hz，软件可能提前截断。以波形实测为准。
+- 028 每次启动仅一次，repeat=false，避免 V151 全局 g_repeat_flag 一旦置真影响有限发送。任务中先绑定组 1、打开通道 2，切模式 1 后启动组。请求休眠 130 ms，再停组、恢复 GPIO 低、按通道关闭、清组和去初始化。未用回调。close 内部仍注销 PWM IRQ 56、57，LiteOS 可能记录 LOS_HwiDelete 告警，实板单列。系统 hw_init 设置 GPIO11、12，sio_porting_i2s_pinmux 可占用 09–12，028 中该段在 MAP 丢弃区。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮均见复用、停组、关闭、清组和低回读通过，未见 LOS_HwiDelete 或 IRQ 56/57 告警。Q-013 仍在。
 - uapi_timer_init、uapi_timer_create、uapi_timer_start、uapi_timer_stop、uapi_timer_delete 位于 include/driver/timer.h，回调签名为 timer_callback_t(uintptr_t data)。
 
 定时器可用于预约超时、暂离计时、心跳检查和 ADC 采样唤醒。回调应只发事件或唤醒任务，不执行复杂状态机。API 证据等级 A，业务使用方式为设计建议 D。
@@ -360,8 +367,8 @@ SLE 回调和 ADC callback 不应直接执行耗时业务。共享状态只保�
 | LDR/ADC | channel 2、初始化、上电、auto scan、callback 均值 | FSR 分压、通道引出、输入范围、阈值和采样周期 |
 | OLED | SSD1306 初始化、I2C1、GPIO15/16、0x3C、字符显示 | 当前业务刷新线程、I2C 锁、与 NFC 地址和引脚冲突 |
 | AHT20 | 0x38、0xAC 触发、busy 重试、75ms 级等待流程 | 是否纳入首版、I2C 共用和实际板卡连接 |
-| GPIO/LED | uapi_gpio_set_dir/set_val、pin 11 参考实现 | 板卡实际 LED 引脚和复用 |
-| 蜂鸣器 | PWM init、pin 9/channel 1、group 启停 | 频率限制、与其他 PWM 资源的冲突 |
+| GPIO/LED | [025](experiments/025_led_build/EXPERIMENT.md) 已构建 GPIO07 输出与寄存器回读 | [027](experiments/027_led_serial/EXPERIMENT.md) 未见复用变化，用户现场确认 SSL 红灯高有效 |
+| 蜂鸣器 | 套件 pin 9/channel 1，030 实测 GPIO10 / PWM2、组 1 | 实际频率及集成时 ADC3、I²S 复用 |
 | RTOS 样例 | CMSIS mutex/semaphore/message queue 和 OSAL 原生 API | 统一抽象、队列深度、线程优先级和栈大小 |
 | SLE UUID Client/Server | 发现、配对、SSAP 服务、读写、notification、连接回调 | 双板烧录、设备地址、实际固件配置、重连和多连接 |
 
@@ -373,7 +380,7 @@ SLE 回调和 ADC callback 不应直接执行耗时业务。共享状态只保�
 | 座位状态判断 | 状态机、滤波和时间窗口可实现 | D | FSR/PIR 不能独立证明真人占座 |
 | OLED | SSD1306/I2C1 参考代码可复用 | A | GPIO15/16 和总线共用需核实 |
 | NFC | SDK 中未找到完整套件驱动 | E/D | FM11NC08 地址、驱动和 OCR 待核验 |
-| 蜂鸣器 | PWM API 和参考实现存在 | A | pin/channel、低频限制和板卡连接待测 |
+| 蜂鸣器 | [030](experiments/030_buzzer_serial/EXPERIMENT.md) 短响和停止通过 | A | 低频边界和实际波形待测 |
 | SLE 双端通信 | UUID Client/Server 和 SSAP API 已存在 | A | 未做双板实验 |
 | 多节点协同 | API 模型有连接 ID，但样例未实现连接表 | D | 连接上限、资源共享和调度未验证 |
 | 定时预约 | OSAL/CMSIS/硬件 timer 均可用 | A | 业务策略和断电恢复未确定 |

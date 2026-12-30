@@ -15,6 +15,8 @@
 | 阶段 C · LDR 自动扫描 | [实验 011](docs/experiments/011_ldr_build/EXPERIMENT.md) 已构建 `SF-011-01`，21 项主机模拟检查通过。DCL 的上拉涉及 GPIO09 启动限制，实测使用独立 GPIO10 / ADC3。已核对[同源供电设计和三线照片](docs/HARDWARE_BUDGET.md)，[实验 012](docs/experiments/012_ldr_flash/EXPERIMENT.md) 工具报告下载成功。[实验 013](docs/experiments/013_ldr_serial/EXPERIMENT.md) 复位后 336 个连续窗口，两轮遮挡段中位数均为 3273.5 mV，其他六段低于 300 mV 量程下限。 |
 | 阶段 C · 板载 USER | [实验 014](docs/experiments/014_button_build/EXPERIMENT.md) 已构建 `SF-014-01`，GPIO13 双边沿消抖和长按去重通过主机模拟。[015](docs/experiments/015_button_flash/EXPERIMENT.md) 单次下载成功。[016](docs/experiments/016_button_serial/EXPERIMENT.md) 首轮有一个窗口无 RAW，[017](docs/experiments/017_button_repeat/EXPERIMENT.md) 观察到单个低样本被过滤。[018](docs/experiments/018_button_guided/EXPERIMENT.md) 第二轮与 [019](docs/experiments/019_button_confirm/EXPERIMENT.md) 各完成 5 短 1 长，按下低、释放高，长按各一次 LONG。 |
 | 阶段 C · OLED | [实验 020](docs/experiments/020_oled_build/EXPERIMENT.md) 构建 `SF-020-01`，主机模拟通过。用户确认[四线接法](docs/HARDWARE_BUDGET.md#oled-独立显示)，[021](docs/experiments/021_oled_flash/EXPERIMENT.md) 单次下载成功。[022](docs/experiments/022_oled_serial/EXPERIMENT.md) 两轮复位各连续报帧 1–6，独立视频可见 A 左、B 右交替。 |
+| 阶段 C · GPIO/LED | [实验 025](docs/experiments/025_led_build/EXPERIMENT.md) 构建 `SF-025-01`，GPIO07 → SSL RED，主机模拟通过。[026 单次下载成功](docs/experiments/026_led_flash/EXPERIMENT.md)。[027](docs/experiments/027_led_serial/EXPERIMENT.md) 两轮命令与回读一致，用户补采时确认 D1 低灭高亮，至少三次完整亮灭。 |
+| 阶段 C · PWM 蜂鸣器 | [实验 028](docs/experiments/028_buzzer_build/EXPERIMENT.md) 已构建 SF-028-01，GPIO10 → SSL BEEP，单次有限周期和停止路径通过主机模拟。[029 下载成功](docs/experiments/029_buzzer_flash/EXPERIMENT.md)，[030 两轮实测](docs/experiments/030_buzzer_serial/EXPERIMENT.md) 均一声短响后安静，低电平寄存器复查通过。 |
 
 实物主控为 HiHope HH-D01，规格书标称 4 MB Flash。CH340K（COM6）下载用 921600，启动日志用 115200、8N1、无流控。005 的初始化读异常、007 首次下载超时及后续成功分别留档。启动日志仍有早期 Flash、IRQ、LittleFS 和任务参数报错，持久化与外设功能待验证。[实验总表](docs/EXPERIMENT_LOG.md)
 
@@ -27,7 +29,7 @@
 
 ## 工程与资料
 
-仓库保留[007 基线](src/platform/ws63v102/starflash_baseline/baseline.c)、[011 LDR 应用](src/platform/ws63v102/starflash_ldr/ldr.c)和[014 USER 应用](src/platform/ws63v102/starflash_button/button.c)。实板和 WSL2 副本 `~/near_link_sdk_starflash` 当前使用[020 OLED 应用](src/platform/ws63v102/starflash_oled/oled.c)。构建前将应用与 `BUILD.gn` 同步到副本 `applications/sample/wifi-iot/app/` 下的同名目录，核对产品 GN 和两份 SDK 库清单，在副本根运行 `hb build`。产品 `nearlink_dk_3863` 调用 sdkv102 的 `ws63-liteos-app` 目标，宏 `SDK_VERSION="1.10.102"`。原树 `~/near_link_sdk` 仍选中 `01_oled_demo`。[应用切换与基线归档](docs/BASELINE_BUILD_PLAN.md)
+仓库保留[007 基线](src/platform/ws63v102/starflash_baseline/baseline.c)、[011 LDR 应用](src/platform/ws63v102/starflash_ldr/ldr.c)、[014 USER 应用](src/platform/ws63v102/starflash_button/button.c)和[020 OLED 应用](src/platform/ws63v102/starflash_oled/oled.c)。[025 LED 应用](src/platform/ws63v102/starflash_led/led.c) 已备份。实板和 WSL2 副本 `~/near_link_sdk_starflash` 已切换到[028 蜂鸣器应用](src/platform/ws63v102/starflash_buzzer/buzzer.c)。构建前将应用与 `BUILD.gn` 同步到副本 `applications/sample/wifi-iot/app/` 下的同名目录，核对产品 GN 和两份 SDK 库清单，在副本根运行 `hb build`。产品 `nearlink_dk_3863` 调用 sdkv102 的 `ws63-liteos-app` 目标，宏 `SDK_VERSION="1.10.102"`。原树 `~/near_link_sdk` 仍选中 `01_oled_demo`。[应用切换与基线归档](docs/BASELINE_BUILD_PLAN.md)
 
 - [路线图](docs/ROADMAP.md)记录阶段和验收条件，[决策表](docs/DECISIONS_AND_OPEN_QUESTIONS.md)记录已确认事项与待核实问题。
 - [项目背景](docs/PROJECT_CONTEXT.md)和[技术方案](docs/TECHNICAL_PLAN.md)说明课程目标及后续研究方向。

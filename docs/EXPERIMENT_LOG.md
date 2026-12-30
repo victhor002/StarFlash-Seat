@@ -28,4 +28,12 @@
 | 020 | 2026-12-30 | HH-D01 独立 OLED 构建 `SF-020-01` | `hb build` 退出 0，547/547。V150、唯一入口、两项包和三版恢复包已核对。主机模拟 6 帧及 278 个故障位置通过 | [实验 020](experiments/020_oled_build/EXPERIMENT.md) | 未独立验签。实板见 021、022 |
 | 021 | 2026-12-30 | HH-D01 手动下载 SF-020-01 两项包 | COM6、921600、normal。窗口一段 StartBurn，应用 0x149740，All images burn successfully。D-021 已使用 | [实验 021](experiments/021_oled_flash/EXPERIMENT.md) | optLog 仅记启停，未回读 Flash |
 | 022 | 2026-12-30 | SF-020-01 独立 OLED 串口与画面 | 两轮复位各连续 1–6 帧，前六帧平均间隔 2141.6、2144.4 ms。独立视频显示 A 左、B 右、A 左 | [实验 022](experiments/022_oled_serial/EXPERIMENT.md) | 视频与串口分时采集，过渡帧有新旧内容共存。Q-013 持续 |
+| 023 | 2026-12-30 | GPIO07 独立 LED 首次构建 SF-023-01 | SDK 封包后产品 phone_parts_list 在 535/547 失败，hb 退出 255 | [实验 023](experiments/023_led_build/EXPERIMENT.md) | 单步复跑成功，原因未定，排除本包 |
+| 024 | 2026-12-30 | 隔离重建 SF-024-01 | hb 退出 0，547/547。SDK flashboot 的 GENERAT_MEM 退出 139，flashboot.mem 为空 | [实验 024](experiments/024_led_rebuild/EXPERIMENT.md) | 内存统计单独复跑成功，原因未定，排除本包 |
+| 025 | 2026-12-30 | HH-D01 GPIO07 独立输出 SF-025-01 | hb 退出 0，547/547，三个 SDK 子目标、封包、唯一入口、V150 和主机模拟通过 | [实验 025](experiments/025_led_build/EXPERIMENT.md) · [清单](experiments/025_led_build/artifacts.sha256) | 未独立验签。用户已确认三线接法。下载与实测见 026、027 |
+| 026 | 2026-12-30 | HH-D01 手动 normal 下载 SF-025-01 两项包 | COM6、921600，窗口一段 StartBurn，应用 0x148E00，All images burn successfully，D-022 已使用 | [实验 026](experiments/026_led_flash/EXPERIMENT.md) | optLog 仅记启停，未回读 Flash |
+| 027 | 2026-12-30 | SF-025-01 两轮复位及 SSL 红灯 D1 观察 | 两轮连续 1–10、1–9，前七段各平均 1011.29 ms。补采 130–145，用户确认低灭高亮至少三次完整亮灭 | [实验 027](experiments/027_led_serial/EXPERIMENT.md) | 初次两轮未看清，实物依据为补采时现场观察。Q-013 持续，未测电压 |
+| 028 | 2026-12-30 | GPIO10 / PWM2 独立蜂鸣器 SF-028-01 | hb 退出 0，547/547，三个 SDK 子目标、封包、唯一入口、V151 和主机模拟通过 | [实验 028](experiments/028_buzzer_build/EXPERIMENT.md) · [清单](experiments/028_buzzer_build/artifacts.sha256) | 用户已确认断电改线，授权见 D-023。028 未实测发声、停止或波形 |
+| 029 | 2026-12-30 | HH-D01 手动 normal 下载 SF-028-01 两项包 | 窗口末帧一次 StartBurn、应用 0x1496C0、All images burn successfully，D-023 已使用 | [实验 029](experiments/029_buzzer_flash/EXPERIMENT.md) | 未回读 Flash，实板见 030 |
+| 030 | 2026-12-30 | SF-028-01 两轮复位及 SSL B1 短响观察 | 两轮各一声短响，随后安静。软件窗口均为 138 ms，3010 ms 后低回读通过 | [实验 030](experiments/030_buzzer_serial/EXPERIMENT.md) | Q-013 持续。频率、占空比和声长未用仪器测量 |
 
