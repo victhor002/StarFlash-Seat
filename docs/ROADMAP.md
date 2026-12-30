@@ -1,8 +1,14 @@
 # 项目路线图
 
+## 当前交接
+
+- **阶段 C** · HH-D01 最近实测 `SF-011-01`。实验 013 验证了 LDR 两轮遮挡响应，低端读数低于量程。详见[实验总表](EXPERIMENT_LOG.md)对应行。
+- **下一项** · 只测板载 USER。先查[硬件清单](HARDWARE_BUDGET.md)中 GPIO13 和原理图，核对上下拉、有效电平、复用冲突。拔 USB 后再拆杜邦线，单独使用主控。实测按下、释放、长按与任务消抖的重复性。
+- **构建与授权** · 切换前备份 007 和 011，沿用调度保护，独立构建并分项留证。[D-019](DECISIONS_AND_OPEN_QUESTIONS.md) 已用。写入前核对包、范围、NV 与恢复方案，另取授权。禁止擅自重试、全片擦除、eFuse 操作及 Git 暂存、提交或推送。
+
 ## 课程 V1.0 进度（2026-12-30）
 
-**阶段 C 首项 LDR 已完成构建、下载和两轮实测。** 实板最近验证版本为 `SF-011-01`。用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
+用户确认 1 月 9 日提交并答辩，按本次交接日期推定为 **2027-01-09**。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
 
 | 阶段 | 状态 | 成果或通过条件 |
 | --- | --- | --- |
@@ -11,10 +17,6 @@
 | Phase 3.1 · sdkv102 基线 | 产品构建与打包完成 | [实验 001 复核](BASELINE_BUILD_RESULT.md)识别旧演示和历史依赖。修正 003、004 的失败后，[实验 005](experiments/005_clean_baseline/EXPERIMENT.md)通过 `hb build`、应用入口及包内容核验。 |
 | Phase 3.2 · 烧录与运行 | 007 两轮通过 | 005 下载后[循环重启](experiments/006_baseline_serial/EXPERIMENT.md)。[007 修正版](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)首次下载[超时](experiments/008_scheduler_fix_flash/EXPERIMENT.md)，下一条操作[成功](experiments/009_scheduler_fix_flash/EXPERIMENT.md)。[010 两轮复测](experiments/010_scheduler_fix_serial/EXPERIMENT.md)各捕获 `SF-007-01` 和心跳 1–6，满足至少 3 条的要求。间隔 4.993–5.023 秒，未见处理器异常或意外重启。 |
 | 阶段 C · LDR | 013 遮挡响应通过 | [独立 ADC3 候选](experiments/011_ldr_build/EXPERIMENT.md)已归档。已核对[同源供电与接线照片](HARDWARE_BUDGET.md)。[012](experiments/012_ldr_flash/EXPERIMENT.md) 窗口报告下载成功，[D-019](DECISIONS_AND_OPEN_QUESTIONS.md) 已使用。[013](experiments/013_ldr_serial/EXPERIMENT.md) 复位后 336 个连续窗口，两轮遮挡中位数均为 3273.5 mV。其他六段低于量程下限，无法定量分档。 |
-
-## 下一项独立任务的新对话提示词
-
-> 继续接管 StarFlash-Seat，仅执行阶段 C 下一项独立任务，验证 HH-D01 板载 USER 按键的输入电平与任务消抖。先按 AGENTS.md 和 docs/PROJECT_VERSIONING.md 核查 Git、文档、实验 006–013 和实际 SDK，保留所有成果。实板已运行 SF-011-01，实验 013 证明自动扫描和遮挡响应，低端超量程。先只读核对板型、原理图、GPIO13 映射、上下拉、有效电平和复用冲突。插拔杜邦线前先拔掉 USB，单独使用主控。备份 007 和 011，沿用调度保护，在副本用 hb build 构建独立最小程序。D-019 已使用，任何写入须先核验范围、哈希、NV 与恢复方案，并取得新的明确授权。禁止全片擦除、eFuse 操作和擅自重试。构建、下载、实测分别按下一个空闲编号留证，实测按下、释放、长按及消抖重复性。只做 USER，更新文档与 Git 检查，禁止 Git add、commit、push。
 
 ## 课程倒排建议（待实施）
 
