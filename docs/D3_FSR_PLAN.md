@@ -1,17 +1,17 @@
 # D3 · 独立采样、标定和业务接入计划
 
-2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过，待下载和手按实测。独立 ADC、D3.3、D3.4 后续分别确认。
+2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过，待手按实测。独立 ADC、D3.3、D3.4 后续分别确认。
 
 ## 基线与回退
 
-- `1efd4b7` → `6505018` → `5d98d9e` → `9091033`。D2 本地与远端同一 HEAD，034、035 已入库。D3 自此建立，保留 D2 工作树和忽略目录。[035](experiments/035_seat_serial/EXPERIMENT.md) 最近实板证据为 SF-D2-01 SIMULATED。五次复位四任务初始化成功，预约、暂离超期分别晚 101、191 ms，停采到离线 3041 ms、恢复到在线 540 ms。Q-013 仍在。
+- `1efd4b7` → `6505018` → `5d98d9e` → `9091033`。D2 本地与远端同一 HEAD，034、035 已入库。D3 自此建立，保留 D2 工作树和忽略目录。[035](experiments/035_seat_serial/EXPERIMENT.md) 记录 D2 实板版本 SF-D2-01 SIMULATED。五次复位四任务初始化成功，预约、暂离超期分别晚 101、191 ms，停采到离线 3041 ms、恢复到在线 540 ms。Q-013 仍在。
 - 切换前核对副本 nearlink_dk_3863、liteos_m、sdkv102 1.10.102、ws63-liteos-app。产品应用 GN 和 SDK 两份库清单均为 starflash_seat。应用四文件和 common 三文件一致，[033](experiments/033_seat_build/EXPERIMENT.md) 输入输出 66/66、[构建清单](experiments/033_seat_build/artifacts.sha256) 9/9、原件和备份各 74/74。产品 load_only 两项包 1,384,788 B，SHA-256 `cc84050cfca6d9371b9f946dfacf0e58d6e8160cd2aaae9b2e50462195e6d1a6`。028 归档 9/9。034 四个子目录及 035 本地校验清单通过。
 - 037 按[构建计划 §6.10](BASELINE_BUILD_PLAN.md) 隔离 033 的三处输出并备份 14 份配置、七版应用及 common。D3 私有恢复目录为 `.local/experiments/037_fsr_gpio_build/previous-033/`。副本三处选择现为 `starflash_fsr_gpio`。
-- 037 已核对唯一入口、GPIO10 上拉和[九项产物](experiments/037_fsr_gpio_build/artifacts.sha256)。产品 load_only 两项包 1,379,220 B。回退先隔离新输出，再按同一归档成套恢复 D2 配置、应用及输出并逐项验哈希。恢复实板须另核板型、端口、镜像、启动区、擦写范围、NV 及恢复包，按[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)取得当次授权。D-026 已使用，禁止全片擦除、额外 NV 写入、独立 eFuse 操作及任何 eFuse 写入。失败即停。
+- 037 已核对唯一入口、GPIO10 上拉和[九项产物](experiments/037_fsr_gpio_build/artifacts.sha256)。产品 load_only 两项包 1,379,220 B。回退先隔离新输出，再按同一归档成套恢复 D2 配置、应用及输出并逐项验哈希。恢复实板须另核板型、端口、镜像、启动区、擦写范围、NV 及恢复包，按[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)取得当次授权。D-026、D-030 已使用，禁止全片擦除、额外 NV 写入、独立 eFuse 操作及任何 eFuse 写入。失败即停。
 
 ## D3.2 独立数字输入
 
-[starflash_fsr_gpio](../src/platform/ws63v102/starflash_fsr_gpio/) 单任务 SeatFSR 读取 GPIO10，标识 `SF-D3-GPIO-01 FSR_DIGITAL`。先核启动行 pull=UP、active=0。松开应为 raw=1 / RELEASED，按住应为 raw=0 / PRESSED。观察三轮完整变化、持续保持、轻点与上电按住。记录 poll、ms、gap、edges、run_ms 和 gaps。断档须重新稳定，配置异常停止。确认端子接触和持续读数后再评估业务接入。
+[starflash_fsr_gpio](../src/platform/ws63v102/starflash_fsr_gpio/) 单任务 SeatFSR 读取 GPIO10，标识 `SF-D3-GPIO-01 FSR_DIGITAL`。039 已核启动行 pull=UP、active=0，两轮都在 226 ms 报告 RELEASED。请求休眠 10 ms，按计数和时间戳实测平均 20 ms 一次。后续核对[两线接法](D3_FSR_HARDWARE.md)，确认后断电接线。松开应为 raw=1 / RELEASED，按住应为 raw=0 / PRESSED。观察三轮完整变化、持续保持、轻点与上电按住。记录 poll、ms、gap、edges、run_ms 和 gaps。断档须重新稳定，配置异常停止。确认端子接触和持续读数后再评估业务接入。
 
 ### 独立 ADC 预案（待电测）
 

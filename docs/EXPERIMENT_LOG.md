@@ -43,3 +43,5 @@
 | 035 | 2026-12-30 | SF-D2-01 SIMULATED 单板 RTOS 六态串口验证 | 五次复位四任务初始化成功，分段验证预约、签到、入座、暂离返回、两种到期、异常确认及停采恢复 | [实验 035](experiments/035_seat_serial/EXPERIMENT.md) | 前三段脚本中止，第四段计时补采完成。Q-013 持续，真实 FSR 待标定 |
 | 036 | 2026-12-30 | SF-D3-GPIO-01 FSR_DIGITAL 独立 GPIO10 采集主机模拟 | 三配置通过，GN 格式和目标 GCC 语法、依赖检查通过。D1/D2 优化版 11/8 组通过 | [实验 036](experiments/036_fsr_gpio_host/EXPERIMENT.md) | 合成输入。关闭泄漏检查，未构建固件或实测手按 |
 | 037 | 2026-12-30 | SF-D3-GPIO-01 FSR_DIGITAL 独立采集正式构建 | hb build 547/547，唯一入口、GPIO10 输入和上拉、九项产物与两处封包核对通过 | [实验 037](experiments/037_fsr_gpio_build/EXPERIMENT.md) | D2 已归档。未烧录，真实手按待测 |
+| 038 | 2026-12-30 | HH-D01 手动 normal 下载 SF-D3-GPIO-01 产品两项包 | 末帧一次 StartBurn，应用 0x149040，工具报告成功，D-030 已使用 | [038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) | optLog 仅记启停，未回读 Flash。启动见 039 |
+| 039 | 2026-12-30 | SF-D3-GPIO-01 FSR_DIGITAL 空引脚串口验证 | 两次复位各 16 条 RELEASED，跳变与断档均为 0，平均轮询间隔 20 ms | [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) | Q-013 持续。真实手按待测 |

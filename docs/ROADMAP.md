@@ -2,11 +2,11 @@
 
 ## 当前交接
 
-- **D3.2 独立数字采集** · `feat/fsr-load-sensing` 从 D2 `9091033` 新建。硬件 `1efd4b7` → D1 `6505018` → D2 构建 `5d98d9e` → 034、035 已提交。2027-01-09 提交并答辩。SDK 副本已构建 `SF-D3-GPIO-01 FSR_DIGITAL`（源码 `0bbe499`），实板最近验证版为 `SF-D2-01 SIMULATED`。
-- **证据** · [032](experiments/032_seat_flow/EXPERIMENT.md) 三种主机配置各通过 D1 11 组、D2 8 组，另有 14 个入口模拟用例和目标 GCC 语法检查。[033 构建](experiments/033_seat_build/EXPERIMENT.md) 549/549，[034 单次下载](experiments/034_seat_flash/EXPERIMENT.md)成功。[035](experiments/035_seat_serial/EXPERIMENT.md) 四段采集、五次复位，分段验证六态、两种到期和停采恢复。Q-013 启动告警持续。[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 新增 SF-D3-GPIO-01 FSR_DIGITAL，三配置主机模拟、目标语法和 D1/D2 回归通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 547/547，核对唯一入口、GPIO10 普通上拉与[九项产物](experiments/037_fsr_gpio_build/artifacts.sha256)。
+- **D3.2 独立数字采集** · `feat/fsr-load-sensing` 从 D2 `9091033` 新建。硬件 `1efd4b7` → D1 `6505018` → D2 构建 `5d98d9e` → 034、035 已提交。2027-01-09 提交并答辩。SDK 副本和实板当前为 `SF-D3-GPIO-01 FSR_DIGITAL`（源码 `0bbe499`），D2 备用版为 `SF-D2-01 SIMULATED`。
+- **证据** · [032](experiments/032_seat_flow/EXPERIMENT.md) 三种主机配置各通过 D1 11 组、D2 8 组，另有 14 个入口模拟用例和目标 GCC 语法检查。[033 构建](experiments/033_seat_build/EXPERIMENT.md) 549/549，[034 单次下载](experiments/034_seat_flash/EXPERIMENT.md)成功。[035](experiments/035_seat_serial/EXPERIMENT.md) 四段采集、五次复位，分段验证六态、两种到期和停采恢复。Q-013 启动告警持续。[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 新增 SF-D3-GPIO-01 FSR_DIGITAL，三配置主机模拟、目标语法和 D1/D2 回归通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 547/547，核对唯一入口、GPIO10 普通上拉与[九项产物](experiments/037_fsr_gpio_build/artifacts.sha256)。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 手动 normal 单次下载成功。[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚验证各 16 条 RELEASED，平均采样间隔 20 ms，跳变和断档均为 0。
 - **器材与范围** · 用户确认只有一片长尾 FSR 裸片，无调理模块、独立电阻和万用表，HH-D01 只接 USB。课设优先手按演示，免座垫安装和预算。D-027 确认 GPIO10/ADC3、未来 GPIO02/PWM2、三电阻 ADC 设计、REAL 按键 C。D2 演示沿用 D-024、025。
-- **下一步** · HH-D01 仅接 USB，先按[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)核对板型、端口及 037 产品 load_only 两项包（1,379,220 B），取得单次下载授权。先空引脚确认启动与配置，再按[手按计划](D3_FSR_PLAN.md)确认断电接线与实测。033 恢复归档在 D3 工作树 `.local/experiments/037_fsr_gpio_build/previous-033/`，028 在 D2 工作树 `.local/experiments/033_seat_build/previous-028/`。
-- **授权** · D-019 至 D-023、D-026 单次下载均已使用。D-028 独立应用开发与 D-029 副本切换和构建已完成。改线、上电、串口采集和后续阶段分别确认。后续 BurnTool 界面由用户自行核对，无需发送截图，优先读取工具回显与日志。新下载、重试、恢复、Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
+- **下一步** · 确认[断电接线](D3_FSR_HARDWARE.md)、上电与手按采集。FSR 两脚分别接 J6-9 GPIO10 和 J6-4 GND，3V3、VIN 留空。按[手按计划](D3_FSR_PLAN.md)实测按下、保持、释放及重复性。高电平也可能是开路。033 恢复归档在 D3 工作树 `.local/experiments/037_fsr_gpio_build/previous-033/`，028 在 D2 工作树 `.local/experiments/033_seat_build/previous-028/`。
+- **授权** · D-019 至 D-023、D-026、D-030 单次下载均已使用。D-028 独立应用开发与 D-029 副本切换和构建已完成。D-030 空引脚启动验证已完成。改线、上电、手按采集和后续阶段分别确认。后续 BurnTool 界面由用户自行核对，无需发送截图，优先读取工具回显与日志。新下载、重试、恢复、Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
 
 ## 课程 V1.0 进度（2026-12-30）
 
@@ -25,7 +25,7 @@
 | 阶段 C · PWM 蜂鸣器 | 短响和停止通过 | [028 构建](experiments/028_buzzer_build/EXPERIMENT.md)、[029 下载](experiments/029_buzzer_flash/EXPERIMENT.md)、[030 两轮串口与现场听感](experiments/030_buzzer_serial/EXPERIMENT.md)。波形待测。 |
 | 阶段 D1 · 业务逻辑 | WSL2 模拟通过 | [031 事件与六态](experiments/031_seat_host/EXPERIMENT.md) 覆盖预约、签到、暂离、异常、过期和恢复。D2 复用该状态机。 |
 | 阶段 D2 · 单板 RTOS | 实板模拟载荷六态验证完成 | [032 事件流](experiments/032_seat_flow/EXPERIMENT.md)、[033 构建](experiments/033_seat_build/EXPERIMENT.md)、[034 下载](experiments/034_seat_flash/EXPERIMENT.md)、[035 串口](experiments/035_seat_serial/EXPERIMENT.md)。队列饱和与同刻冲突仅有主机证据。 |
-| 阶段 D3 · 真实载荷 | 独立 GPIO 正式构建通过 | [036 主机模拟](experiments/036_fsr_gpio_host/EXPERIMENT.md)、[037 构建](experiments/037_fsr_gpio_build/EXPERIMENT.md) 已完成。手按实测、独立 ADC 和 RTOS 真实闭环待验证。 |
+| 阶段 D3 · 真实载荷 | 独立 GPIO 空引脚启动通过 | [036 主机模拟](experiments/036_fsr_gpio_host/EXPERIMENT.md)、[037 构建](experiments/037_fsr_gpio_build/EXPERIMENT.md)、[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 下载和 [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 启动已完成。手按实测、独立 ADC 和 RTOS 真实闭环待验证。 |
 
 ## 课程倒排建议（待实施）
 
