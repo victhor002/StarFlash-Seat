@@ -41,7 +41,9 @@
 | Q-010 | 预约与临时离座的时间策略？ | 状态机业务规则尚未定 | 根据答辩需求确定可配置参数 |
 | Q-011 | 已解决（授权）· 是否接受恢复方案并授权一次 005 全包 normal 烧录？ | 见 D-016、D-017。套件 OLED 包仅作演示恢复候选，无法找回个性化 NV | [BurnTool 配置及镜像表](experiments/002_baseline_flash/FLASH_PREPARATION.md)已核对。实际下载与启动分别见实验 002、006 |
 | Q-012 | 已复测 · 调度锁修正后 006 的初始化读异常是否复现？ | [010 两轮](experiments/010_scheduler_fix_serial/EXPERIMENT.md)均进入调度器并输出 `SF-007-01` 和连续心跳 1–6，未复现读异常 | 观察窗口各约 35 秒，长期稳定性另测 |
-| Q-013 | 010 中早期 Flash、IRQ、LittleFS 和空任务句柄报错来自何处？ | 早期 Flash 报错后继续启动，持久化文件打开失败，IRQ 53、46 重复创建，另有 `thread[11] func null` 及优先级参数无效 | 对照实物 Flash ID、分区与文件系统配置，核对中断注册和任务创建调用方。持久化功能待独立验证 |
+| Q-013 | 010 中早期 Flash、IRQ、LittleFS 和空任务句柄报错如何影响 ADC？ | [011 静态复核](experiments/011_ldr_build/EXPERIMENT.md) 发现 007 和 011 的 LittleFS 均选零长度分区 `0x33`，任务 11 为 `radar_demo` 空入口。IRQ 53、46 与 ADC 的 72 分属不同外设 | 实测 ADC 注册、IRQ 增量、串口缺行与重启。Flash ID、持久化、重复注册来源及两条空句柄优先级告警仍待查 |
+| Q-014 | DCL 脱离底板后，PHO_RES 能否安全接入 HH-D01 的 GPIO10 / ADC3？ | [原槽推断为 ADC2](HARDWARE_BUDGET.md)，R11 上拉与 GPIO09 启动限制冲突，资料的 J7 编号相反 | 复核正反面、接头、断电通断和隔离电测，确认 IO 电源域、极值和光照响应 |
+| Q-015 | 是否授权 011 的一次应用包下载和原厂 ADC 校准项内部只读？ | 007 授权已使用。011 的 `load_only` 包含 Loader 和签名应用，V154 关通道时内部读取 eFuse 工厂校准项 | [011 包与恢复范围](experiments/011_ldr_build/EXPERIMENT.md)待确认。禁止全片擦除、独立 eFuse 操作及任何 eFuse 写入。重试或恢复另行授权 |
 
 ## C. 需要谨慎对待的说法
 

@@ -1,6 +1,6 @@
 # 星闪联座基线构建计划
 
-2026-12-29 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，副本当前源码与产物对应 `SF-007-01`。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
+2026-12-29 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-011-01`，见第 6.4 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
 
 ## 1. 基线目标
 
@@ -135,6 +135,12 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 ### 6.3 构建与取证
 
 按第 3.1 节执行，保存终端输出、退出码、`args.gn`、产品详细日志、`sdk-build.log` 和产物。按第 4 节验证链接输入、MAP 的 `.zinitcall.app_run*.init`、入口地址、应用标识、旧演示库及位图。每次正式构建分配新实验编号并更新[实验总表](EXPERIMENT_LOG.md)。实验 005 的[核验记录](experiments/005_clean_baseline/EXPERIMENT.md)给出原件路径与哈希。
+
+### 6.4 实验 011 的应用切换与 007 备份
+
+[实验 011](experiments/011_ldr_build/EXPERIMENT.md) 在原副本中另建 `applications/sample/wifi-iot/app/starflash_ldr/`，与[项目源码](../src/platform/ws63v102/starflash_ldr/ldr.c)和同目录 `BUILD.gn` 比对。第 6.2 节的产品 `features`、`config.py` 和 `ohos.cmake` 三处各把 `starflash_baseline` 改成 `starflash_ldr`。产品库先于 SDK 生成 `mconfig.h`，故仅在 LDR 目标定义 `CONFIG_ADC_SUPPORT_AUTO_SCAN=1`，构建后核对 SDK 的同名宏及 `CONFIG_ADC_USING_V154`。
+
+本地 `.local/experiments/011_ldr_build/previous-007/` 按副本相对路径保存 007 的 14 份配置、基线两份源文件、`out/`、`SDK/output/` 和 `SDK/interim_binary/ws63/libs/ohos/`。`config/` 与 `sdk-config.diff` 记录 011 的配置与差异。复建基线时先核对[007 清单](experiments/007_baseline_scheduler_fix/artifacts.sha256)和旧配置，归档当前输出与中间库，对照三处差异切回基线，再按第 3.1、6.3 节执行。每次切换后，同名产品包路径指向新构建，恢复包按实验归档与哈希识别。
 
 ### 失败排查顺序
 

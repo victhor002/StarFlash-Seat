@@ -2,7 +2,7 @@
 
 更新时间：2026-12-29
 
-状态：课程 V1.0 单板优先。Phase 3.2 已通过启动与心跳验证。`SF-005-01` 在[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)中循环重启。[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)加调度锁后构建 `SF-007-01`，[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次复位均捕获启动标识和连续心跳 1–6。启动告警已登记，外设待独立验证。[路线图](ROADMAP.md)
+状态：课程 V1.0 单板优先。Phase 3.2 已通过启动与心跳验证。`SF-005-01` 在[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)中循环重启。[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)加调度锁后构建 `SF-007-01`，[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次复位均捕获启动标识和连续心跳 1–6。阶段 C 首项 [LDR 实验 011](experiments/011_ldr_build/EXPERIMENT.md) 已构建独立 ADC3 候选，实板仍以 007 为最近验证版本，待电测、授权、下载及采集。[路线图](ROADMAP.md)
 
 ## 1. 项目名称
 

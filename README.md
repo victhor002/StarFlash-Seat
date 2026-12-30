@@ -12,6 +12,7 @@
 | Phase 2 · 课程规划 | 已形成[技术规格](docs/COURSE_PROJECT_SPEC.md)和[实施计划](docs/COURSE_IMPLEMENTATION_PLAN.md)。仓库尚无座位业务源码。 |
 | Phase 3.1 · 基线构建 | [实验 005](docs/experiments/005_clean_baseline/EXPERIMENT.md) 已通过 `hb build` 和打包。MAP 中唯一的 `app_run` 入口来自项目最小应用，包内标识 `SF-005-01`，已排除实验 001 的旧 OLED 位图。 |
 | Phase 3.2 · 基线烧录与运行验证 | **通过启动与心跳验证。** [实验 007](docs/experiments/007_baseline_scheduler_fix/EXPERIMENT.md)在任务创建与调优先级时加调度锁。[009 下载成功](docs/experiments/009_scheduler_fix_flash/EXPERIMENT.md)后，[实验 010](docs/experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次 RST 均捕获 `SF-007-01` 和心跳 1–6，平均间隔 5.0092 秒，未见循环重启。 |
+| 阶段 C · LDR 自动扫描 | [实验 011](docs/experiments/011_ldr_build/EXPERIMENT.md) 已构建 `SF-011-01`，21 项主机模拟检查通过。DCL 的上拉涉及 GPIO09 启动限制，候选为独立 GPIO10 / ADC3。电测、烧录和四种光照串口验证待完成。 |
 
 实物主控为 HiHope HH-D01，规格书标称 4 MB Flash。CH340K（COM6）下载用 921600，启动日志用 115200、8N1、无流控。005 的初始化读异常、007 首次下载超时及后续成功分别留档。启动日志仍有早期 Flash、IRQ、LittleFS 和任务参数报错，持久化与外设功能待验证。[实验总表](docs/EXPERIMENT_LOG.md)
 
@@ -24,7 +25,7 @@
 
 ## 工程与资料
 
-项目维护[最小应用源码](src/platform/ws63v102/starflash_baseline/baseline.c)和 [GN 目标](src/platform/ws63v102/starflash_baseline/BUILD.gn)。修改后先同步到 WSL2 工作副本 `~/near_link_sdk_starflash` 的 `applications/sample/wifi-iot/app/starflash_baseline/`，核对两处内容，再在副本根运行 `hb build`。产品 `nearlink_dk_3863` 调用 sdkv102 的 `ws63-liteos-app` 目标，宏 `SDK_VERSION="1.10.102"`。原树 `~/near_link_sdk` 仍选中 `01_oled_demo`。环境和配置见[基线构建步骤](docs/BASELINE_BUILD_PLAN.md)。
+实板最后验证的是[007 基线](src/platform/ws63v102/starflash_baseline/baseline.c)，WSL2 副本 `~/near_link_sdk_starflash` 当前选择[011 LDR 应用](src/platform/ws63v102/starflash_ldr/ldr.c)。构建前将应用与 `BUILD.gn` 同步到副本 `applications/sample/wifi-iot/app/` 下的同名目录，核对产品 GN 和两份 SDK 库清单，在副本根运行 `hb build`。产品 `nearlink_dk_3863` 调用 sdkv102 的 `ws63-liteos-app` 目标，宏 `SDK_VERSION="1.10.102"`。原树 `~/near_link_sdk` 仍选中 `01_oled_demo`。[应用切换与基线归档](docs/BASELINE_BUILD_PLAN.md)
 
 - [路线图](docs/ROADMAP.md)记录阶段和验收条件，[决策表](docs/DECISIONS_AND_OPEN_QUESTIONS.md)记录已确认事项与待核实问题。
 - [项目背景](docs/PROJECT_CONTEXT.md)和[技术方案](docs/TECHNICAL_PLAN.md)说明课程目标及后续研究方向。

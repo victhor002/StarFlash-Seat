@@ -2,7 +2,7 @@
 
 Phase 3.1 基线来自[实验 005](experiments/005_clean_baseline/EXPERIMENT.md)。2026-12-29 在独立副本 `~/near_link_sdk_starflash` 用 `hb build` 完成产品构建和打包，标识 `SF-005-01`。详见第 10 节。
 
-Phase 3.2 [实验 002](experiments/002_baseline_flash/EXPERIMENT.md)烧录成功，[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)两轮启动均失败。副本现有产物对应[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)的 `SF-007-01`，已在[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)通过两轮启动与连续心跳验证。005 的清单可在 `.local/experiments/005_clean_baseline/artifacts/` 核验。
+Phase 3.2 [实验 002](experiments/002_baseline_flash/EXPERIMENT.md)烧录成功，[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)两轮启动均失败。[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)的 `SF-007-01` 已在[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)通过两轮启动与连续心跳验证。005 的清单可在 `.local/experiments/005_clean_baseline/artifacts/` 核验。副本当前产物对应 [LDR 实验 011](experiments/011_ldr_build/EXPERIMENT.md)，007 的源码、配置及构建输出存于 `.local/experiments/011_ldr_build/previous-007/`。
 
 第 1–9 节记录实验 001 的原生构建（2026-12-28）和复核（2026-12-29）。该对照包含旧 OLED 演示和已有 OpenHarmony 静态库。
 

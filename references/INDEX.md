@@ -67,7 +67,7 @@ references/
 - PPTX 通过读取 `ppt/slides/slide*.xml` 的实际文字，已核对页数、API、路径和示例主题。
 - WS63 C/H/BUILD.gn/JSON 通过源码、构建文件和配置字段核对。
 - 大多数官方 PDF 有文本对象和 ToUnicode CMap。原理图、板卡规格书和部分数据手册是文本/图纸混合资料，关键引脚和电气参数仍需人工核对。
-- `03-实验手册` 的 7 份 PDF 带 `/Encrypt` 并含大量 `/Subtype /Image`，当前环境无法可靠提取文字，明确标为需要 OCR。
+- `03-实验手册` 的 7 份 PDF 带 `/Encrypt` 并含大量 `/Subtype /Image`。2026-12-29 用本地 PDFium 读到 LDR 手册正文并核对图页，另外 6 份待核。
 - 当前环境没有可靠的 PDF、CHM、RAR 和旧 `.doc` 全文解析工具。未读到的章节不作为已验证事实。
 
 ## 2. 按主题分类
@@ -86,7 +86,7 @@ references/
 | 8 | 消息队列 | `课件/4.7*`、`message.c` | `osMessageQueueNew/Put/Get` 已读取 |
 | 9 | GPIO、I2C、NFC、OLED | `课件/5.*`、`6.3*`、`7.1*`、原理图、`library/easy_tool/`、`oled_ssd1306/`、FM11NC08 资料 | WS63 GPIO/I2C/OLED 源码已读取，NFC 驱动待核实 |
 | 10 | 开发板硬件及引脚定义 | `00.hardware/`、`01-电路原理图/`、`document/HH-*`、`说明书/`、硬件检查表 | 图片、原理图和 WS63 指南已盘点，关键引脚需人工复核 |
-| 11 | 实验案例及完整源码 | `03-实验手册/`、`04-参考源代码/wifi-iot/`、`课件/样例源码/`、`05-测试固件/` | 源码目录完整保留，实验 PDF 需 OCR |
+| 11 | 实验案例及完整源码 | `03-实验手册/`、`04-参考源代码/wifi-iot/`、`课件/样例源码/`、`05-测试固件/` | 源码目录完整保留，LDR 实验 PDF 已核对 |
 
 ### 2.1 OpenHarmony 系统与开发环境
 
@@ -129,7 +129,7 @@ references/
 | 资料 | 原始路径 | 已确认内容 |
 | --- | --- | --- |
 | ADC 课件 | `课件/6.1 通过ADC获取模拟传感器的数据-3.pptx` | ADC 读取模拟量；示例数值不能替代 WS63 规格 |
-| LDR 数据手册 | `02-数据手册/HiSpark_WiFi_IoT_CL_VER.A/光敏电阻GL5537-2_2017-08-10.PDF` | GL5537-2 资料，关键参数需人工核对 |
+| LDR 数据手册 | `02-数据手册/HiSpark_WiFi_IoT_CL_VER.A/光敏电阻GL5537-2_2017-08-10.PDF` | 第 3 页也列 GL5537-1，DCL 图示 R12 为 -1，实装型号待核 |
 | AS312 PIR | `02-数据手册/HiSpark_WiFi_IoT_CL_VER.A/人体红外传感器AS312_2020-04-26.PDF` | PIR 资料，不能单独证明有人/无人 |
 | AHT20 | `02-数据手册/HiSpark_WiFi_IoT_EM_VER.A/C503357_AHT20_温湿度传感器2020-04-07.PDF`、`04-参考源代码/.../aht20/` | 地址 `0x38`、触发 `0xAC`、至少 75 ms、忙状态处理 |
 | MQ-2 | `02-数据手册/HiSpark_WiFi_IoT_EM_VER.A/可燃气体传感器MQ-2_2018-05-02.PDF` | 气体传感器资料，首版座位状态非必需 |
@@ -255,7 +255,7 @@ FSR、PIR、光敏电阻只能提供载荷、运动或光照信号。座位状�
 | `01.software/board/WS63V100 文件系统 使用指南_01.pdf` | PDF | 文件系统，正文待核实 | WS63V100 | 6 |
 | `01.software/board/WS63V100 特性开发说明书_01.pdf` | PDF | 特性开发，正文待核实 | WS63V100 | 0-5 |
 | `01.software/board/WS63V100 第三方软件 移植指南_01.pdf` | PDF | 第三方移植，正文待核实 | WS63V100 | 后续 |
-| `01.software/board/WS63V100 设备驱动 开发指南_01.pdf` | PDF | 驱动开发，正文待核实 | WS63V100 | 2-4 |
+| `01.software/board/WS63V100 设备驱动 开发指南_01.pdf` | PDF | 第 6.4 节 ADC 参考范围及 IO 供电限制已核对 | WS63V100 | 2-4 |
 | `01.software/board/WS63V100 软件开发指南_01.pdf` | PDF | 软件开发总览，正文待核实 | WS63V100 | 0-5 |
 | `01.software/board/WS63V100 雷达快速入门指南_01.pdf` | PDF | 雷达快速入门，正文待核实 | WS63V100 | 可选 |
 | `01.software/board/WS63V100 鸿蒙XTS认证 指导书_01.pdf` | PDF | XTS 认证，正文待核实 | WS63V100/OpenHarmony | 测试 |
@@ -327,7 +327,7 @@ HH-M120/HH-M120 星闪模组规格说明书-20250415-V03.pdf
 | OLED 屏幕实验 | `03-实验手册/02-oled屏幕实验.pdf` | 扫描 PDF | 需 OCR，附件含旧 OLED/I2C 源码 | WS63 语境待核实 | 2，显示 |
 | buzzer 蜂鸣器实验 | `03-实验手册/03-buzzer蜂鸣器实验.pdf` | 扫描 PDF | 需 OCR | WS63，待核实 | 2，PWM |
 | AHT20 温湿度传感器实验 | `03-实验手册/04-aht20温湿度传感器实验.pdf` | 扫描 PDF | 需 OCR | WS63，待核实 | 3，I2C |
-| LDR 光敏电阻实验 | `03-实验手册/05-ldr光明电阻实验.pdf` | 扫描 PDF | 需 OCR | WS63，待核实 | 3，ADC |
+| LDR 光敏电阻实验 | `03-实验手册/05-ldr光明电阻实验.pdf` | PDF | 已提取文本，PDF 第 4 页 pin 9、ADC2 | WS63 套件示例 | 3，ADC |
 | 红绿灯板实验 | `03-实验手册/06-红绿灯板实验.pdf` | 扫描 PDF | 需 OCR | WS63，待核实 | 2，GPIO |
 | `easy_i2c` 实验附件 | `03-实验手册/实验附件/easy_tool/easy_i2c/` | C/H/BUILD.gn | `IoTI2cInit/Write/Read`、`IoSetFunc` | 旧 OpenHarmony HAL | 2，移植对照 |
 | `oled_ssd1306` 实验附件 | `03-实验手册/实验附件/third_party/oled_ssd1306/` | C/H/BUILD.gn | SSD1306、旧 HAL、`0x3C` | 旧 HAL | 2，移植对照 |
@@ -367,7 +367,7 @@ HH-M120/HH-M120 星闪模组规格说明书-20250415-V03.pdf
 
 | 原始路径 | 类型 | 主要内容 | 芯片/版本 | 阶段 |
 | --- | --- | --- | --- | --- |
-| `01-电路原理图/HiSpark_WiFi_IoT_DCL_VER.A.pdf` | 原理图 PDF | DCL 板电路，关键引脚待人工核对 | HiSpark 套件 | 0-3 |
+| `01-电路原理图/HiSpark_WiFi_IoT_DCL_VER.A.pdf` | 原理图 PDF | 第 1 页 PHO_RES 取 Q4 集电极，R11 上拉到 3V3。与 HH-K01 表 2-13 排针编号相反，见[硬件核对](../docs/HARDWARE_BUDGET.md) | HiSpark 套件 | 0-3 |
 | `01-电路原理图/HiSpark_WiFi_IoT_EM_VER.A.pdf` | 原理图 PDF | EM 板电路，关键引脚待人工核对 | HiSpark 套件 | 0-3 |
 | `01-电路原理图/HiSpark_WiFi_IoT_NFC_VER.A.pdf` | 原理图 PDF | U1 标注 FM11NC08I，实物引脚及拨码待核对 | HiSpark 套件 | 2-5 |
 | `01-电路原理图/HiSpark_WiFi_IoT_OLED_VER.A.pdf` | 原理图 PDF | S1、S2 通过电阻网络共用 `SWITCH`，实物映射见[硬件核对](../docs/HARDWARE_BUDGET.md) | HiSpark 套件 | 2 |
@@ -406,7 +406,7 @@ HH-M120/HH-M120 星闪模组规格说明书-20250415-V03.pdf
 
 ## 4. OCR、待核实和证据等级
 
-### 需要 OCR 的 7 份扫描 PDF
+### 待提取或 OCR 核对的 6 份实验 PDF
 
 ```text
 03-实验手册/00-星闪v102环境搭建(oh_sdk_20250508).pdf
@@ -414,7 +414,6 @@ HH-M120/HH-M120 星闪模组规格说明书-20250415-V03.pdf
 03-实验手册/02-oled屏幕实验.pdf
 03-实验手册/03-buzzer蜂鸣器实验.pdf
 03-实验手册/04-aht20温湿度传感器实验.pdf
-03-实验手册/05-ldr光明电阻实验.pdf
 03-实验手册/06-红绿灯板实验.pdf
 ```
 

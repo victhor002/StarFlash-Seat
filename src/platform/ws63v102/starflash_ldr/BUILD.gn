@@ -1,0 +1,19 @@
+static_library("starflash_ldr") {
+  sources = [ "ldr.c" ]
+
+  sdk_root = "//device/soc/hisilicon/ws63v100/sdkv102"
+  include_dirs = [
+    "$sdk_root/drivers/chips/ws63/porting/adc",
+    "$sdk_root/kernel/osal/include",
+    "$sdk_root/kernel/osal/include/interrupt",
+    "$sdk_root/middleware/utils/app_init",
+  ]
+
+  # This product library is compiled before the SDK generates mconfig.h.
+  defines = [ "CONFIG_ADC_SUPPORT_AUTO_SCAN=1" ]
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+  ]
+}

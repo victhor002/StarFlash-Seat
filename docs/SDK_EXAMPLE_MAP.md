@@ -18,6 +18,7 @@
 | 旧 I2C HAL | `IoTI2cInit/Write/Read`、`IoSetFunc` | `03-实验手册/实验附件/easy_tool/easy_i2c/`、`课件/6.3` | 旧 OpenHarmony HAL/课程样例 | 2-3 | 版本和板卡不同，必须通过头文件和编译确认 |
 | AHT20 | `0x38`、`0xAC` | `library/sensor/aht20/aht20.c/.h`、`app/03_aht20_demo/` | WS63 源码确认触发、busy、至少 75 ms | 3 | 供电、上拉和地址需核对实物 |
 | ADC | `uapi_adc_init`、`uapi_adc_power_en`、`uapi_adc_auto_scan_ch_enable` | `library/sensor/ldr/ldr.c/.h`、`app/04_ldr_demo/` | ADC channel 2、callback 求均值 | 3 | 不能用课程 ADC 数值推断 WS63 满量程，分压需受输入范围约束 |
+| WS63 V154 自动扫描 | `adc_port_read`、`uapi_adc_auto_scan_ch_disable` | sdkv102 的 `application/samples/peripheral/adc/adc_demo_inc.c`、`drivers/chips/ws63/porting/adc/adc_porting.c` | IRQ 填槽，关闭通道时回调，单位 mV | 3 | [011](experiments/011_ldr_build/EXPERIMENT.md) 选独立 ADC3，检查 IRQ 与两槽，响应待实测 |
 | ADC 课程流程 | ADC 读取模拟量 | `课件/6.1 ...pptx` | 课程板卡示例 | 3 | 只作概念参考，非 WS63 电气规格 |
 | OLED 控制器 | `OledInit`、`OledSetPosition`、`OledFillScreen`、`OledShowChar`、`OledShowString` | `library/third_party/oled_ssd1306/`、`app/01_oled_demo/` | WS63 源码，I2C1、`0x3C`、GPIO15/16 | 2 | 供电、VCC 和地址脚需看原理图 |
 | SSD1306 课程流程 | 页寻址、列地址、初始化 | `课件/7.1 ...pptx`、`02-数据手册/.../SSD1306.pdf` | 课件使用 8-bit `0x78` 表达 | 2 | `0x78` 与 `0x3C` 是地址表达差异，统一驱动约定 |

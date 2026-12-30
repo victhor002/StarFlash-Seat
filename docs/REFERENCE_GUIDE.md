@@ -58,7 +58,7 @@
 - 触发后至少等待 75 ms，并处理 busy 状态
 - LDR 使用 ADC channel 2、ADC 初始化/上电/自动扫描和 callback 求均值
 
-LDR 的 ADC2 与蜂鸣器示例在 GPIO_09 冲突。集成前先核对[引脚复用与分压边界](HARDWARE_BUDGET.md)，再按具体主控及底板确认可用输入。FSR 只能感知载荷，PIR 只能提供活动信号，两者都不能单独判定真人占座。
+LDR 示例的 ADC2 与蜂鸣器在 GPIO_09 冲突，DCL 的 R11 上拉还涉及启动限制。[实验 011](experiments/011_ldr_build/EXPERIMENT.md) 选独立 GPIO10 / ADC3，接入前须按[电路与候选接线](HARDWARE_BUDGET.md)复核实物。FSR 只能感知载荷，PIR 只能提供活动信号，两者都不能单独判定真人占座。
 
 ### 阶段 4：RTOS 任务与同步
 
@@ -106,7 +106,7 @@ SLE C 示例位于外部 `sdkv102/application/samples/bt/sle/`。先用两台实
 
 ## 资料缺口和下一步核验
 
-- 对 7 份扫描实验 PDF 执行 OCR，并人工核对命令、引脚、地址和版本号。
+- 7 份实验 PDF 中已核对 LDR 手册。其余 6 份先尝试读取正文，必要时执行 OCR，再人工核对命令、引脚、地址和版本号。
 - 解包 `ws63-Document-Cn.chm` 和 `WS63硬件模组参考设计.rar` 到独立目录，建立章节级索引。
 - 确认实际开发板属于哪一个 `HH-*` 型号，并把实物丝印与对应原理图绑定。
 - 依据 [SDK 审计复核](WS63V102_SDK_AUDIT.md) 逐项核对本次固件的配置与实际链接对象。
