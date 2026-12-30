@@ -1,0 +1,9 @@
+d364370cfdf3ced2d451e87b058f96f49f11e4846edefaad68df19a62508cc35  out/nearlink_dk_3863/nearlink_dk_3863/libs/libstarflash_fsr_gpio.a
+c8cbf8b697b0a3d0216322a3767d90d3ea9bf889332c2f85508a1b0eed0ed0d6  device/soc/hisilicon/ws63v100/sdkv102/output/ws63/acore/ws63-liteos-app/ws63-liteos-app.elf
+f9b8d60d822105f916d3e12e218a2577ef38fce3ad1f837baf1cf6f062c097c5  device/soc/hisilicon/ws63v100/sdkv102/output/ws63/acore/ws63-liteos-app/ws63-liteos-app.map
+5c9ff077a4314cab19e778cea86cddf15eec03c22d0541a7579b370d5ad2f11c  device/soc/hisilicon/ws63v100/sdkv102/output/ws63/acore/ws63-liteos-app/ws63-liteos-app.bin
+9128debd067be06bfd9bff2e18dc087e8923cb80f8ec4af04a58ea557841fa45  device/soc/hisilicon/ws63v100/sdkv102/output/ws63/acore/ws63-liteos-app/ws63-liteos-app-sign.bin
+1f54f38d4e778f9ea21edbf6216e6b098290abce55846671e3c30edc6f8ea281  device/soc/hisilicon/ws63v100/sdkv102/output/ws63/fwpkg/ws63-liteos-app/ws63-liteos-app_all.fwpkg
+1f54f38d4e778f9ea21edbf6216e6b098290abce55846671e3c30edc6f8ea281  out/nearlink_dk_3863/nearlink_dk_3863/ws63-liteos-app/ws63-liteos-app_all.fwpkg
+1278b657784e58b78271c20114083e421cc247b14bf1061ddef235ceb68a8830  device/soc/hisilicon/ws63v100/sdkv102/output/ws63/fwpkg/ws63-liteos-app/ws63-liteos-app_load_only.fwpkg
+1278b657784e58b78271c20114083e421cc247b14bf1061ddef235ceb68a8830  out/nearlink_dk_3863/nearlink_dk_3863/ws63-liteos-app/ws63-liteos-app_load_only.fwpkg

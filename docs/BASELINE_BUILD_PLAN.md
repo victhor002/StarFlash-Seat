@@ -1,6 +1,6 @@
 # 星闪联座基线构建计划
 
-2026-12-30 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-D2-01`，见第 6.9 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
+2026-12-30 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-D3-GPIO-01`，见第 6.10 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
 
 ## 1. 基线目标
 
@@ -170,12 +170,20 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 
 ### 6.9 D2 应用切换
 
-[032 只读核查](experiments/032_seat_flow/EXPERIMENT.md) 时三处选择与产物均为 028。[033](experiments/033_seat_build/EXPERIMENT.md) 经授权按以下步骤完成切换和构建。当前副本选择 starflash_seat，同名固件包以 [033 清单](experiments/033_seat_build/artifacts.sha256) 为准。后续切换前核对 033 的 66 项清单，归档 14 份配置、七版应用（含 D2 的 common/）及三处输出。
+[032 只读核查](experiments/032_seat_flow/EXPERIMENT.md) 时三处选择与产物均为 028。[033](experiments/033_seat_build/EXPERIMENT.md) 经授权按以下步骤完成切换和构建。D2 的 starflash_seat 固件包见 [033 清单](experiments/033_seat_build/artifacts.sha256)。
 
 1. 核对 028 的 64 项清单，保留 007、011、014、020、025 备份。按 6.8 归档 14 份配置、六版应用源码与 GN、产品 `out/`、sdkv102 的 `output/` 和 `interim_binary/ws63/libs/ohos/` 至新实验 `previous-028/`。用 [028 清单](experiments/028_buzzer_build/artifacts.sha256) 验证归档，隔离旧输出。恢复使用该归档和对应配置，023、024 排除。
 2. 在副本 `applications/sample/wifi-iot/app/starflash_seat/` 同步[应用目录](../src/platform/ws63v102/starflash_seat/)中的 BUILD.gn、seat_app.c、seat_flow.c、seat_flow.h。将仓库 `src/common/` 的 sf_event.h、sf_seat_state.h、sf_seat_state.c 同步到该应用下的 `common/`。逐项比对 SHA-256。公共源码只在仓库原位置维护。
 3. 产品 `applications/sample/wifi-iot/app/BUILD.gn` 的 features、sdkv102 下 `build/config/target_config/ws63/config.py` 和 `libs_url/ws63/cmake/ohos.cmake` 各将唯一的 `starflash_buzzer` 替换为 `starflash_seat`。核对[目标](../src/platform/ws63v102/starflash_seat/BUILD.gn)仅编译三份 C，GPIO V150 与 OSAL 来自 sdkv102，不继承 PWM 宏。
 4. 取得构建授权后按 3.1 在副本根运行 `hb set -p nearlink_dk_3863` 和 `hb build`。保留命令、退出码、build.log 和 sdk-build.log。复核 1.10.102、ws63-liteos-app、动态队列与 tick 配置、Ninja 依赖和短枚举 ABI。核对产品库与 OHOS 中间库、MAP 和 ELF 的唯一入口 `starflash_seat_entry` 来自 libstarflash_seat.a，检查调度锁、OSAL 最终符号和定时器封装。核实三个子目标、封包、SF-D2-01 和 SIMULATED 标识、旧标识排除、两处包一致性及 9 项产物大小和 SHA-256。单列既有构建警告与 Q-013。下载及串口实验另行授权。
+
+### 6.10 D3 独立数字采集应用切换
+
+[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 已完成切换和正式构建。当前副本选择 `starflash_fsr_gpio`，同名固件包以 [037 清单](experiments/037_fsr_gpio_build/artifacts.sha256) 为准。
+
+1. 复核 033 的 66 项清单，归档 14 份配置、七版应用（含 D2 的 common/）及三处输出到 D3 私有实验目录 `previous-033/`。恢复 D2 时先隔离当前版本，再成套恢复并核对 033 清单。
+2. 将[独立应用](../src/platform/ws63v102/starflash_fsr_gpio/)的 BUILD.gn 和 fsr_gpio.c 同步至副本同名应用目录。按 §6.9 第 3 步的三处选择各替换一次 `starflash_seat` 为 `starflash_fsr_gpio`。按 §3.1 选产品并构建，核查唯一入口、GPIO10 方向与普通上拉、模式标识和两处包。
+3. 下次切换前核对 037 的 63 项输入输出和九项产物，保存 14 份配置、八版应用及三处输出。另行核对下载候选和授权。
 
 ### 失败排查顺序
 
