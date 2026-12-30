@@ -9,7 +9,7 @@
 | 阶段 | 证据与边界 |
 | --- | --- |
 | Phase 1 · SDK 审计 | 已定位 sdkv102 接口和示例。[审计报告](docs/WS63V102_SDK_AUDIT.md) |
-| Phase 2 · 课程规划 | 已形成[技术规格](docs/COURSE_PROJECT_SPEC.md)和[实施计划](docs/COURSE_IMPLEMENTATION_PLAN.md)。仓库尚无座位业务源码。 |
+| Phase 2 · 课程规划 | 已形成[技术规格](docs/COURSE_PROJECT_SPEC.md)和[实施计划](docs/COURSE_IMPLEMENTATION_PLAN.md)。 |
 | Phase 3.1 · 基线构建 | [实验 005](docs/experiments/005_clean_baseline/EXPERIMENT.md) 已通过 `hb build` 和打包。MAP 中唯一的 `app_run` 入口来自项目最小应用，包内标识 `SF-005-01`，已排除实验 001 的旧 OLED 位图。 |
 | Phase 3.2 · 基线烧录与运行验证 | **通过启动与心跳验证。** [实验 007](docs/experiments/007_baseline_scheduler_fix/EXPERIMENT.md)在任务创建与调优先级时加调度锁。[009 下载成功](docs/experiments/009_scheduler_fix_flash/EXPERIMENT.md)后，[实验 010](docs/experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次 RST 均捕获 `SF-007-01` 和心跳 1–6，平均间隔 5.0092 秒，未见循环重启。 |
 | 阶段 C · LDR 自动扫描 | [实验 011](docs/experiments/011_ldr_build/EXPERIMENT.md) 已构建 `SF-011-01`，21 项主机模拟检查通过。DCL 的上拉涉及 GPIO09 启动限制，实测使用独立 GPIO10 / ADC3。已核对[同源供电设计和三线照片](docs/HARDWARE_BUDGET.md)，[实验 012](docs/experiments/012_ldr_flash/EXPERIMENT.md) 工具报告下载成功。[实验 013](docs/experiments/013_ldr_serial/EXPERIMENT.md) 复位后 336 个连续窗口，两轮遮挡段中位数均为 3273.5 mV，其他六段低于 300 mV 量程下限。 |
@@ -17,6 +17,7 @@
 | 阶段 C · OLED | [实验 020](docs/experiments/020_oled_build/EXPERIMENT.md) 构建 `SF-020-01`，主机模拟通过。用户确认[四线接法](docs/HARDWARE_BUDGET.md#oled-独立显示)，[021](docs/experiments/021_oled_flash/EXPERIMENT.md) 单次下载成功。[022](docs/experiments/022_oled_serial/EXPERIMENT.md) 两轮复位各连续报帧 1–6，独立视频可见 A 左、B 右交替。 |
 | 阶段 C · GPIO/LED | [实验 025](docs/experiments/025_led_build/EXPERIMENT.md) 构建 `SF-025-01`，GPIO07 → SSL RED，主机模拟通过。[026 单次下载成功](docs/experiments/026_led_flash/EXPERIMENT.md)。[027](docs/experiments/027_led_serial/EXPERIMENT.md) 两轮命令与回读一致，用户补采时确认 D1 低灭高亮，至少三次完整亮灭。 |
 | 阶段 C · PWM 蜂鸣器 | [实验 028](docs/experiments/028_buzzer_build/EXPERIMENT.md) 已构建 SF-028-01，GPIO10 → SSL BEEP，单次有限周期和停止路径通过主机模拟。[029 下载成功](docs/experiments/029_buzzer_flash/EXPERIMENT.md)，[030 两轮实测](docs/experiments/030_buzzer_serial/EXPERIMENT.md) 均一声短响后安静，低电平寄存器复查通过。 |
+| 阶段 D1 · 单座位业务 | [SeatEvent 与六态状态机](src/common/sf_seat_state.c) 已通过 [031 WSL 模拟测试](docs/experiments/031_seat_host/EXPERIMENT.md) 11 组。[D-024 演示规则](docs/COURSE_PROJECT_SPEC.md#73-d1-课程演示规则) 已确认，实板业务联调待开展。 |
 
 实物主控为 HiHope HH-D01，规格书标称 4 MB Flash。CH340K（COM6）下载用 921600，启动日志用 115200、8N1、无流控。005 的初始化读异常、007 首次下载超时及后续成功分别留档。启动日志仍有早期 Flash、IRQ、LittleFS 和任务参数报错，持久化与外设功能待验证。[实验总表](docs/EXPERIMENT_LOG.md)
 

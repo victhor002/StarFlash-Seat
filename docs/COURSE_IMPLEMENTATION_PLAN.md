@@ -1,7 +1,7 @@
 # 星闪联座课程作业 V1.0 工程实施计划
 
 更新时间：2026-12-29
-计划状态：修正版 `SF-007-01` 已通过 Phase 3.2 两次复位和连续心跳验证。业务目录与任务仍为设计，当前阶段以[路线图](ROADMAP.md)为准。
+计划状态：修正版 `SF-007-01` 已通过 Phase 3.2 两次复位和连续心跳验证。D1 已完成单座位纯 C 逻辑和主机测试，任务接入待开展。当前阶段以[路线图](ROADMAP.md)为准。
 
 ## 1. 实施原则
 
@@ -131,6 +131,10 @@ GPIO/LED 已完成 [025 构建](experiments/025_led_build/EXPERIMENT.md)。[026]
 PWM 蜂鸣器已通过 [028 构建](experiments/028_buzzer_build/EXPERIMENT.md)，[029](experiments/029_buzzer_flash/EXPERIMENT.md) 单次下载成功。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮 GPIO10 / PWM2 短响与停止通过，实际频率、占空比和电平待仪器核验。后续按硬件核对表实测 FSR402B 分压安全后再接 ADC。每个实验独立记录硬件、配置、串口输出和限制。
 
 ### 阶段 D：单板业务集成
+
+D1 已完成 [SeatEvent](../src/common/sf_event.h)、[状态机与快照](../src/common/sf_seat_state.h) 和 [WSL 测试](../tests/test_seat_state.c)。[实验 031](experiments/031_seat_host/EXPERIMENT.md) 使用模拟分类结果，覆盖事件漏投后的时限复核。实际队列容量、溢出计数、重投和任务时序待集成验证。
+
+后续接入范围待确认。
 
 - 由采集和输入任务将本地事件转换为 `SeatEvent`，先覆盖采样过期、恢复、队列满和超时冲突。
 - 引入 `Seat_Manager_Task` 和状态快照。

@@ -81,19 +81,22 @@ FREE --预约成功--> RESERVED
 RESERVED --按键签到有效且载荷稳定--> OCCUPIED
 RESERVED --预约到期且数据新鲜、持续无载荷--> FREE
 OCCUPIED --用户申请暂离--> TEMP_LEAVE
-TEMP_LEAVE --授权有效且压力重新稳定--> OCCUPIED
-TEMP_LEAVE --暂离到期且数据新鲜、持续无载荷--> FREE（建议，待确认）
+OCCUPIED --未申请暂离且稳定空载--> ABNORMAL
+TEMP_LEAVE --期内先稳定空载再稳定有载--> OCCUPIED
+TEMP_LEAVE --到期且数据新鲜、稳定空载--> FREE
+ABNORMAL --稳定空载后按键确认、仍有有效预约--> RESERVED
+ABNORMAL --稳定空载后按键确认、无有效预约--> FREE
 RESERVED/TEMP_LEAVE --到期仍有持续载荷且无有效授权--> ABNORMAL
 FREE/RESERVED --检测到持续载荷但无有效授权--> ABNORMAL
 任意在线状态 --节点失联/超时--> OFFLINE
 OFFLINE --恢复新鲜采样或重连并同步完整快照--> 按载荷、预约与当前时限重新判定
 ```
 
-失联或数据过期优先于到期释放。暂离时间、预约到场确认和异常解除规则在实现前确认。
+失联或数据过期优先于到期释放。[D-024 课程演示规则](COURSE_PROJECT_SPEC.md#73-d1-课程演示规则) 采用预约 30 秒、暂离 20 秒。
 
 ### 按键交互建议（待实测）
 
-先验证一个可靠的按键输入，OLED 提示当前可执行动作。每次稳定按下只提交一次事件，确认释放后才接收下一次按下。`FREE` 时按键预约，`RESERVED` 时按键签到，载荷仍未稳定时继续显示等待入座。`OCCUPIED` 时按键申请暂离。`OFFLINE` 时提示数据过期，按键不能绕过采样检查。具体引脚和读取方式见[按键电路核对](HARDWARE_BUDGET.md)。
+先验证一个可靠的按键输入，OLED 提示当前可执行动作。每次稳定按下只提交一次事件，确认释放后才接收下一次按下。`FREE` 时按键预约，`RESERVED` 时按键签到，载荷仍未稳定时继续显示等待入座。`OCCUPIED` 时按键申请暂离。`ABNORMAL` 时须稳定空载后按键确认解除。`OFFLINE` 时提示数据过期，按键不能绕过采样检查。具体引脚和读取方式见[按键电路核对](HARDWARE_BUDGET.md)。
 
 ## 4. RTOS 任务划分建议
 
@@ -128,6 +131,17 @@ OFFLINE --恢复新鲜采样或重连并同步完整快照--> 按载荷、预约
 | 互斥锁 | 多任务共享状态快照时保护复制过程 | `Seat_Manager_Task` 唯一写入，显示任务复制后释放锁再刷新屏幕 |
 
 ## 6. 事件模型与消息协议草案
+
+### D1 本地事件
+
+[SeatEvent](../src/common/sf_event.h) 按值传递。单座位用一个 [SeatMachine](../src/common/sf_seat_state.h)。初始化调用 `sf_seat_init`，后续由唯一写者串行调用 `sf_seat_apply`，读取或复制 `snapshot`。D1 用测试程序模拟该写者。
+
+- 按消费顺序提供从 1 开始严格递增的 `sequence` 和单调不减的处理时间 `time_ms`。重复、倒序或非法事件头被拒。事件头通过后即推进处理时间与序号，动作被拒也可能触发过期，调用者每次均应检查快照。启动时原因是 `SF_STARTUP`，后续记录原因、触发事件及时间。
+- `SAMPLE` 使用严格递增的采集时间 `measured_ms`，输入空载或有载分类。拒绝未来、重复及已过期样本。窗口切换时 `load=SF_LOAD_UNKNOWN`，保留先前业务状态并禁止新预约和释放。仅稳定结果刷新 `last_update_time`。失效用 `DATA_LOST`，恢复样本须晚于失效时刻。
+- `RESERVE`、`CHECK_IN`、`LEAVE`、`ACKNOWLEDGE` 表达已识别的单次意图。计时开始时复制 `snapshot.timer`，`TIMEOUT` 同时核对预约号、计时启动序号和截止时间，避免同一预约两个截止时间重合。截止时间为 0 表示无需定时。
+- 无采样时仍需定期发送 `TICK` 检查采样和业务时限。状态机自身不读时钟。漏投超时可由后续稳定采样或 `TICK` 复核，队列满时的计数与重投由后续任务层承担。
+
+### 双板协议草案
 
 以下为早期逻辑字段。双板短帧见[双板计划](SLE_DUAL_BOARD_TEST_PLAN.md)，业务字段与字节序见[课程规格](COURSE_PROJECT_SPEC.md)。
 

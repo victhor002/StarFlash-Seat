@@ -1,6 +1,6 @@
 # 早期选题讨论交接摘要（历史存档）
 
-下文保留立项时的判断。当前为单板优先，实验 005 已构建，Phase 3.2 待验证。后续接手请从 [README](../README.md)、[路线图](ROADMAP.md) 和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)开始。
+下文保留立项时的判断。接续工作请查看[路线图](ROADMAP.md)开头的「当前交接」。
 
 ## 最终决定
 

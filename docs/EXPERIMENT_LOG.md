@@ -36,4 +36,5 @@
 | 028 | 2026-12-30 | GPIO10 / PWM2 独立蜂鸣器 SF-028-01 | hb 退出 0，547/547，三个 SDK 子目标、封包、唯一入口、V151 和主机模拟通过 | [实验 028](experiments/028_buzzer_build/EXPERIMENT.md) · [清单](experiments/028_buzzer_build/artifacts.sha256) | 用户已确认断电改线，授权见 D-023。028 未实测发声、停止或波形 |
 | 029 | 2026-12-30 | HH-D01 手动 normal 下载 SF-028-01 两项包 | 窗口末帧一次 StartBurn、应用 0x1496C0、All images burn successfully，D-023 已使用 | [实验 029](experiments/029_buzzer_flash/EXPERIMENT.md) | 未回读 Flash，实板见 030 |
 | 030 | 2026-12-30 | SF-028-01 两轮复位及 SSL B1 短响观察 | 两轮各一声短响，随后安静。软件窗口均为 138 ms，3010 ms 后低回读通过 | [实验 030](experiments/030_buzzer_serial/EXPERIMENT.md) | Q-013 持续。频率、占空比和声长未用仪器测量 |
+| 031 | 2026-12-30 | D1 单座位 SeatEvent 与六态状态机 WSL2 模拟 | GCC C11 优化版与 ASan/UBSan 版各通过同一组 11 项测试，覆盖超时冲突、离线恢复与异常确认 | [实验 031](experiments/031_seat_host/EXPERIMENT.md) | 主用策略已按 D-024 确认。未验证实板采样或 RTOS 联调 |
 

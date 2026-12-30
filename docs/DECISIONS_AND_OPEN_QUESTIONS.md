@@ -29,6 +29,7 @@
 | D-021 | 2026-12-30 用户明确授权[实验 021](experiments/021_oled_flash/EXPERIMENT.md)，同一 HH-D01、COM6、921600，单次手动 normal 下载 SF-020-01 的 ws63-liteos-app_load_only.fwpkg。加载 Loader、仅覆盖应用，估算映射 [0x230000, 0x37A000) | [020 清单](experiments/020_oled_build/artifacts.sha256) 对应 SHA-256 da5cbb73c05fb58eaf76289996cee86b31a5ac42f1a75d5e1b42ac7da033b4e5。Auto burn 关、Auto disconnect 开。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另取授权。工具报告成功，D-021 已使用 |
 | D-022 | 2026-12-30 用户确认三线接法，授权[实验 026](experiments/026_led_flash/EXPERIMENT.md) 在当前 HH-D01 上手动 normal 下载一次 SF-025-01 的 ws63-liteos-app_load_only.fwpkg，仅加载 Loader、覆盖应用，估算映射 [0x230000, 0x379000)。成功后允许实验 027 串口及 LED 验证 | [025 清单](experiments/025_led_build/artifacts.sha256) 对应 SHA-256 `534fc2fc083ef9511b109cf8f8aae0e39a8e4a8488892b48ff2216dfda2bb64f`。Auto burn 关。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另取授权。单次授权已使用，026 成功，实测见 [027](experiments/027_led_serial/EXPERIMENT.md) |
 | D-023 | 2026-12-30 用户确认断电改线 3V3、GND、GPIO10 → SSL BEEP，GPIO07 和 GPIO09 空置。授权[实验 029](experiments/029_buzzer_flash/EXPERIMENT.md) 在当前 HH-D01 上使用 BurnTool 5.0.39、WS63、COM6、921600，Auto burn 关，手动 normal 一次下载 SF-028-01 两项包。成功后允许实验 030 串口和蜂鸣器验证 | [028 清单](experiments/028_buzzer_build/artifacts.sha256) 的 load_only 包 SHA-256 4e9ca2cab193b29696ac1da544a9fb564c65f1aead2ad98c41113f1447612bc1，仅加载 Loader、覆盖应用，估计映射 [0x230000, 0x37A000)。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另取授权。单次授权已使用，029 下载成功 |
+| D-024 | 2026-12-30 用户确认 Q-010 三项均选 A。预约 30 秒，暂离 20 秒。未申请暂离就稳定空载转异常，稳定空载后须按键确认解除 | 签到不延长预约，暂离期内先稳定空载再稳定有载才返回。到期时新鲜稳定空载释放、稳定有载转异常，过期或失联优先离线。见[课程规格 §7.3](COURSE_PROJECT_SPEC.md#73-d1-课程演示规则) |
 
 ## B. 待核实事项
 
@@ -43,7 +44,7 @@
 | Q-007 | 后续 NFC 选何种对端和交互方向？ | 参考图 U1 为 FM11NC08I，手册描述通道/标签角色，主动读卡能力缺少依据 | 扩展时核实实物、对端、CSN/IRQ、实际 I²C 地址和驱动 |
 | Q-008 | PIR 子板能否接到独立座位节点？ | 决定多源感知是否需要另购传感器 | 检查接口、电压和安装位置 |
 | Q-009 | SLE 连接数和角色配置的实际上限？ | 决定多座位规模 | 按实际 SDK 文档、Kconfig 和官方例程核实 |
-| Q-010 | 预约与临时离座的时间策略？ | 状态机业务规则尚未定 | 根据答辩需求确定可配置参数 |
+| Q-010 | 已解决 · 演示时限、未申请离座与异常解除方式如何选择？ | 见 D-024，三项均选 A | [031 主机模拟](experiments/031_seat_host/EXPERIMENT.md) 已覆盖。实际采样窗口和过期参数待 FSR 标定 |
 | Q-011 | 已解决（授权）· 是否接受恢复方案并授权一次 005 全包 normal 烧录？ | 见 D-016、D-017。套件 OLED 包仅作演示恢复候选，无法找回个性化 NV | [BurnTool 配置及镜像表](experiments/002_baseline_flash/FLASH_PREPARATION.md)已核对。实际下载与启动分别见实验 002、006 |
 | Q-012 | 已复测 · 调度锁修正后 006 的初始化读异常是否复现？ | [010 两轮](experiments/010_scheduler_fix_serial/EXPERIMENT.md)均进入调度器并输出 `SF-007-01` 和连续心跳 1–6，未复现读异常 | 观察窗口各约 35 秒，长期稳定性另测 |
 | Q-013 | 010 中早期 Flash、IRQ、LittleFS 和空任务句柄报错如何影响 ADC？ | [011 静态复核](experiments/011_ldr_build/EXPERIMENT.md) 发现 007 和 011 的 LittleFS 均选零长度分区 `0x33`，任务 11 为 `radar_demo` 空入口。IRQ 53、46 与 ADC 的 72 分属不同外设 | [013](experiments/013_ldr_serial/EXPERIMENT.md) 注册成功，336 个窗口 IRQ 增量均为正，未见序号断档和意外重启。[016–019](experiments/019_button_confirm/EXPERIMENT.md) 七次启动仍见同组告警，USER 任务持续运行。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮 OLED 仍有同组告警，均连续报帧。[027](experiments/027_led_serial/EXPERIMENT.md) 两轮同组告警仍在，GPIO 输出连续。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮同组告警持续，短响与停止通过。Flash ID、持久化、重复注册来源及两条空句柄优先级告警仍待查 |

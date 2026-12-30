@@ -2,9 +2,9 @@
 
 ## 当前交接
 
-- **阶段 C** · `git worktree list` 定位 `feat/gpio-led`。实板和 SDK 副本均为 [SF-028-01](experiments/028_buzzer_build/EXPERIMENT.md)。023、024 构建异常，排除这两版。007、011、014、020、025 已备份，保留 [OLED 四线](HARDWARE_BUDGET.md#oled-独立显示)与 [SSL 三线](HARDWARE_BUDGET.md#gpio07-与红绿灯板)记录。
-- **证据** · [029](experiments/029_buzzer_flash/EXPERIMENT.md) 手动 normal 单次下载成功。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮 RST，各一声短响后安静。软件窗口各 138 ms，3010 ms 后 GPIO 低回读通过。频率、占空比和声长未独立测量，Q-013 持续。
-- **下一步** · 本次止于 PWM 蜂鸣器独立验证。当前 [GPIO10 → SSL BEEP](HARDWARE_BUDGET.md#gpio10-与-ssl-蜂鸣器)，3V3、GND，GPIO07、GPIO09 空置。改线前断电。下一项待用户明确范围，先核对未提交成果及主目录另一入口改动。切换应用前备份 028。
+- **阶段 D1** · 用 `git worktree list` 定位 `feat/seat-state-machine`，基于 `feat/gpio-led` 的 `1efd4b7`，已同步 `c2e96a5` 的按需读取规则。接续前核对工作树中的未提交成果。
+- **证据** · [031](experiments/031_seat_host/EXPERIMENT.md) 纯 C 单座位六态与事件模型，WSL2 两种构建各通过 11 组模拟测试。最近一次实板验证仍为 [030](experiments/030_buzzer_serial/EXPERIMENT.md)。实板和 SDK 副本为 SF-028-01，Q-013 持续。[GPIO10 → SSL BEEP](HARDWARE_BUDGET.md#gpio10-与-ssl-蜂鸣器)，3V3、GND，GPIO07、GPIO09 空置，改线前断电。
+- **下一步** · 已确认[演示规则 D-024](DECISIONS_AND_OPEN_QUESTIONS.md)。下一阶段单板接入范围待用户确定。SDK 修改与实板操作另行授权。切换应用前备份 028，保留 007、011、014、020、025 备份，排除 023、024。
 - **授权** · D-019 至 D-023 均已使用。后续 BurnTool 界面由用户自行核对，无需发送截图，优先读取工具回显与日志。新下载、重试、恢复、Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
 
 ## 课程 V1.0 进度（2026-12-30）
@@ -22,10 +22,7 @@
 | 阶段 C · OLED | 独立显示通过 | [022](experiments/022_oled_serial/EXPERIMENT.md) 两轮各连续 1–6 帧。实物视频可见 A 左、B 右、A 左，过渡时有局部新旧内容共存。 |
 | 阶段 C · GPIO/LED | 单路闪烁通过 | [025](experiments/025_led_build/EXPERIMENT.md) 构建通过，[026](experiments/026_led_flash/EXPERIMENT.md) 单次下载成功。[027](experiments/027_led_serial/EXPERIMENT.md) 两轮前七段平均间隔均为 1011.29 ms。用户补采时确认红灯 D1 高有效，三态指示待集成。 |
 | 阶段 C · PWM 蜂鸣器 | 短响和停止通过 | [028 构建](experiments/028_buzzer_build/EXPERIMENT.md)、[029 下载](experiments/029_buzzer_flash/EXPERIMENT.md)、[030 两轮串口与现场听感](experiments/030_buzzer_serial/EXPERIMENT.md)。波形待测。 |
-
-## 下一项独立任务的新对话提示词
-
-> 继续 StarFlash-Seat。先用 git worktree list 定位含实验 030 的工作树，按 AGENTS.md 和 docs/PROJECT_VERSIONING.md 核对未提交成果及主目录另一入口修改，读取当前交接。1 月 9 日提交答辩，单板优先。HH-D01 实板及 SDK 副本均为 SF-028-01，GPIO10 → SSL BEEP 两轮短响和停止通过，Q-013 持续。保留 007、011、014、020、025 备份及调度锁。切换前先备份 028，断电改线。D-019 至 D-023 已使用。新下载、重试、恢复、Git 暂存、提交、推送分别授权。禁止全片擦除、额外 NV 写入和 eFuse 操作。按用户指定的下一项范围执行。
+| 阶段 D1 · 业务逻辑 | WSL2 模拟通过 | [031 事件与六态](experiments/031_seat_host/EXPERIMENT.md) 覆盖预约、签到、暂离、异常、过期和恢复。实板任务、队列与反馈待接入。 |
 
 ## 课程倒排建议（待实施）
 
