@@ -136,7 +136,7 @@ D1 已完成 [SeatEvent](../src/common/sf_event.h)、[状态机与快照](../src
 
 D2 已实现 [starflash_seat](../src/platform/ws63v102/starflash_seat/seat_app.c) 四任务与快照，使用 GPIO13、模拟采样和单次定时器。[032 主机验证](experiments/032_seat_flow/EXPERIMENT.md) 覆盖上述流程与失败处理。用户已确认[单键方案 A（D-025）](DECISIONS_AND_OPEN_QUESTIONS.md)。[033 正式构建](experiments/033_seat_build/EXPERIMENT.md) 已核对唯一入口、四任务和封包。[034 单次下载](experiments/034_seat_flash/EXPERIMENT.md)成功。[035 串口](experiments/035_seat_serial/EXPERIMENT.md) 分段验证 USER、四任务、六态、到期及恢复。队列饱和与同刻冲突在主机模拟。后续真实 FSR、OLED、LED 和蜂鸣器联动另定范围。
 
-D3 按 D-028 优先用 GPIO10 普通内部上拉验证裸片手按。[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 完成独立数字输入主机模拟和目标语法检查。实板手按、ADC 电测和业务接入按[分阶段计划](D3_FSR_PLAN.md)分别取证，保留 D2 模拟演示。
+D3 按 D-028 优先用 GPIO10 普通内部上拉验证裸片手按。[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 完成独立数字输入主机模拟和目标语法检查。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过，已核对 GPIO10 输入和普通上拉。实板手按、ADC 电测和业务接入按[分阶段计划](D3_FSR_PLAN.md)分别取证，保留 D2 模拟演示。
 
 ### 阶段 E：课程验收
 

@@ -33,7 +33,8 @@
 | D-025 | 2026-12-30 用户确认 D2 采用方案 A，单个 USER 按键按时长分派。短于 1 秒执行业务动作，1 秒至不足 3 秒切换模拟空载与有载，至少 3 秒暂停或恢复采样 | 按消抖确认的按下与释放时刻计时，仅在释放时执行一个动作。业务按 D-024 判定。时长边界见[实验 032](experiments/032_seat_flow/EXPERIMENT.md)，[035](experiments/035_seat_serial/EXPERIMENT.md) 观察到三档动作，操作时用倒计时区分停采和切换载荷。 |
 | D-026 | 2026-12-30 用户授权[实验 034](experiments/034_seat_flash/EXPERIMENT.md) 同一 HH-D01、COM6、921600、BurnTool 5.0.39 手动 normal 一次下载 SF-D2-01 产品 load_only 两项包，成功后进行 [035](experiments/035_seat_serial/EXPERIMENT.md) COM6 115200 8N1 串口启动和六态验证 | [033 清单](experiments/033_seat_build/artifacts.sha256) SHA-256 cc84050cfca6d9371b9f946dfacf0e58d6e8160cd2aaae9b2e50462195e6d1a6，加载 Loader，仅覆盖应用，估算映射 [0x230000, 0x37B000)。Auto burn 关、Auto disconnect 开。禁止全片擦除、额外 NV 写入和 eFuse 操作，失败即停。工具报告成功，授权已使用，重试或恢复另取授权 |
 | D-027 | 用户确认 D3 引脚 A、三电阻 ADC 设计及 REAL 按键 C。课设优先裸片手按演示，免座垫安装，不做预算 | GPIO10/ADC3，未来 BEEP 迁 GPIO02/PWM2。REAL 短按业务，长按预留，故障独立配置。ADC 电测、开发与实物操作另行确认 |
-| D-028 | 2026-12-30 用户同意优先试 GPIO10 普通内部上拉的数字压力开关，开发独立采集应用 | [036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 只做主机验证和静态检查。SDK 切换、正式构建、下载、接线与采集另行确认 |
+| D-028 | 2026-12-30 用户同意优先试 GPIO10 普通内部上拉的数字压力开关，开发独立采集应用 | [036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 只做主机验证和静态检查。 |
+| D-029 | 2026-12-30 用户授权修改 SDK 副本并执行 `hb build`，切换到 SF-D3-GPIO-01 FSR_DIGITAL | [037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 已完成。D2 归档可供恢复，下载、接线、上电和采集另行确认 |
 
 ## B. 待核实事项
 
@@ -60,7 +61,7 @@
 | Q-019 | GPIO10 / PWM2 能否让独立 SSL B1 短响后停止？ | [028](experiments/028_buzzer_build/EXPERIMENT.md) 按 80 MHz PLL 推算约 2700 Hz，API 固定返回 40 MHz | [030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮均一声短响后安静，停组、GPIO 低回读和延时复查通过。实际波形、频率和电平待仪器验证 |
 | Q-020 | 已确定 · REAL 模式 USER 交互 | 035 时长操作易混淆 | D-027 选 C，见[演示脚本](D3_FSR_PLAN.md) |
 | Q-021 | V154 窗口活性、手按分离度与延迟能否支撑演示？ | 两槽可能夹旧值，断线可似空载 | 松手、按压、保持和释放，按独立采集、回放和实板业务取证 |
-| Q-022 | GPIO10 普通内部上拉能否稳定分辨手按和释放？ | D-028 已选。照片确认为梳形外观、双公针，具体料号待核 | [独立程序](D3_FSR_PLAN.md) 主机模拟通过，真实触发、接触和重复性待验证。FSR ADC 单列 |
+| Q-022 | GPIO10 普通内部上拉能否稳定分辨手按和释放？ | D-028 已选。照片确认为梳形外观、双公针，具体料号待核 | [独立程序](D3_FSR_PLAN.md) 主机模拟和 [037 构建](experiments/037_fsr_gpio_build/EXPERIMENT.md) 通过，真实触发、接触和重复性待验证。FSR ADC 单列 |
 
 ## C. 需要谨慎对待的说法
 

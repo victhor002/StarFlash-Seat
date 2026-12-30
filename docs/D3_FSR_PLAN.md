@@ -1,13 +1,13 @@
 # D3 · 独立采样、标定和业务接入计划
 
-2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。独立 ADC、D3.3、D3.4 后续分别确认。
+2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过，待下载和手按实测。独立 ADC、D3.3、D3.4 后续分别确认。
 
 ## 基线与回退
 
 - `1efd4b7` → `6505018` → `5d98d9e` → `9091033`。D2 本地与远端同一 HEAD，034、035 已入库。D3 自此建立，保留 D2 工作树和忽略目录。[035](experiments/035_seat_serial/EXPERIMENT.md) 最近实板证据为 SF-D2-01 SIMULATED。五次复位四任务初始化成功，预约、暂离超期分别晚 101、191 ms，停采到离线 3041 ms、恢复到在线 540 ms。Q-013 仍在。
-- 只读复核副本 nearlink_dk_3863、liteos_m、sdkv102 1.10.102、ws63-liteos-app。产品应用 GN 和 SDK 两份库清单均为 starflash_seat。应用四文件和 common 三文件一致，[033](experiments/033_seat_build/EXPERIMENT.md) 当前输入输出 66/66、[构建清单](experiments/033_seat_build/artifacts.sha256) 9/9、原件和备份各 74/74。产品 load_only 两项包 1,384,788 B，SHA-256 `cc84050cfca6d9371b9f946dfacf0e58d6e8160cd2aaae9b2e50462195e6d1a6`。028 归档 9/9。034 四个子目录及 035 本地校验清单通过。
-- 未来获准切换前再按[构建计划 §6.9](BASELINE_BUILD_PLAN.md) 核对工作区、工具链、66 项和本次输入。保留 14 份配置、七版应用及 common、产品 out、SDK output、interim_binary/ws63/libs/ohos（含 MAP 和两处包），完整隔离到私有 previous-033 并复核。当前未做该次切换。仓库源码从 `src/platform/ws63v102/` 同名同步到副本 `applications/sample/wifi-iot/app/`，分别核对 app/BUILD.gn、build/config/target_config/ws63/config.py、libs_url/ws63/cmake/ohos.cmake。只改应用与选择配置。原树仅对照。
-- 独立授权构建后在副本根按计划选产品、运行 `hb build`。核对 ADC 宏、实际依赖路径、库、唯一 app_run、任务、ELF/MAP、模式串和两处包哈希。回退先隔离新输出，再按同一归档成套恢复 D2 配置、应用及输出并逐项验哈希。恢复实板须另核板型、端口、镜像、启动区、擦写范围、NV 及恢复包，按[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)取得当次授权。D-026 已使用，禁止全片擦除、额外 NV 写入、独立 eFuse 操作及任何 eFuse 写入。失败即停。
+- 切换前核对副本 nearlink_dk_3863、liteos_m、sdkv102 1.10.102、ws63-liteos-app。产品应用 GN 和 SDK 两份库清单均为 starflash_seat。应用四文件和 common 三文件一致，[033](experiments/033_seat_build/EXPERIMENT.md) 输入输出 66/66、[构建清单](experiments/033_seat_build/artifacts.sha256) 9/9、原件和备份各 74/74。产品 load_only 两项包 1,384,788 B，SHA-256 `cc84050cfca6d9371b9f946dfacf0e58d6e8160cd2aaae9b2e50462195e6d1a6`。028 归档 9/9。034 四个子目录及 035 本地校验清单通过。
+- 037 按[构建计划 §6.10](BASELINE_BUILD_PLAN.md) 隔离 033 的三处输出并备份 14 份配置、七版应用及 common。D3 私有恢复目录为 `.local/experiments/037_fsr_gpio_build/previous-033/`。副本三处选择现为 `starflash_fsr_gpio`。
+- 037 已核对唯一入口、GPIO10 上拉和[九项产物](experiments/037_fsr_gpio_build/artifacts.sha256)。产品 load_only 两项包 1,379,220 B。回退先隔离新输出，再按同一归档成套恢复 D2 配置、应用及输出并逐项验哈希。恢复实板须另核板型、端口、镜像、启动区、擦写范围、NV 及恢复包，按[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)取得当次授权。D-026 已使用，禁止全片擦除、额外 NV 写入、独立 eFuse 操作及任何 eFuse 写入。失败即停。
 
 ## D3.2 独立数字输入
 

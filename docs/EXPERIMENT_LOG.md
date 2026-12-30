@@ -42,3 +42,4 @@
 | 034 | 2026-12-30 | HH-D01 手动 normal 下载 SF-D2-01 产品两项包 | 操作日志一条成功，窗口末帧一次 StartBurn，应用 0x14A600，D-026 已使用 | [实验 034](experiments/034_seat_flash/EXPERIMENT.md) | 未回读 Flash，启动和业务见 035 |
 | 035 | 2026-12-30 | SF-D2-01 SIMULATED 单板 RTOS 六态串口验证 | 五次复位四任务初始化成功，分段验证预约、签到、入座、暂离返回、两种到期、异常确认及停采恢复 | [实验 035](experiments/035_seat_serial/EXPERIMENT.md) | 前三段脚本中止，第四段计时补采完成。Q-013 持续，真实 FSR 待标定 |
 | 036 | 2026-12-30 | SF-D3-GPIO-01 FSR_DIGITAL 独立 GPIO10 采集主机模拟 | 三配置通过，GN 格式和目标 GCC 语法、依赖检查通过。D1/D2 优化版 11/8 组通过 | [实验 036](experiments/036_fsr_gpio_host/EXPERIMENT.md) | 合成输入。关闭泄漏检查，未构建固件或实测手按 |
+| 037 | 2026-12-30 | SF-D3-GPIO-01 FSR_DIGITAL 独立采集正式构建 | hb build 547/547，唯一入口、GPIO10 输入和上拉、九项产物与两处封包核对通过 | [实验 037](experiments/037_fsr_gpio_build/EXPERIMENT.md) | D2 已归档。未烧录，真实手按待测 |
