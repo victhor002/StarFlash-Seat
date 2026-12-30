@@ -1,6 +1,6 @@
 # D3 · 独立采样、标定和业务接入计划
 
-2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过，待手按实测。独立 ADC、D3.3、D3.4 后续分别确认。
+2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 已完成数字手按实测。独立 ADC、D3.3、D3.4 后续分别确认。
 
 ## 基线与回退
 
@@ -11,7 +11,7 @@
 
 ## D3.2 独立数字输入
 
-[starflash_fsr_gpio](../src/platform/ws63v102/starflash_fsr_gpio/) 单任务 SeatFSR 读取 GPIO10，标识 `SF-D3-GPIO-01 FSR_DIGITAL`。039 已核启动行 pull=UP、active=0，两轮都在 226 ms 报告 RELEASED。请求休眠 10 ms，按计数和时间戳实测平均 20 ms 一次。后续核对[两线接法](D3_FSR_HARDWARE.md)，确认后断电接线。松开应为 raw=1 / RELEASED，按住应为 raw=0 / PRESSED。观察三轮完整变化、持续保持、轻点与上电按住。记录 poll、ms、gap、edges、run_ms 和 gaps。断档须重新稳定，配置异常停止。确认端子接触和持续读数后再评估业务接入。
+[starflash_fsr_gpio](../src/platform/ws63v102/starflash_fsr_gpio/) 单任务 SeatFSR 读取 GPIO10，标识 `SF-D3-GPIO-01 FSR_DIGITAL`。039 已核启动行 pull=UP、active=0，两轮都在 226 ms 报告 RELEASED。请求休眠 10 ms，按计数和时间戳实测平均 20 ms 一次。040 按[两线接法](D3_FSR_HARDWARE.md)验证松手 raw=1 / RELEASED，按住 raw=0 / PRESSED。
 
 ### 独立 ADC 预案（待电测）
 
@@ -27,7 +27,7 @@
 
 ### 裸片手按演示（D-027）
 
-课设使用一片裸露 FSR，平放桌面，指腹按感应区。先记录松手、轻按、按住和释放，重复三轮，再测上电已按住和短时点按。检查两态能否稳定分离、按住时是否误释放、松手后能否恢复。保留独立一轮复验。实座安装、物品分类与人体测试移出本次演示，证据仅支持手按载荷响应。
+课设使用一片裸露 FSR，平放桌面，指腹按感应区。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验均完整，最长按下 10.421 s。轻压和复位准备阶段有 60–80 ms 的短暂释放，点按窗口有 160、220、340 ms 的按下段。后续判定需覆盖这些实测片段，区分原始电平和已确认状态。日志按事件和周期输出，仅可回放已记录的报告。实座安装、物品分类与人体测试移出本次演示，证据仅支持手按载荷响应。
 
 业务脚本沿用 D-024，载荷由手指提供。验收时记录每次操作与状态变化的时间差。
 
@@ -113,14 +113,14 @@ REAL 模式消抖释放后短于 1 s 触发业务，长按和超长按预留、�
 
 ## 验收取证和倒排
 
-以下 D3 项均待执行。按来源分栏记录实际结果、证据链接及未测项，避免用 D2 记录代替真实载荷验证。
+按来源分栏记录实际结果、证据链接及未测项，避免用 D2 记录代替真实载荷验证。
 
-| 证据 | 待验内容 |
+| 证据 | 进度与待验内容 |
 | --- | --- |
 | 主机合成 | 旧超时、重复、满队列、丢样恢复、部分初始化失败、采样过期和业务到期同刻优先 OFFLINE，模式互斥 |
 | 主机真实回放 | 手按轮次、短峰、保持、释放、误判、时间预算和失效恢复 |
 | SDK 构建与静态 | 独立/REAL/模拟目标分别检查，入口、真实头库、模式与包一致，失败路径可追踪 |
-| 独立 GPIO 实板 | 松手、按住、短按、反复按放、带载启动、保持时误跳变，均待实测 |
+| 独立 GPIO 实板 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 松手和按住复位、常规按放、10 秒保持、点按及复验已记录。带载冷启动待测 |
 | 独立 ADC 实板 | 电测后比表、启动已按住、松手与按压、停扫/复位、丢窗 |
 | RTOS 实板业务 | 无有效样本 OFFLINE → 稳定空载 FREE → 短按预约 RESERVED → 签到保留截止 → 期内稳定有载 OCCUPIED。申请 TEMP_LEAVE 后先空再于期内加载返回 |
 | RTOS 实板边界 | 预约 30 s、暂离 20 s 到期新鲜空载释放，持续有载异常。FREE 未授权加载、未申请离座均异常，空载后按键解除至 FREE 或有效预约。轻按波动、启动已加载、停采离线及恢复、连续运行和多次复位 |

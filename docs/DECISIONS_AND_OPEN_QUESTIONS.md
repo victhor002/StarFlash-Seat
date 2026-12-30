@@ -19,7 +19,7 @@
 | D-011 | 实验 001 保留作原生构建对照，Phase 3.2 验证实验 005 的固件和单板启动 | 001 包含旧 OLED 演示。烧录、运行、外设和课程验收分项取证 |
 | D-012 | 1 月 9 日提交并答辩。五项知识点按实际用途尽量体现，课程不强制集齐 | D3 交接确认 2027 年。五项为 ADC、定时器、信号量、消息队列、互斥锁 |
 | D-013 | 用户确认旧 OLED 演示程序无需保留 | 实验 002 的覆盖范围见 D-017 |
-| D-014 | 用户确认只有一片 FSR402B 长尾裸片，无调理模块、独立电阻和万用表。已有面包板与杜邦线 | HH-D01 当前只接 USB。商家资料见 [D3.1 核查](D3_FSR_HARDWARE.md) |
+| D-014 | 用户确认只有一片 FSR402B 长尾裸片，无调理模块、独立电阻和万用表。已有面包板与杜邦线 | HH-D01 初始仅接 USB，数字演示接线见 D-031。商家资料见 [D3.1 核查](D3_FSR_HARDWARE.md) |
 | D-015 | 授权独立 SDK 副本、项目最小应用、构建配置、`hb build`、固件检查及记录 | [实验 005](experiments/005_clean_baseline/EXPERIMENT.md)通过，候选标识 `SF-005-01`。烧录、Git 提交和推送分别确认 |
 | D-016 | 用户选择 A，HH-D01 仅用于课程实验和示例，没有需要保留的个人配置或数据 | 用户明确无需备份个人配置或数据，接受演示恢复方案 |
 | D-017 | 2026-12-29 用户授权[实验 002](experiments/002_baseline_flash/EXPERIMENT.md)一次 005 完整包 normal 烧录，已执行 | 范围包括根参数所在首扇区、分区表、SSB、主备 flashboot、应用和 16 KiB 运行 NV。禁止全片擦除及 eFuse 操作 |
@@ -36,6 +36,7 @@
 | D-028 | 2026-12-30 用户同意优先试 GPIO10 普通内部上拉的数字压力开关，开发独立采集应用 | [036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 只做主机验证和静态检查。 |
 | D-029 | 2026-12-30 用户授权修改 SDK 副本并执行 `hb build`，切换到 SF-D3-GPIO-01 FSR_DIGITAL | [037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 已完成。D2 归档可供恢复，下载、接线、上电和采集另行确认 |
 | D-030 | 2026-12-30 授权 [038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 同一 HH-D01、WS63、COM6、921600、BurnTool 5.0.39 单次手动 normal 下载 SF-D3-GPIO-01 产品 load_only 两项包，成功后 [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 串口启动验证 | [037 清单](experiments/037_fsr_gpio_build/artifacts.sha256) SHA-256 `1278b657784e58b78271c20114083e421cc247b14bf1061ddef235ceb68a8830`。加载 Loader，仅覆盖应用，估算映射 `[0x230000, 0x37A000)`。Auto burn 关、Auto disconnect 开，禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停。下载成功，授权已使用，重试或恢复另取授权 |
+| D-031 | 2026-12-30 用户同意单片 FSR 断电接线、上电和手按测试 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 沿用 038 固件，GPIO10 普通上拉，裸片接 GPIO10 与 GND。三轮按放及复验通过。D3.3 和 D3.4 另行确认 |
 
 ## B. 待核实事项
 
@@ -62,7 +63,7 @@
 | Q-019 | GPIO10 / PWM2 能否让独立 SSL B1 短响后停止？ | [028](experiments/028_buzzer_build/EXPERIMENT.md) 按 80 MHz PLL 推算约 2700 Hz，API 固定返回 40 MHz | [030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮均一声短响后安静，停组、GPIO 低回读和延时复查通过。实际波形、频率和电平待仪器验证 |
 | Q-020 | 已确定 · REAL 模式 USER 交互 | 035 时长操作易混淆 | D-027 选 C，见[演示脚本](D3_FSR_PLAN.md) |
 | Q-021 | V154 窗口活性、手按分离度与延迟能否支撑演示？ | 两槽可能夹旧值，断线可似空载 | 松手、按压、保持和释放，按独立采集、回放和实板业务取证 |
-| Q-022 | GPIO10 普通内部上拉能否稳定分辨手按和释放？ | D-028 已选。照片确认为梳形外观、双公针，具体料号待核 | [独立程序](D3_FSR_PLAN.md) 主机模拟和 [037 构建](experiments/037_fsr_gpio_build/EXPERIMENT.md) 通过。[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 空引脚稳定为高，真实触发、接触和重复性待验证。FSR ADC 单列 |
+| Q-022 | 已验证常规手按 · GPIO10 普通内部上拉能否分辨手按和释放？ | 梳形外观、双公针，具体料号待核。轻压有短暂释放，开路也可读高 | [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 空引脚稳定为高。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验完整，轻压与复位准备阶段出现 60–80 ms 短暂释放。后续按[判定计划](D3_FSR_PLAN.md)验证抗抖动 |
 
 ## C. 需要谨慎对待的说法
 
