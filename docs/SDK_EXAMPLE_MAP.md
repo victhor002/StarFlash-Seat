@@ -31,7 +31,8 @@
 | 消息队列 | `osMessageQueueNew/Put/Get` | `课件/4.7 消息队列管理.pptx`、`message.c` | FIFO、容量、消息大小、计数 | 4-6 | 消息结构、队列满策略和优先级需自行定义 |
 | NFC | FM11NC08I 参考图、FM11NC08 手册 | `01-电路原理图/HiSpark_WiFi_IoT_NFC_VER.A.pdf`、`02-数据手册/...NFC.../` | I²C 通道芯片，默认 7 位地址 `0x57` 可配置 | 2、5 | 实物、对端、主动读卡能力及 WS63 驱动待核验 |
 | SLE AT 流程 | AT 命令和建链流程 | `00-芯片手册/AT指令建链传输数据流程1.1.pdf`、`WS63V100 AT命令 使用指南*.pdf`、`document/HH-*/` | WS63 文档集合，版本待核实 | 5 | AT 流程不能直接当作应用层 SLE API |
-| SLE 应用 API | `enable_sle`、`sle_start_seek`、`ssapc_write_req`、`ssaps_notify_indicate` | `sdkv102/application/samples/bt/sle/` 的 UUID 与 speed 两组 Client/Server | `include/middleware/services/bts/sle/` | 5 | UUID Client 需补通知回调，双板链路待测 |
+| SLE 应用 API | `enable_sle`、`sle_start_seek`、`ssapc_write_req`、`ssaps_notify_indicate` | `sdkv102/application/samples/bt/sle/` 的 UUID 与 speed 两组 Client/Server | `include/middleware/services/bts/sle/` | 5 | [UUID 适配清单](SLE_DUAL_BOARD_TEST_PLAN.md#4-最小代码修改范围)，跨板待测 |
+| 小熊派 SLE UART | `application/samples/products/sle_uart/` 的回调注册、通知返回码 | [小熊派官方仓库和教程](../references/INDEX.md#bearpi-pico-h3863-官方资料) | [D5.1 头文件对照](D5_SLE_COMPATIBILITY.md#开发环境与恢复) | 5 | 仅参考 SSAP 部分，项目用二进制固定帧 |
 | Wi-Fi STA/AP | `ConnectToHotspot`、`StartHotspot` 等 | `课件/样例源码/easy_wifi/`、`课件/8.1-8.4` | OpenHarmony Wi-Fi Lite 课程封装 | 可选 | 首版通信目标是 SLE，EasyWiFi 不能替代 SLE |
 
 ## WS63 示例源码树

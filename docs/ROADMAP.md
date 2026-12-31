@@ -2,13 +2,11 @@
 
 ## 当前交接
 
-- **已确认器材 · D-014** · HH-D01、BearPi-Pico H3863 RevA01 均已到手。现有一片 FSR402B 长尾裸片、面包板和杜邦线，**没有独立固定电阻、万用表或调理模块**。除非用户更新库存，后续直接沿用。双板 SLE 固定帧验证可与 ADC 通道核查、滤波回放并行。FSR 分压接入须先具备合适电阻、核实输入限制并实测电压。
-- **双板进度** · 跨板型 SLE 尚未实测。主工作树 `docs/task-context` 的 `docs/SLE_DUAL_BOARD_TEST_PLAN.md` 和 `references/INDEX.md` 有小熊派资料和两条 SDK 路线，接续时一并核对本地改动。069 为单板回归基线。
-- **当前实板与 SDK 副本** · feat/seat-led-feedback，基线 67bfc30。按 [D-041](DECISIONS_AND_OPEN_QUESTIONS.md) 选 real_slot，SF-D4-SLOT-01 FSR。[067](experiments/067_seat_slot_host/EXPERIMENT.md) 六模式通过，[068](experiments/068_seat_slot_build/EXPERIMENT.md) 产品层 Python 段错误，[069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) 同源全量重建成功。[070 核包](experiments/070_seat_slot_preflight/EXPERIMENT.md)、[071 用户写入](experiments/071_seat_slot_flash/EXPERIMENT.md)、[072 空槽复位](experiments/072_seat_slot_serial/EXPERIMENT.md) 均通过。
-- **当前接线** · [EXB_3863_V0](HARDWARE_BUDGET.md#d42-静默三色指示) 左 HH-D01、中 OLED、右 SSL 整插，FSR 两线 P02 和 GND。红 11 黄 07 绿 08，P10 下拉静默，USER 13，OLED 15/16。[073](experiments/073_seat_slot_lights/EXPERIMENT.md) 逐灯互斥、上电和复位无蜂鸣，复位红灯短亮。
-- **D4.2 验收** · [074](experiments/074_seat_slot_live/EXPERIMENT.md) 四轮联调，87 帧、36 条 LED 记录，两种倒计时和五态实屏通过。[075](experiments/075_seat_slot_offline/EXPERIMENT.md) 两次样本满 1000 ms 后离线全灭并恢复。OFFLINE 文字有写屏记录，用户未看到。Q-013 持续，复位波形及长时稳定性未测。最终 FREE / EMPTY 绿灯，COM6 已释放。
-- **回退** · 068 私有目录 previous-055/ 保存 [055](experiments/055_seat_led_build/EXPERIMENT.md) real_led。切换前先断电拆下 SSL 和 FSR，确认运行版本后再断电按对应接线恢复。055 会驱动 P02，按 [062](experiments/062_seat_led_polarity/EXPERIMENT.md) 逐线接 SSL，FSR 接 P10。049 归档在 055 的 previous-049/。下一步先确认阶段范围，ADC、PWM 和双板另议。
-- **操作边界** · 断电改线。D-039 由用户亲自烧录、重试和恢复。核对 WS63、normal 单次 load_only 两项包、Auto burn 关闭。失败即停，禁止全片擦除、额外 NV 写入及 eFuse 操作。下载成功且串口释放后直接测。Git 暂存、提交、推送分别授权。
+- **D5.1 · 2026-12-31** · `feat/seat-sle-dual-board` 从 `feat/seat-led-feedback` 的 `6fb1ee3` 建立，已择取 `docs/task-context` 的双板规划和资料索引。[D-042 至 D-047](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 确认 2027-01-09 双板答辩目标。HH-D01 管理六态，小熊派独占远端 FSR。当前运行单板，双板待测。
+- **证据** · [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 枚举 CH340K COM6、CH340 COM7，小熊派 RST 收到 flashboot 1.10.102，早期 0x80001341 待查。COM7 已释放。[适配与恢复](D5_SLE_COMPATIBILITY.md)列出官方源码比对、069 复核和五套主机回归。私有原件依实验记录定位，厂商资料只读主工作树。
+- **单板保底** · [069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) `real_slot` / SF-D4-SLOT-01 FSR，[071](experiments/071_seat_slot_flash/EXPERIMENT.md) 用户写入，[073–075](EXPERIMENT_LOG.md) 验证。EXB 已满，左 HH-D01、中 OLED、右 SSL，FSR P02/GND。Q-013、复位红灯短亮、OFFLINE 文字目视待跟踪。唯一裸片留在大板，面包板预留给小熊派，缺独立电阻、万用表及调理模块。
+- **下一步** · 确认 [D5.2](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序) 范围后沿路线 A 核实 RevA01 的 Flash、启动链、ROM、NV/射频及恢复依据，先做小熊派独立最小应用。若需路线 B、完整 SDK、工具链变更、构建、切换应用、接线或采购，按授权逐项确认。D5.3 固定帧先于 D5.4 迁移。ADC 另行电测。
+- **操作** · D-039 用户亲自写入、重试和恢复，确认成功释放串口即开始对应测试。两板分别核包，失败即停。Git 暂存、提交、推送分别授权。
 
 ## 课程 V1.0 进度（2026-12-31）
 
@@ -30,18 +28,19 @@
 | 阶段 D3 · 真实载荷 | 手按六态实板闭环通过 | [039 空引脚](experiments/039_fsr_gpio_serial/EXPERIMENT.md)、[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 手按已实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 数字判定已在主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已接入业务，[043](experiments/043_seat_real_build/EXPERIMENT.md) 正式构建通过。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。独立 ADC 另议。 |
 | 阶段 D4.1 · OLED | 五种在线画面实测通过 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) 六态、倒计时、过期、046 摘要回放、写失败隔离和目标对象检查通过。[049](experiments/049_seat_oled_build/EXPERIMENT.md) real_oled 构建 552/552，[050](experiments/050_seat_oled_flash/EXPERIMENT.md) 下载成功。[051](experiments/051_seat_oled_serial/EXPERIMENT.md) 启动后 OLED 无应答。[052](experiments/052_seat_oled_live/EXPERIMENT.md) 同版复测通过，预约和暂离分别在 30011 ms、20011 ms 后释放。 |
 | 阶段 D4.2 · 静默三色指示 | 实板六态灯色通过 | [074](experiments/074_seat_slot_live/EXPERIMENT.md) 整插五态与静默，[075](experiments/075_seat_slot_offline/EXPERIMENT.md) 离线与恢复。输出故障隔离见 [054](experiments/054_seat_led_host/EXPERIMENT.md) 主机模拟。 |
+| D5.1 · 双板核验 | 只读采集与设计完成 | [076 出厂串口](experiments/076_bearpi_factory_serial/EXPERIMENT.md)、[双板计划](SLE_DUAL_BOARD_TEST_PLAN.md)。小熊派自定义固件及互通待验。 |
 
-## 课程倒排建议（待实施）
+## 课程倒排建议
 
 | 建议时间 | 目标与证据 |
 | --- | --- |
-| 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。阶段 C 已验证 LDR 自动扫描、板载 USER、OLED、单路 LED 和 PWM 蜂鸣器，详见[实施计划](COURSE_IMPLEMENTATION_PLAN.md)。 |
-| 1 月 1–3 日 | D4.2 联调 OLED、SSL 三色灯、USER 和 FSR 数字手按，单列 FSR ADC 验收进度。 |
-| 1 月 4–6 日 | 核对整机联调与故障场景证据，见[验收取证计划](D3_FSR_PLAN.md)。 |
-| 1 月 7–8 日 | 按[课程规格](COURSE_PROJECT_SPEC.md)复查源码、构建、烧录和实测记录。留出 1 月 8 日做断电重启、完整演示彩排和材料核对。 |
+| 12 月 29–31 日 | 单板实验记录至 075，069 恢复包与 076 出厂串口已核，继续跟踪 Q-013。 |
+| 1 月 1–3 日 | 核对双串口并补齐小熊派 SDK 适配及恢复证据。条件满足后分别验证两端启动和固定帧读写、通知、重连。 |
+| 1 月 4–6 日 | 在确认的针位独立验证小熊派 FSR，接入 HH-D01，核对远端载荷、预约、签到、暂离及异常确认。 |
+| 1 月 7–8 日 | 彩排掉电重连、心跳正常但采样停滞、快照恢复。若业务闭环仍有缺口，用 069 单板完成完整演示，双板只展示已取证的环节。复核材料和恢复步骤。 |
 | 1 月 9 日 | 提交并答辩，按证据说明已验证功能与限制。 |
 
-课程以按键为预约与签到入口。NFC 后续核实子板角色、可用对端与驱动。双端 SLE 非课程必需，两板分别核对固件后另测发现、读写、通知、断连与重连。
+按[课程规格](COURSE_PROJECT_SPEC.md#11-功能验收标准)核对交付项，双板的实物动作、预期状态和取证要求见[答辩彩排](SLE_DUAL_BOARD_TEST_PLAN.md#答辩彩排与验收)。
 
 ## V2.0：竞赛强化
 

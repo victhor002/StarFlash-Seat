@@ -81,3 +81,4 @@
 | 073 | 2026-12-31 | SSL 整插逐灯与复位观察 | 三色单亮、红慢闪、互斥及静默通过，FSR 改 P02 | [073](experiments/073_seat_slot_lights/EXPERIMENT.md) | 用户复位时见红灯短亮 |
 | 074 | 2026-12-31 | 三板整插四轮业务联调 | 87 帧与 36 条灯色通过，预约 30001 ms、暂离 20001 ms | [074](experiments/074_seat_slot_live/EXPERIMENT.md) | Q-013 持续 |
 | 075 | 2026-12-31 | 整插版快点过期与恢复 | 两次样本满 1000 ms 熄灯，均恢复 FREE 和绿灯 | [075](experiments/075_seat_slot_offline/EXPERIMENT.md) | OFFLINE 文字有写屏记录，用户未看见 |
+| 076 | 2026-12-31 | BearPi RevA01 出厂串口只读采集 | COM7 一次 RST，744 B，SSB、Flashboot 初始化成功，flashboot 1.10.102 | [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) | 早期 0x80001341，应用、实物 Flash 和恢复镜像待核 |

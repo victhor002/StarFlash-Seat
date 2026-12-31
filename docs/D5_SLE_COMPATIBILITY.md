@@ -1,0 +1,128 @@
+# D5.1 · 双板适配、恢复与载荷协议
+
+2026-12-31。依据 [D-039 至 D-047](DECISIONS_AND_OPEN_QUESTIONS.md)、[076 出厂启动](experiments/076_bearpi_factory_serial/EXPERIMENT.md)及下列文件核查。建议继续路线 A 的独立构建准备。小熊派首次写入仍缺实物 Flash、启动兼容性及恢复依据。针位和协议为待验提案。阶段入口见[实施计划](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序)。
+
+## 单板恢复
+
+基线 `6fb1ee3` 仅在 `0658434` 上更新文档。D5 保留业务代码、测试、实验 001–075 和 D4 接线。核查日两份 069 私有归档各自 `sha256sum -c checksums.sha256` 通过 109/109，清单 SHA-256 均为 `b9a6cc4ca42e7ade86e082ce02fb247bd134bdfc950f66b62540c8dadf9a761a`。从业务树 `.local/experiments/069_seat_slot_rebuild/` 和主树 `.local/backups/20261231-seat-led/069_seat_slot_rebuild/` 取用，包为同一文件系统不同 inode。已有独立副本，仍共用存储介质。
+
+- 当前副本逐项重算 `inputs-outputs.txt` 的大小与 SHA-256，96/96 相符。D5 的 `src/platform/ws63v102/starflash_seat/` 加 `src/common/` 与归档 `source/`、SDK 应用一致。`applications/sample/wifi-iot/app/BUILD.gn`、`sdkv102/build/config/target_config/ws63/config.py` 和 `sdkv102/libs_url/ws63/cmake/ohos.cmake` 均选 `starflash_seat`，产品 args.gn 选 `real_slot`。原始对照树的两份库清单与项目副本有差异，不用原树覆盖。
+- [069 产物](experiments/069_seat_slot_rebuild/artifacts.sha256) 9/9 重算一致，含静态库、ELF、MAP、BIN、签名 BIN 及两处全包和两项包。产品相对路径 `out/nearlink_dk_3863/nearlink_dk_3863/ws63-liteos-app/ws63-liteos-app_load_only.fwpkg`，归档内加 `artifacts/`。1393556 B，SHA-256 `58c4847b099dee7ca050b17022241c0e7c3ec67c967ca1aafe7f24be719ada2c`。据同哈希包的 [069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) 与私有 package-check.txt，Loader 长 0x7AC0、type 0，应用长 0x14C840、type 1，映射 0x230000，按 4 KiB 向上覆盖到 0x37D000（不含）。无独立 NV、根参数、SSB 或 Flashboot 写入项。
+- 后续恢复工程时先另存当时工作、隔离输出，再对照归档 source、config、product-args.gn、ohos_config.json、link.txt、compile_commands.json 逐项恢复选版。构建另授权，按 [069 命令](experiments/069_seat_slot_rebuild/EXPERIMENT.md)和[基线计划](BASELINE_BUILD_PLAN.md)核对。演示回退优先使用已验包。备份不含整板 Flash 回读，无法修复被覆盖的启动区或个体校准。
+
+**恢复实板的顺序**
+
+1. 仅针对 HH-D01。断电隔离 SSL、FSR，按 [070](experiments/070_seat_slot_preflight/EXPERIMENT.md) 核板型、容量依据、端口、包头、镜像与擦除边界。确认当前启动区、NV 可沿用。产品包在 Windows 与 WSL 各核长度和哈希，关闭串口监听。排除 068 失败产物和 055 五线版。
+2. 对照[下载准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)和 [071](experiments/071_seat_slot_flash/EXPERIMENT.md)。BurnTool 5.0.39、WS63、COM6 和下载速率 921600 为历史参考，重新枚举。用户执行 normal 单次两项包，关闭 Auto burn。失败即停，禁止全片擦除、额外 NV 和 eFuse 操作。
+3. 成功且端口释放后直接按 [072](experiments/072_seat_slot_serial/EXPERIMENT.md) 验 115200 8N1、`SF-D4-SLOT-01 FSR`、六任务、P02 输入上拉及 P10/P11 下拉。断电恢复左 HH-D01、中 OLED、右 SSL、唯一 FSR 接 P02/GND。复验 [073](experiments/073_seat_slot_lights/EXPERIMENT.md) 至 [075](experiments/075_seat_slot_offline/EXPERIMENT.md)。本次仅核查恢复材料。
+
+## 硬件对照
+
+HH 依据本地 HH-D01 规格说明书 V03 第 5–9 页、原理图第 1–2 页及 069–075。小熊派依据[产品页、Pinout、PDF 第 1 页](../references/INDEX.md#bearpi-pico-h3863-官方资料)及 076。实物照片仅用于丝印、方向和接口识别。芯片参考 WS63V100 Combo 硬件用户指南 01 表 1-5、1-11、2-6、3-5 及第 3.3.6 节。
+
+| 项目 | HH-D01 管理端 | BearPi-Pico H3863 检测端 |
+| --- | --- | --- |
+| 主控与修订 | 规格 HH-SPARK_WS63E，图 U3 HH-SPARK-WS63。V03 为文档版次，主控 PCB 修订待核，底板 EXB_3863_V0 | 照片 No. RevA01、2024/05/04，参考图 U2 WS63EV100。图纸与修订绑定及芯片实际步进待查 |
+| 存储 | 标称 SRAM 606 KB、ROM 300 KB、Flash 4 MB，ID 和实容未读回 | 官网同标称值。076 未显示 JEDEC ID、容量、ROM 版本或应用可用 RAM |
+| 时钟、电源、IO | 规格支持 24/40 MHz，装机值待核。Type-C 5 V 转 3.3 V，按 3.3 V 域复核 | 参考 X1 40 MHz，照片可辨 40.000。J2 5 V、U1 TPS562200 转 3.3 V，官网 IO 3.3 V。实压未测 |
+| 板载灯、键、占用 | LED1、RST、USER S2 P13。OLED P15/16，SSL 红 11 黄 07 绿 08，P10 下拉静默，P02 单板 FSR | 红电源灯 D2、蓝 D4 经 R8 接 GP02、RST S1。业务键使用 HH 的 USER |
+| 串口和下载 | CH340K COM6、USB UART0，UART1 复用 P15/16。071 用户下载、072 启动 | CH340E 参考图，Windows 显示 CH340 COM7。USB 调试下载 UART0 P17/18，排针 TXD/RXD 为 UART1 P15/16。076 仅收日志 |
+| 启动与调试 | P03 决定启动、P04 影响 JTAG、P06 选时钟，调试占用 P13/14 时与 USER 冲突 | 同族启动限制见下。官网支持 SWD，Pinout P13/14 TMS/SWD、TCK/SWC，PWR 为复位。未实测调试 |
+| 射频 | 规格板载天线，外接可选，实际射频参数待核 | PCB 天线、IPX 座，官网外接需调整选路电阻。保留原装选路，天线远离导线和金属 |
+| ADC | P07–12 对应 ADC0–5，013 仅有 DCL ADC3 相对响应。整插占用多路 | 同族六路候选，需复核 RevA01 和各脚负载。电压、位数和单位见下 |
+
+## 开发环境与恢复
+
+**建议保留路线 A**。当前 WSL 产品构建为 HiHope `nearlink_dk_3863`、`liteos_m`、`ws63-liteos-app`，069 使用 ohos-build 1.0.0、RISC-V GCC 7.3.0 ver105.010。sdkv102 生成 CMakeCache.txt 为 ws63/evb、1.10.102。产品 GN 与两份 SDK 库清单用于 HH 构建。原树仅对照。在副本 device/board、vendor/hihope 和 WS63 target 配置中未找到 RevA01 专项定义。
+
+2026-12-31 只读获取[小熊派官方仓库](https://gitee.com/bearpi/bearpi-pico_h3863) `master` 的选定文本，按相同相对路径与 sdkv102 比较。未固定远端提交，未部署完整小熊派 SDK。官方 T/target_config.py、T/config.py、T/menuconfig/acore/ws63_liteos_app.config 的 SHA-256 前 16 位依次为 `7938ef90ab5155f1`、`b42420da264597b5`、`9c0a33285b5f8e5b`。下列 SHA-256 用于复核可变分支。`T` 指 `build/config/target_config/ws63/`。
+
+| 比对项 | 证据及限制 |
+| --- | --- |
+| 构建工具链 | 两份 T/target_config.py 的应用模板均为 `riscv32_musl_105_fp`、evb、1.10.102，ROM 符号指向 acore.sym。现有编译器可优先试用。两份模板全文及 T/config.py 不同，小熊派应用库列表与 OHOS 产品适配层有差异。须验证 ABI、启动对象、链接脚本、库及实际生成命令 |
+| SDK 源码 | `application/ws63/ws63_liteos_application/` 的 main.c、clock_init.c，pinctrl_porting_ws63.c、uart_porting.c、SFC 驱动及 rom_data.lds 逐字节相同。main 初始化 pin、GPIO、调试 UART 和 NV。soc_porting.c 取 REFCLK 状态，clock_init.c 分 24/40 MHz。不能由文件相同推出实物 ROM、补丁库、RF 校准匹配 |
+| 应用与协议 | `sle_common.h` 的 SLE_VERSION=0x10，sle_ssap_client.h、sle_ssap_server.h、sle_ssap_stru.h、sle_device_discovery.h 逐字节相同。sle_connection_manager.h 分行文本相同。可共用纯 C 编解码、数字判定与回放向量。各板保留启动、引脚、串口、SDK 绑定、角色和存储配置 |
+| 角色固件 | 分开构建、核验、留存。官方 `ws63_liteos_app.config` 启用 BLINKY、PIN=2、500 ms，UART0 115200。本地 DEBUG/AT UART0 115200、LOG UART1 921600、WVT UART2 115200，需查各分支实际使能。小熊派独立构建与两端角色验证待 D5.2、D5.3 |
+
+- T/param_sector/param_sector.json 逐字节相同，SHA-256 `aab25a26f0a01759b5a933ad3b42ffefc41b964d526778593c7cb2dd30b58b03`。T/sign_config/params_and_bin_sign.py 默认分支引用该表。相对 Flash 偏移为根参数 0、SSB 0x2000、客户区 0x8000、NV 备份 0xC000、备份/主 Flashboot 0x10000/0x20000、应用 [0x30000,0x270000) 大小 0x240000、FOTA 0x270000、NV [0x3FC000,0x400000)。映射基址 0x200000。`tools/pkg/chip_packet/ws63/packet.py` 同哈希 `61708ae7d5715780cfba0de29ec2dc1384ca63e339069562bd3da32d7aef6e18`，第 278–282 行仅组 Loader 与应用。另一个 packet_allinone.py 输出名含 `_only`，须以实际打包调用及解包清单判定。
+- `drivers/chips/ws63/porting/sfc/flash_config/flash_config_info.c` 同哈希 `81bdcc5a14e5579c8d1e49be7789b9376adfa7ad42171bb37e6a8111829a545a`。第 102 行起匹配表仅列 GD25Q32（0x1640C8、4 MB），未知配置给 512 KB 缺省值（只代表驱动配置）。`driver/sfc.c:85–93,156` 有未知器件分支。076 启动初期 0x80001341 后续成功与 HH 010 现象相近，不能据此判定芯片型号、容量或启动 ROM 使用了这份表。
+- NV 的 `middleware/chips/ws63/nv/nv_config/cfg/acore/app.json` 相同，T/nv_bin_cfg/mk_nv_bin_cfg.json 分行一致。厂商默认配置不能恢复单板个体 NV。实际 Loader、签名镜像、在板分区、ROM/补丁、校准区与天线开关仍须对照匹配版资料。069 link.txt 选入 `libbt_host.a`、`libbgtp.a`、`libbgtp_rom_data.a` 和 `libsle_lite.a` 等，MAP 有 `enable_sle`、`ssapc_read_req`、`ssapc_write_req`、`ssaps_notify_indicate`、`ssaps_send_response` 地址。BT 样例关闭，跨板 SLE 待验，见[样例与开关](SLE_DUAL_BOARD_TEST_PLAN.md#2-官方样例和构建目标)。
+
+**D5.2 取证顺序**
+
+1. 先从厂商 RevA01 资料或供货批次记录取得器件 ID、ROM/Loader 兼容说明、出厂分区和匹配原包及哈希。若资料不足，另核官方工具有无明确只读识别、分区读取或备份能力、进入条件和影响，再按授权操作。核清能否恢复出厂应用、保留个体 NV/校准及失败救援入口。官网提供 BurnTool_H3863 与示例下载教程，尚未确认该板原包或可用的无写入备份流程。示例点灯工程只能作为后续功能验证候选。
+2. 推荐 D5.2 用隔离副本或独立输出、专用板级配置和唯一目标入口，先只输出标识及递增计数。HH 沿用 `hb build`，小熊派优先评估现有源码的原生目标与库依赖。核对 MAP、依赖、ROM 符号、包头、镜像、地址、扇区边界和保留区。原生目标若携带 HiHope 库或旧应用，先消除污染。写入以板型证据、恢复可行和用户操作为前提。官网 Auto burn 教程不直接用作本项目参数。
+3. 路线 B 保留 HH 当前产品，小熊派独立使用官方 SDK 和官网 `./build.py -c ws63-liteos-app`，优点是厂商示例与工具路径完整，代价是另管依赖、版本和构建清单。它也需要实物和恢复证据。仅当路线 A 板级依赖无法收敛或有不兼容证据，再由用户决定切换。两端同一空口协议，产物按板型、角色和实验号隔离。
+
+## 数字载荷与面包板
+
+**方向统一**。看[小熊派背面排针照](../references/INDEX.md#开发板图片速查)，天线朝上、Type-C 朝下，右排顶端 GND 算第 1 位（Pinout 21），逐位含 GND、NC。翻到元件面仍保持天线朝上时改看左排。表内为 SDK 候选模式，参考图 U2 至 EXT GPIO 未画额外负载的脚仍需核实 RevA01。来源为官网 Pinout、图第 1 页、芯片指南表 1-5/1-11、sdkv102 的 `pinctrl_porting.h` 和 `pinctrl_porting_ws63.c:49–54`。
+
+| 芯片 / 丝印 | U2 / 官网针号 / 背面右排 | pin mux、外部网络和启动风险 | 普通上拉与建议 |
+| --- | --- | --- | --- |
+| GPIO10 / GP10 | 14 / 34 / 第 14 | 模式 0，图示直出。非启动字，复用 PWM2、ANT0_SW、SPI0 CS、I2S、ADC3 | **首选**。有 HH 数字判定验证基础，避开 UART 和灯。先核 RF 选路、复位方向及采样任务所有权 |
+| GPIO07 / GP07 | 11 / 31 / 第 11 | 模式 0，图示直出，紧邻第 10 位 GND。非启动字，UART2_RX、SPI、I2S、ADC0 | **备用**。先排除 WVT UART2 与其他初始化，再核输入上拉回读 |
+| GPIO08 / GP08 | 12 / 32 / 第 12 | 模式 0，图示直出。非启动字，UART2_TX、PWM、SPI、ADC1 | 次选。`uart_porting.c:156–157` 可重配 07/08，TX 主动输出风险更高 |
+| GPIO12 / GP12 | 16 / 36 / 第 16 | 模式 0，图示直出。非启动字，ANT1_SW、I2S、ADC5 | 暂缓。先查天线开关及启动偏置 |
+| GPIO02 / GP02 | 6 / 24 / 第 4 | 模式 0 可作 GPIO，板载 R8 与 D4 到地，官方点灯会输出 | 排除。弱上拉受负载影响，避免与输出冲突 |
+
+启动前排除 GP01/03/04/06/09/11 的上拉，01/09/11 禁外加上拉，09 与 11 禁同时高。PWR_ON 上升前至少 1 ms 至后至少 10 ms 保持启动字稳定。保留 P13/14 调试、P15/16 UART1 和 USB UART0。数字采集只在已知固件接管后启用普通 `PIN_PULL_TYPE_UP`，不靠跨板供电。参考 3.3 V 域上拉 23.57–32.81 kΩ，VIL ≤0.8 V、VIH ≥2.0 V，轻压可能处在不确定区，数据来源和估算见 [D3.1](D3_FSR_HARDWARE.md)。
+
+**面包板仅用于 D5.4 待确认接法**。现有大板三个槽都满，D5.1 保留 069 原状，D5.3 仅双 USB。D5.4 建议小熊派平放绝缘面、天线留空，用匹配的母对公杜邦线引到面包板，避免两排针占满可用孔。照片显示两侧编号方向相反，在同一侧 A–E 区按印字取两组孔，避开旧 055 转接预案的第 10–18 排。
+
+| 拟用网络 | 小熊派引线 | FSR 两个独立端子 |
+| --- | --- | --- |
+| 信号 | GP10 → A20 | E20 接一端 |
+| 返回 | 本板 GND（Pinout 30，背面右第 10）→ A21 | E21 接另一端 |
+
+假设常见五孔组，先核实 A20–E20、A21–E21 各自连通且两组隔离，确认尾端间距、接头和应力释放。无可靠配合时用合适转接线，不强塞薄膜尾端。空出两侧电源轨、V3.3、V5.0、VUSB，板间无需接信号或额外地线。先空脚核实引脚归属、复位和运行过程无主动驱动，再断电迁移，禁止把同一片 FSR 并到两板。开路通常和空载同高，短路与重压同低，数字输入本身无法可靠诊断断线或短路。
+
+**判定复用**。按 [seat_app.c](../src/platform/ws63v102/starflash_seat/seat_app.c) 的 `fsr_configured` 路径核对 mode、方向和 pull，验证输入高阻后配置、回读并周期复核。`uapi_gpio_get_val` 低为按下、高为释放。[sf_fsr_update](../src/common/sf_fsr_load.c) 低 400 ms、高 160 ms 确认，单样年龄或间隔超过 80 ms、非法电平、逆时或持续未定 1000 ms 失效。040 的约 20 ms 轮询仅作起点。按 [D3 回放](D3_FSR_PLAN.md)复测轻触、长按、按住复位、开路和停采。不能将远端报文周期当作采样周期。
+
+## ADC 独立验证
+
+现在可做 GPIO 设计、合成回放、报文编码和固定帧准备。无独立电阻、万用表和调理模块，实物分压、标定、接 ADC 及量程验收待电测。先按 P07–P12 对应 ADC0–5 核通道，优先复核 P10/ADC3。09/11 受启动限制。官网写 13 bit，海思 LSADC 资料写 12 bit，先核版本、转换与数据格式，不用位数直接换算电压。
+
+- 参考[输入限制](D3_FSR_HARDWARE.md#3-adc-边界)取 0.300 V 至 min(3.300 V, 实测 VDDIO)，两端留裕量。AIN 极限、源阻抗、建立时间及实际参考需再核。数字和 ADC 互斥，`drivers/drivers/hal/adc/v154/hal_adc_v154.c:219–231` 关闭上下拉并设输入，342–345 手动采样返回 0。内部上拉不用于模拟分压。
+- 沿用[三电阻设计](D3_FSR_HARDWARE.md#4-分压方案与计算)作候选，3V3 → 4.7 kΩ → (FSR 并 47 kΩ) → Y → 10 kΩ → GND。限流、偏置和下拉分工，Y = V × 10k / (14.7k + F∥47k)。先核阻值公差、激励限制及输入负载。ADC 断开时先测电源、开路、空载、轻重按和模拟短路极值，再决定能否接入。接近端点只能报疑似故障，真实载荷可能重叠。
+- 按 [V154 窗口](D3_FSR_PLAN.md) 自动扫描，记录通道、窗口号、单调起止时间、IRQ 增量、回调数量、溢出及逐窗有效性。HAL 已换算 voltage，常量 3600 不能当作输入上限。用已知电压和表计核实 mV/码值，停采或只剩旧 FIFO 时不续鲜。记录未滤波值，用中值、双阈值迟滞和持续时间回放标定，独立验证再启用协议扩展。
+
+## 业务帧与恢复
+
+以下为 D5.5 提案。D5.3 [固定帧](SLE_DUAL_BOARD_TEST_PLAN.md#5-测试数据格式)使用独立测试模式 v1。业务 v2 每个 SSAP 值承载一帧，小端无符号整数、逐字节编解码，禁止直接传 C 结构体。先查实际接收长度、版本、方向、节点与座位绑定，再查会话和负载。首版节点和座位各取 1，未知版本、类型、保留位或长度不符整帧丢弃并计数。
+
+| 偏移 | 字段 | 字节 | 语义 |
+| --- | --- | ---: | --- |
+| 0 | magic | 2 | 固定线序 53 46 |
+| 2、3 | protocol_version、message_type | 1+1 | 02，类型见下 |
+| 4、5 | node_id、seat_id | 1+1 | 双向均指检测节点与逻辑座位 |
+| 6 | session_id | 4 | 管理端每次同步分配新非零值 |
+| 10 | sequence | 4 | 每会话、每方向独立递增，所有消息共享该方向序号 |
+| 14 | uptime_ms | 4 | 发送端本次组帧时的本地单调毫秒低 32 位 |
+| 18 | payload_len | 2 | 紧随其后的字节数，总长恰好 20 + payload_len |
+
+| 类型 / 方向 | payload 按线序排列 | 总字节 |
+| --- | --- | ---: |
+| 01 HELLO，节点→管理 | boot_id u32（每次冷启动更新），能力位 u8（bit0 数字、bit1 码值、bit2 mV）。仅订阅后的握手使用 session_id=0 | 25 |
+| 02 HEARTBEAT，节点→管理 | boot_id u32，reason u8。独立保活 | 25 |
+| 03 SENSOR_UPDATE / 04 STATE_SNAPSHOT，节点→管理 | 关联查询序号 ref u32，sample_seq u32，sample_age_ms u16，load_state、sample_valid、reason、unit 各 u8。unit 非 0 时追加 pressure_raw u16 | 34 / 36 |
+| 05 COMMAND，管理→节点 | op u8，目标 boot_id u32。01 建会话取快照，02 查询新样本并更新 ref，03 当前会话重取快照 | 25 |
+| 06 ACK，节点→管理 | 被确认 COMMAND 的 sequence u32，结果 u8（0 成功，其余按 reason）。只确认命令 | 25 |
+
+- load_state 0 未知、1 空载、2 有载、3 待定。sample_valid 仅取 0/1，只有 1 且稳定分类才可更新业务载荷。待定用 3/0，停止或故障用 0/0。reason 0 正常、1 窗口中、2 过期、3 采集故障、4 队列丢失、5 协议错误。unit 0 无原始值、1 ADC 码、2 mV，数字固定为 0。年龄为发送端组帧到实际采样的回溯时长，溢出饱和 65535 并标失效。快照含该节点当前完整采样状态，管理端保管预约和六态。新字段须升版或先协商能力。
+- UUID Client 请求 MTU 300，speed 样例用 1500。实际协商值、不同操作的 SSAP 开销与有效载荷均待测。记录两端交换回调和属性容量，在固定帧通过后分别用带长度及尾标记的 9、20、25、34、36 B 和协商上限附近向量验证写、读响应和通知，逐字节对照成功边界、越界错误和截断。按实际方向要求写命令 25 B、读握手 25 B、通知数字 34 B 或模拟扩展 36 B。容量不足停止业务同步，另评估紧凑编码或分片。不得套 BLE 开销公式。
+
+### 上线、去重与异常
+
+1. 连接代次绑定回调、地址和订阅。管理端先 OFFLINE，节点 HELLO 后管理端分配新 session_id（建议使用经核实的随机源，拒绝复用近期值），COMMAND 01 带本次 boot_id，节点仅在等候同步时接受，ACK 后重建本地窗口并发快照。快照到达前暂停周期查询，建议初始等待 800 ms，超时重取并保留 OFFLINE。未收到 HELLO 时可读握手属性。首次有效快照后才收增量，同一采样最多贡献一次，至少两次序号不同且同类的新鲜采样才恢复。无有效快照则保持离线并重取。旧会话、旧连接代次及重启前的在途数据一律拒绝。
+2. 同会话同方向差值 `d=(new-old) mod 2^32`。首次单独初始化，0 重复，`0 < d < 2^31` 前进（含回绕），其余拒绝。传输缺口锁存失效并打断连续性，主动重取快照。sample_seq 只随新采样前进，周期上报可跳号，重发或换包序不得续鲜。COMMAND 单个在途，重复命令只重发关联 ACK，不重复生效。超时发新查询，旧 ref 超时作废。boot_id 改变、复位导致时基不连续或断链，清理在途包、句柄、订阅和窗口，重建连接与会话。
+3. **跨时钟判龄**。节点收到新查询后只给其后实际取得的样本附该 ref，禁止缓存值换 ref。管理端保留近期 ref 的本地发起时刻 T0，节点在更新 ref 前可继续沿用仍有效的上一查询。保守实现可只让每个 ref 的第一份新鲜稳定样本参与恢复计数，以 T0 作为采样时刻下界。要支持同 ref 的多次变化，ACK 的 uptime 作为节点基点 U0，节点只在 ACK 组帧后为此 ref 采样。以同一节点的 `Δ=(uptime_ms−U0) mod 2^32` 减 sample_age_ms 得采样相对时间，要求 Δ 在短查询窗口内且不小于年龄。用 T0 加该相对时间并扣除经验证的时钟误差余量作保守 measured_ms，下限取 T0。误差界未核实先用 T0，同 ref 后续变化触发待定及新查询。丢 ACK 或无法证明因果与年龄时拒收并补同步。
+4. 入队和消费均核验 `measured_ms ≤ captured_ms ≤ now`、采样严格推进、`now−measured_ms < 1000`，计入发送、传输和本机排队。超时即使有心跳也离线。拟定采样约 20 ms，变化即报、稳定每 200 ms 报新样，查询每 250 ms 一次，心跳 500 ms、连续 3 个周期缺失按 1500 ms 离线，重扫退避 0.5、1、2、4 s 封顶。连接就绪即启动首个心跳截止计时，之后只由合法新心跳刷新。调参依据为 075 的过期边界、两端采样间隔、查询往返、最大排队延迟和丢包试验，正式值待测。
+5. 断链、采集 LOST、心跳超时或缓冲溢出立即锁存失效，阻断后续旧数据。通信任务唤醒管理任务，管理任务在消费、按键和截止结算前先处理损失标志并丢弃旧代次。即使队列满也能通过独立标志及有界轮询触发 `SF_EVENT_DATA_LOST`，记录计数、重试和快照恢复。超时检查独立于收包。等待新窗口期间不得沿用上个稳定值结算。恢复后按原截止时间、签到、暂离及载荷规则重新判定，禁止失联释放或自动切本地。
+
+### 六态接口与回归
+
+- 节点移植 [sf_fsr_load](../src/common/sf_fsr_load.h) 和 `seat_fsr_step` 的判定语义。HH 远端构建保留 REAL 业务规则，排除 `fsr_task`、模拟任务及本地 FSR pin 初始化。新增通信任务与独立来源，在 [seat_flow.c](../src/platform/ws63v102/starflash_seat/seat_flow.c) 扩展 `valid_source`、`seat_post` 漏投和 `seat_consume` 时序检查。协议序号、生产者 source_id、管理端 event.sequence 分离。SLE 回调只复制到有界缓冲并安全唤醒任务。ISR 和软件定时器回调禁止读写 OSAL 队列。
+- 由任务将 READY、WAITING、LOST 分别映射到 `SeatEvent` 的 `SF_EVENT_SAMPLE`、`SF_EVENT_LOAD_PENDING`、`SF_EVENT_DATA_LOST`。仅 `Seat_Manager_Task` 调用业务路径写状态。沿用 [sf_seat_apply](../src/common/sf_seat_state.c) 与 `SeatSnapshot`。离线时当前 load 置 UNKNOWN，保留 last_online_state、last_update_time、timer、checked_in、departed，最后有效载荷另存为带时间的诊断记录。USER、OLED、SSL 复用 [7.3 规则](COURSE_PROJECT_SPEC.md#73-d1-课程演示规则)和 7.4 映射，预约 30 s、暂离 20 s，异常需稳定空载后确认。特别回放失联与到期同刻、重连仍有载、暂离期间失联、队列饱和、旧会话重放和心跳正常但停采。
+- D5.1 主机复核使用 GCC `-std=c11 -O2 -Wall -Wextra -Werror`，含 src/common、starflash_seat 头文件，逐套链接 sf_seat_state.c、sf_fsr_load.c、seat_flow.c。test_seat_real 和 test_seat_display 定义 SF_SEAT_REAL，显示另链 seat_display.c。tests 下 test_fsr_load、test_seat_display、test_seat_flow、test_seat_real、test_seat_state 均通过。040 回放 97 条、23 个完整区间，过滤 4 段短低和 3 段短高。仅覆盖现有逻辑，D5 协议及实板集成仍待实现。
+- 协议可行性只做内存运算。Python struct 小端格式 `<2sBBBBIIIH` 为 20 B，`<IB` 与 `<BI` 为 5 B，`<IIHBBBB` 为 14 B，再加 H 为 16 B。六类消息各一例组包解包、4 个 v1 测试向量及重复、逆序、回绕、半区边界、正常递增 5 例通过。未调用协议栈。

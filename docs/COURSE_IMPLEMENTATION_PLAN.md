@@ -1,7 +1,7 @@
 # 星闪联座课程作业 V1.0 工程实施计划
 
 更新时间：2026-12-31
-修正版 `SF-007-01` 已通过 Phase 3.2 两次复位和连续心跳验证。D2 已完成单板 RTOS 源码、主机模拟、SDK 构建及实板模拟载荷六态验证。当前阶段以[路线图](ROADMAP.md)为准。
+计划状态：按 [D-042 至 D-044](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 将双板分布式检测列为答辩重要目标。实际进度与 069 单板保底证据见[路线图](ROADMAP.md#当前交接)。
 
 ## 1. 实施原则
 
@@ -147,6 +147,22 @@ D4.1 已用 [049](experiments/049_seat_oled_build/EXPERIMENT.md) 的 `real_oled`
 3. [060](experiments/060_seat_led_lights/EXPERIMENT.md) 三板整插发生干扰，[061](experiments/061_seat_led_isolate/EXPERIMENT.md) 只拔 SSL 恢复。按[五线接法](HARDWARE_BUDGET.md#d42-静默三色指示)通过 [062 逐灯](experiments/062_seat_led_polarity/EXPERIMENT.md)、[063 四轮](experiments/063_seat_led_live/EXPERIMENT.md)、[064 带载复位](experiments/064_seat_led_offline/EXPERIMENT.md)和 [065 过期与恢复](experiments/065_seat_led_stale/EXPERIMENT.md)。[066](experiments/066_seat_led_recovery/EXPERIMENT.md) 补测待定熄灯。OFFLINE 文字待目视，长时稳定性另验。
 4. D-041 增加 real_slot。[067](experiments/067_seat_slot_host/EXPERIMENT.md) 六模式回归，[068](experiments/068_seat_slot_build/EXPERIMENT.md) 产品层失败，[069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) 全量重建通过。[070](experiments/070_seat_slot_preflight/EXPERIMENT.md) 核包、[071](experiments/071_seat_slot_flash/EXPERIMENT.md) 用户烧录、[072](experiments/072_seat_slot_serial/EXPERIMENT.md) 空槽核对后，三板整插，FSR 改接 P02。[073 逐灯](experiments/073_seat_slot_lights/EXPERIMENT.md)、[074 四轮](experiments/074_seat_slot_live/EXPERIMENT.md)、[075 过期与恢复](experiments/075_seat_slot_offline/EXPERIMENT.md) 通过。复位时红灯短亮，无蜂鸣。离线文字有写屏记录，目视待确认。
 
+### D5 双板实施顺序
+
+每一行通过后，确认下一阶段范围再进入。两板分别建档，写入遵循 D-039。失败先保存当次命令、包、串口与原因，保底恢复按[069 清单](D5_SLE_COMPATIBILITY.md#单板恢复)。
+
+| 阶段与目标 | 入口及修改范围 | 实验与通过标准 | 失败处理和恢复 |
+| --- | --- | --- | --- |
+| D5.1 核验 | 069、RevA01 与既有 SDK，只读核查及文档 | [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md)、[兼容性与设计](D5_SLE_COMPATIBILITY.md)，明确已知与缺口 | 适配或恢复有缺口时保留原板，D5.2 先补证 |
+| D5.2 独立最小应用 | 先确认路线和范围。隔离小熊派配置、构建输出、串口标识和周期计数，排除默认点灯及其他入口 | 独立构建、核包、用户下载、两次 RST 分开留证。唯一标识、版本、递增计数及稳定启动均可追溯 | 写前须闭合板型、Flash、分区和恢复核验。异常停写，按厂商匹配方案由用户恢复。HH 保留 069 |
+| D5.3 固定帧 | 小熊派自定义启动通过，两端分别构建纯 Server/Client。经确认断电隔离底板外设和 FSR，仅 USB | [两轮固定帧](SLE_DUAL_BOARD_TEST_PLAN.md#8-成功判据)，筛选、配对、发现、写读、通知、断连与自动重连逐项通过 | 按第 9 节定位，逐板退回 D5.2 或 069 |
+| D5.4 数字载荷 | 固定帧通过，确认针位和断电迁移。小熊派增加 GPIO 与 `sf_fsr_update` | 空脚、按放、保持、短触、按住复位、开路、停采与恢复，重建窗口，给出误判边界 | 异常立即隔离输入，回 D5.3，单板演示按 069 恢复 |
+| D5.5 业务集成 | D5.4 通过，验证业务帧容量。两端加编解码，管理端加远端事件适配，确认恢复 OLED、SSL 接线 | 先跑主机回放，再按 046–047、074 复验六态、30/20 秒与静默，唯一远端来源 | 分离采集、通信与业务回放，回退两端已验版本，演示可恢复 069 |
+| D5.6 可靠性 | 业务闭环后调心跳、采样截止、重连和快照 | 对照 075，注入满队列、延迟、乱序、重启、掉电与有心跳停采。均能离线、拒旧、按原截止和新窗口恢复 | 保留 OFFLINE 和上下文，回到 D5.5 定位，禁止失联释放 |
+| D5.7 验收 | 锁定双端包与 069，准备实屏、串口和讲稿 | 两种上电顺序、整机断链恢复、单板回归、彩排，记录实屏离线与复位灯色。归档后进课程验收 | 时间或证据不足则切 069，按实测范围展示双板 |
+
+ADC 电测独立排期。1 月 1–3 日优先独立启动及固定帧，4–6 日采集与集成，7–8 日可靠性、回归和彩排。1 月 9 日按证据交付。
+
 ### 阶段 E：课程验收
 
 对照 `COURSE_PROJECT_SPEC.md` 逐项取得证据，记录构建和测试命令，更新 `ROADMAP.md`。按实际使用的 ADC 和 RTOS 机制准备演示，1 月 9 日提交并答辩。
@@ -154,7 +170,6 @@ D4.1 已用 [049](experiments/049_seat_oled_build/EXPERIMENT.md) 的 `real_oled`
 ### 阶段 F：后续扩展
 
 - NFC 先核实交互方向，再验证对端和驱动，接入匿名签到事件。
-- 第二块兼容设备到位后先按[双板计划](SLE_DUAL_BOARD_TEST_PLAN.md)验证固定帧，再把远端上报转换为 `SeatEvent`。每个座位只使用一个有效数据源。
 
 ## 6. 业务源码建议结构
 
@@ -207,4 +222,5 @@ src/
 | 单外设 | LDR ADC 和至少一个输出设备有真实串口或目视证据 |
 | 业务集成 | FSR 载荷、按键预约与签到、状态机、消息流、OLED 和 SSL 三色静默反馈可以演示 |
 | V1.0 验收 | 所有“必须完成”条目都有真实证据，未完成项标为限制 |
-| 后续扩展 | NFC 有真实匿名交互证据，双板 SLE 有发现、连接、收发、断线和恢复日志。两项单独判定 |
+| 双板答辩目标 | D5.7 整机实测及单板回归齐备，双端链路与业务分别取证 |
+| 后续扩展 | NFC 有真实匿名交互证据 |

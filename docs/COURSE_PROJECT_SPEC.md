@@ -1,12 +1,12 @@
 # 星闪联座课程作业 V1.0 技术规格
 
 更新时间：2026-12-31
-规格状态：D4.1 已完成四轮实屏联调，D4.2 六态灯色实板通过
-适用范围：先用一块 WS63 实现一个逻辑座位，取得第二块板后验证分布式部署
+规格状态：V1.0 规范与验收条件。实际实现进度、实验状态和跨工作树边界以[路线图](ROADMAP.md)为准，本文中的“必须完成”不等于已经验收
+适用范围：一个逻辑座位，双板联动为答辩重要目标，HH-D01 单板闭环保底
 
 ## 1. 目标与边界
 
-课程作业 1 月 9 日提交并答辩。V1.0 用一块 WS63 实现载荷采集、按键预约与签到、六态管理和本地反馈。用户确认双端 SLE 非课程必需，五项知识点按业务需要尽量采用。NFC 与双板 SLE 扩展分别取证。
+课程作业 1 月 9 日提交并答辩。用户选择由小熊派采集 FSR，通过 SLE 联动 HH-D01 的按键预约、签到、暂离、六态管理和静默反馈。单板保底由 HH-D01 本地采集，两个版本分别取证。五项知识点按业务需要采用，NFC 留作后续扩展。[D-042 至 D-044](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策)
 
 V1.0 不依赖云平台、手机 App、复杂 Web 前端、机器学习算法或大规模多节点组网。后续竞赛和毕业设计功能分别记录在 `docs/ROADMAP.md`，不作为本阶段交付条件。
 
@@ -15,6 +15,7 @@ V1.0 不依赖云平台、手机 App、复杂 Web 前端、机器学习算法或
 | 标记 | 含义 |
 | --- | --- |
 | 必须完成 | 项目确定的课程核心目标。遇到阻塞时记录缺口和影响，范围调整需用户确认 |
+| 答辩重要目标 | 以双板业务联动为演示目标，若实测有缺口则以单板保底并单列双板结果 |
 | 按需采用 | 有明确用途时尽量体现，采用后需提供证据 |
 | 后续扩展 | 条件具备后单独验证，课程单板验收不依赖此项 |
 | 可选 | 只在时间和硬件允许时加入，不影响 V1.0 最小闭环 |
@@ -23,20 +24,17 @@ V1.0 不依赖云平台、手机 App、复杂 Web 前端、机器学习算法或
 
 ```mermaid
 flowchart LR
-    FSR[FSR 手按] --> GPIO[数字采集]
-    GPIO --> DEC[滤波与时间窗口判别]
-    ADC[分压与 ADC 待电测] -. 备选输入 .-> DEC
-    DEC -->|当前单板| QG[管理端事件队列]
-    DEC -. 双板扩展 .-> QN[节点事件队列]
-    QN --> SLE_S[WS63 SLE Server]
-    SLE_S <-->|SLE SSAP| SLE_C[管理端 SLE Central/Client]
+    FSR[小熊派 FSR 采集] --> DEC[滤波与时间窗口判别]
+    DEC --> SLE_S[H3863 SLE Server]
+    SLE_S <-->|SLE SSAP| SLE_C[HH-D01 SLE Central/Client]
+    LOCAL[HH-D01 本地 FSR] -. 单板保底 .-> QG[管理端事件队列]
     KEY[按键预约与签到] --> QG
     NFC[NFC] -. 后续扩展 .-> QG
-    SLE_C --> QG
+    SLE_C --> CHECK[会话、序号和新鲜度校验] --> QG
     QG --> SM[Seat_Manager_Task]
     SM --> SNAP[状态快照]
     SNAP --> OLED[OLED]
-    SNAP --> LED[SSL 红黄绿指示灯]
+    SNAP --> LED[SSL 三色灯]
 ```
 
 单板时检测任务直接向管理端事件队列投递，检测与管理共用一块板。双板时改用 SLE Central/Client 与 SLE Server 的星形链路，管理端只从该座位选定的数据源接收事件。SLE Mesh 和多节点连接不属于 V1.0 前置条件，连接数以实际配置和测试为准。
@@ -45,37 +43,37 @@ flowchart LR
 
 ### 3.1 管理网关
 
-管理网关使用一块独立 WS63，规划角色为 SLE Central/Client。职责如下：
+管理网关为 HiHope HH-D01，角色为 SLE Central/Client。
 
 - 发现、配对、连接和断开座位节点。
 - 接收传感器事件、节点心跳和完整状态快照。
 - 维护预约记录和本地匿名签到标识。
 - 由 `Seat_Manager_Task` 作为座位状态唯一写入者。
-- 用 OLED 显示状态、原因和倒计时，用 SSL 红黄绿灯指示座位可用性。
+- 按 D-040 通过 OLED 和 SSL 三色灯静默显示状态与异常。
 - 记录最近序号、最近有效时间和节点连接状态。
 
 ### 3.2 座位检测节点
 
-座位检测节点使用另一块独立 WS63，规划角色为 SLE Server。职责如下：
+座位检测节点为 BearPi-Pico H3863 RevA01，角色为 SLE Server。
 
-- 采集 FSR 分压的未滤波读数，记录采样时间、单位和有效性。
-- 进行均值或中值滤波、阈值迟滞和连续样本确认。
+- 按独立核实的接线采集 FSR，记录采样时间、有效性及原始输入。数字手按记录电平与持续时间，ADC 路径记录原始读数与单位。
+- 按采集方式做滤波和时间窗口判定，区分空载、有载、变化待定和失效。
 - 生成载荷变化事件，附带 `node_id`、`seat_id`、序号和本地运行时间。
-- 维护本地连接状态，必要时发送心跳和重连后的完整状态。
+- 定期发送新鲜采样与心跳，响应管理端的完整快照请求。心跳和载荷数据各自检查有效期。
 - 不在节点端宣称“真人识别”，只上报压力和可选活动信号。
 
 ## 4. 功能优先级与完成条件
 
 | 功能 | V1.0 优先级 | 当前证据 | 完成条件 |
 | --- | --- | --- | --- |
-| FSR402B 分压和 ADC 采集 | 必须完成 | V154 手动采样固定返回 0，计划验证自动扫描。分压、独立通道和传感器参数待核实 | 核实原理图和输入范围，保存空载及不同载荷的未滤波读数、单位、有效性和时间戳 |
-| 传感器滤波和时间窗口 | 必须完成 | D1 已验证分类后的连续样本窗口与过期处理，FSR 滤波、迟滞与标定待测 | 连续样本、迟滞和超时事件可以从日志复核 |
+| FSR402B 载荷联动 | 必须完成 | 单板已验证数字手按，小熊派优先数字手按，候选脚待验 | 记录空载、按压、释放、开路与停采，核对原始输入、有效性和时间戳 |
+| FSR402B 分压和 ADC 采集 | 必须完成 | 原规格单列验收。缺独立电阻和万用表，V154 手动采样固定返回 0 | 核实原理图、输入范围和实测分压后，用自动扫描保存空载及不同载荷的未滤波读数、单位、有效性和时间戳。与固定帧和数字手按验收分开记录 |
+| 传感器滤波和时间窗口 | 必须完成 | 单板有数字手按判定记录，远端待验证 | 连续样本、待定、失效和超时事件可以从日志复核 |
 | NFC 签到或座位绑定 | 后续扩展 | 参考图 U1 为 FM11NC08I 通道芯片，主动读卡能力和驱动待核实 | 明确对端，实测匿名交互、签到事件和显示 |
-| 按键预约与签到 | 必须完成 | [019 板载 USER](experiments/019_button_confirm/EXPERIMENT.md) 独立验证通过，[032 事件流](experiments/032_seat_flow/EXPERIMENT.md) 主机模拟通过，[035](experiments/035_seat_serial/EXPERIMENT.md) 实板预约、签到与暂离已验证 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
-| OLED 信息显示 | 必须完成 | [052](experiments/052_seat_oled_live/EXPERIMENT.md) 已确认五种在线画面和两种倒计时，[065](experiments/065_seat_led_stale/EXPERIMENT.md) 有 OFFLINE 写屏记录，待目视 | 复核六态画面、倒计时与操作提示 |
-| SSL 三色静默指示 | 必须完成 | [063](experiments/063_seat_led_live/EXPERIMENT.md) 联调和 [065](experiments/065_seat_led_stale/EXPERIMENT.md) 过期熄灯通过 | 按[六态映射](#74-图书馆静默反馈)核对灯色、异常慢闪、失效熄灯和全程静默 |
+| 按键预约与签到 | 必须完成 | [019 板载 USER](experiments/019_button_confirm/EXPERIMENT.md) 独立验证通过，[032 事件流](experiments/032_seat_flow/EXPERIMENT.md) 主机模拟通过，[035](experiments/035_seat_serial/EXPERIMENT.md) 实板预约、签到与暂离已验证，[074](experiments/074_seat_slot_live/EXPERIMENT.md) 整插版复验 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
+| OLED 与 SSL 静默反馈 | 必须完成 | 073–075 有单板实测记录，离线文字待目视确认 | 对照状态快照、屏幕和灯色，验证异常、离线和恢复 |
 | LED 亮度调节 | 可选 | 待核实各路 PWM 通道及复用 | 如采用，记录占空比、观感及对采样和显示的影响 |
-| SLE 双端通信 | 后续扩展 | HH-D01 和 BearPi-Pico H3863 RevA01 已到手，跨板型互通待验证 | 两块兼容 WS63 完成发现、配对、收发、断开、重连和快照恢复 |
+| 双板 SLE 分布式检测 | 答辩重要目标 | `sdkv102` 提供 UUID Client/Server 样例，小熊派适配和互通待验 | 两板读写、通知和重连通过，远端手按驱动六态，失联或过期进入 `OFFLINE`，重连按快照和新鲜样本恢复 |
 | 座位预约与状态管理 | 必须完成 | [031 六态主机验证](experiments/031_seat_host/EXPERIMENT.md) 通过，[035 单板模拟载荷](experiments/035_seat_serial/EXPERIMENT.md) 验证六态及串口反馈 | 管理端能处理预约、签到、暂离、异常和离线事件并显示结果 |
 | 定时器、信号量、消息队列、互斥锁 | 按需采用 | [D2 四任务](TECHNICAL_PLAN.md#d2-单板任务与事件流)已采用四种机制，[033](experiments/033_seat_build/EXPERIMENT.md) 核验链接，[035](experiments/035_seat_serial/EXPERIMENT.md) 记录运行结果 | 记录实际采用的机制、业务理由、代码位置和运行日志或测试证据 |
 | PIR 活动辅助 | 可选 | 套件含 PIR 说明，接口和安装条件未确认 | 只有完成接口、电压和时间窗口验证后才能加入，不作为真人判断依据 |
@@ -87,7 +85,7 @@ flowchart LR
 
 | 模块 | 计划位置 | 参考接口或引脚 | 确认状态与使用限制 |
 | --- | --- | --- | --- |
-| FSR402B | 检测侧 | [数字手按](experiments/046_seat_real_press/EXPERIMENT.md)五线版用 GPIO10，整插版用 GPIO02，普通上拉，另一脚接 GND | ADC3 分压预案需[独立电测](D3_FSR_HARDWARE.md) |
+| FSR402B | 小熊派，单板保底时接 HH-D01 | HH-D01 整插版用 P02，BearPi 的 GP02 已接蓝灯 | 小熊派须[独立核查针位](HARDWARE_BUDGET.md#bearpi-pico-h3863-reva01)，两板分别留证 |
 | OLED SSD1306 | 管理网关 | I2C1，GPIO15/16，7-bit `0x3C` | [四线设计](HARDWARE_BUDGET.md#oled-独立显示)已实测刷新，实装选阻和上拉未测 |
 | NFC 参考板 FM11NC08I | 管理侧 | I²C 从机默认 7 位地址 `0x57`，可配置 | 核对实际地址、CSN、IRQ、总线和对端，见[资料指南](REFERENCE_GUIDE.md) |
 | SSL LED/GPIO | 管理网关 | [两版接线与复用检查](HARDWARE_BUDGET.md#d42-静默三色指示) | [062 五线](experiments/062_seat_led_polarity/EXPERIMENT.md) BEEP 留空，[073 整插](experiments/073_seat_slot_lights/EXPERIMENT.md) BEEP 下拉静默。三色高有效与互斥通过 |
@@ -98,33 +96,7 @@ flowchart LR
 
 ## 6. SLE 双端协议初稿
 
-双板条件满足后，先采用 sdkv102 的 UUID Client/Server 和 SSAP property 机制。传输方向约定如下：
-
-- Server 到 Central 使用 notification 或 indication 上报传感器、状态和心跳。
-- Central 到 Server 使用 write 请求发送预约动作、测试指令或时间同步。
-- 连接建立后先完成服务发现和 MTU 交换，再处理业务帧。
-- 每个节点保存 `node_id`、连接 ID、最近序号、最近心跳时间和最后完整状态。
-
-逻辑帧使用小端字段，最终序列化方式以实际 SSAP API 和 MTU 验证为准。
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `magic` | 2 bytes | 固定线序 `53 46`（ASCII SF），按字节比较 |
-| `protocol_version` | `uint8_t` | 初稿为 `1` |
-| `message_type` | `uint8_t` | `HELLO`、`HEARTBEAT`、`SENSOR_UPDATE`、`STATE_SNAPSHOT`、`COMMAND`、`ACK` |
-| `node_id` | `uint8_t` | 节点编号 |
-| `seat_id` | `uint8_t` | 座位编号 |
-| `sequence` | `uint32_t` | 节点单调递增序号，重连不覆盖新状态 |
-| `uptime_ms` | `uint32_t` | 节点本地运行时间 |
-| `pressure_raw` | `uint16_t` | 未滤波读数。冻结协议前统一量纲与有效性表示，区分电压和 ADC 码值 |
-| `pressure_level` | `uint8_t` | `LOW`、`STABLE`、`HIGH` 等离散等级 |
-| `aux_flags` | `uint8_t` | 可选 PIR 或传感器标志 |
-| `reported_state` | `uint8_t` | 节点观察状态，不能直接越权写入管理端状态 |
-| `reason` | `uint8_t` | 事件原因 |
-| `payload_len` | `uint16_t` | 附加数据长度 |
-| `payload` | bytes | 仅在需要时使用 |
-
-最小链路实验的短帧以[双板计划第 5 节](SLE_DUAL_BOARD_TEST_PLAN.md)为准。上述业务帧按字段紧凑编码的固定部分为 22 字节，接入前核对实际可用 SSAP 载荷、长度与序号回绕。重启后先同步新会话快照，再接受增量更新。具体 UUID、property handle 和回调字段以头文件和样例为准。
+固定帧见[最小互通](SLE_DUAL_BOARD_TEST_PLAN.md#5-测试数据格式)。[业务帧 v2 提案](D5_SLE_COMPATIBILITY.md#业务帧与恢复)取代原 22 字节草案，按会话、方向、采样序号与本地单调时间核验。管理端写查询和快照请求，节点用通知上报，预约和签到留在 HH-D01。实际 MTU、有效载荷和定时参数须双端验证后确定。
 
 ## 7. 座位状态机
 
@@ -159,7 +131,7 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 
 ### 7.3 D1 课程演示规则
 
-[D-024](DECISIONS_AND_OPEN_QUESTIONS.md) 已确认以下规则。调用者在 `SeatConfig` 中设置 `reservation_ms=30000`、`leave_ms=20000`、`auto_leave_on_empty=false` 和 `auto_clear_on_empty=false`。[实验 031](experiments/031_seat_host/EXPERIMENT.md) 中的 3 个连续同类样本、3000 ms 过期时间须随实际采样周期和 FSR 标定复核。
+[D-024](DECISIONS_AND_OPEN_QUESTIONS.md) 已确认以下规则。调用者在 `SeatConfig` 中设置 `reservation_ms=30000`、`leave_ms=20000`、`auto_leave_on_empty=false` 和 `auto_clear_on_empty=false`。[实验 031](experiments/031_seat_host/EXPERIMENT.md) 中的 3 个连续同类样本、3000 ms 对应模拟配置。069 REAL 使用 2 个样本、1000 ms，双板按[新鲜度设计](D5_SLE_COMPATIBILITY.md#上线去重与异常)复核。
 
 - 预约 30 秒。先预约再签到，签到保留原截止时间，等待稳定有载。先稳定有载且尚未签到会触发异常。重复预约或签到不续时。
 - 暂离 20 秒。申请后先观察到稳定空载，再于期内稳定有载才算返回。未申请暂离就稳定空载，进入 `ABNORMAL` 并结束占用。
@@ -189,7 +161,7 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 
 | 任务或回调 | 主要职责 | 课程机制 |
 | --- | --- | --- |
-| `AdcSamplingTask` | 周期采集 FSR，形成原始值和滤波输入 | ADC，必要时使用定时器唤醒 |
+| `SeatFSR` 或后续 `AdcSamplingTask` | 优先 GPIO 周期采集 FSR，形成原始值和滤波输入 | GPIO 或独立 ADC，按需唤醒 |
 | `SensorDecisionTask` | 迟滞、连续样本和时间窗口判别 | 消息队列、信号量 |
 | `SleServerTask`（双板） | 服务注册、连接回调和上报 | 消息队列、信号量 |
 | `SleCentralTask`（双板） | 扫描、连接、服务发现和接收 | 消息队列、信号量 |
@@ -212,12 +184,13 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 ## 9. 数据流和事件流
 
 ```text
-FSR -> GPIO 数字采样 -> 时间窗口判定 -> SENSOR_UPDATE
+小熊派 FSR -> 载荷判定 -> SENSOR_UPDATE / STATE_SNAPSHOT -> SLE 通知
+单板保底 FSR -> 本地载荷判定 -> SeatEvent message queue
 按键 -> 消抖 -> 预约、签到或暂离事件 -> SeatEvent message queue
-SLE 回调（扩展） -> 拷贝事件 -> 任务转交 -> SeatEvent message queue
-Timer callback -> 信号量 -> 计时任务 -> TIMEOUT 或 HEARTBEAT_EXPIRED -> SeatEvent message queue
+SLE 回调 -> 复制数据 -> 任务校验会话、序号与采样新鲜度 -> SeatEvent message queue
+Timer callback -> 信号量 -> 计时任务 -> TIMEOUT 或 TICK -> SeatEvent message queue
 Seat_Manager_Task -> 状态机 -> 状态快照与输出事件
-状态快照 -> 有效性检查 -> OLED 详情与 SSL 静默指示
+状态快照 -> OLED/LED
 ```
 
 软件定时器回调和 ISR 禁止读写 OSAL 队列。ADC 和 SLE 按实际上下文复制必要数据，受限上下文由任务转交。队列满时记录计数并保留待处理超时。状态快照包含 `state`、`last_sequence`、`last_update_time`、`node_online` 和 `reason`。
@@ -230,7 +203,7 @@ Seat_Manager_Task -> 状态机 -> 状态快照与输出事件
 
 逐项核对[实验总表](EXPERIMENT_LOG.md)。数字手按与 ADC 量测分别记录。
 
-1. FSR 接入安全分压后，空载、物品、书包、真人坐下和临时离座场景都有带单位的未滤波读数及时间记录。
+1. 用实际 FSR 验证空载、手按、保持和释放，记录输入类型、有效性与时间。数字手按只验载荷响应。原规格的 ADC 场景独立取证，电气和安装安全核实后记录空载、物品、书包、真人坐下和临时离座的原始值、单位与时间。未测项目单列缺口。
 2. 按键完成预约、签到和暂离。验证签到与持续载荷共同触发占用，单次抖动不会重复提交动作。
 3. 管理端能显示至少一个座位的 `FREE`、`RESERVED`、`OCCUPIED`、`TEMP_LEAVE`、`ABNORMAL`、`OFFLINE` 状态，状态转换均有事件来源。
 4. 预约超时、暂离到期和持续异常载荷分别可复验，保留事件时间、状态和转换原因。
@@ -238,6 +211,7 @@ Seat_Manager_Task -> 状态机 -> 状态快照与输出事件
 6. 按实际实现说明 ADC 和采用的 RTOS 机制的用途、代码位置和运行证据。
 7. 单板停止有效采样后标记 `OFFLINE`，恢复后重新判定，采样过期时不得自动释放成 `FREE`。
 8. 构建命令、产品配置、固件文件名、烧录方式、串口设置和原始日志被记录。
+9. 双板验收按[答辩彩排](SLE_DUAL_BOARD_TEST_PLAN.md#答辩彩排与验收)核对双向收发、远端载荷事件、断链、心跳继续但样本过期、重连和快照恢复。证据不足时按单板实测范围交付，单列双板进展。
 
 ## 12. 首轮硬件验证顺序
 

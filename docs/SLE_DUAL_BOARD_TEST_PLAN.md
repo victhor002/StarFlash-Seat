@@ -1,16 +1,31 @@
-# SLE 双板最小验证计划
+# HH-D01 与 BearPi-Pico H3863 双板 SLE 联动计划
 
-2026-12-31 更新。HH-D01 和 BearPi-Pico H3863 RevA01 均已到手，跨板型 SLE 互通待实测。下文为 sdkv102 样例路线，小熊派 SDK 和恢复方案待独立核对。固定帧链路验证不依赖 FSR 分压器材，见[当前交接](ROADMAP.md#当前交接)。
+2026-12-31 更新。两块独立主控均有实物照片，第二块为 [BearPi-Pico H3863 RevA01](HARDWARE_BUDGET.md#bearpi-pico-h3863-reva01)。官网列出 SLE 1.0，HH-D01 所用 `sdkv102` 的 `sle_common.h` 定义 `SLE_VERSION=0x10`。小熊派的[透传教程](../references/INDEX.md#bearpi-pico-h3863-官方资料)使用两块同型号板。项目尚待验证两种板型的独立固件和空口互通。
+
+用户已确认**方案 B · 分布式座位检测**为 1 月 9 日答辩重要目标。用一条 SLE 连接管理一个座位，HH-D01 保留独立单板交付版本。角色和 SDK 路线见 [D-042 至 D-044](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策)。
 
 ## 1. 验证目标
 
-用两块兼容 WS63 板完成最小 Central/Server 链路，证明 sdkv102 的 SLE UUID Client/Server 样例可以在实际板卡上完成发现、配对、服务发现、写入、通知、断开和重连。该验证不接入座位状态机，不使用 FSR/NFC，也不宣称多节点能力已经成立。
+### 双板分工
 
-成功后再把 SLE 回调封装为 SeatEvent。失败时先修复 SDK 配置和链路问题，不能用模拟日志替代双板证据。
+| 设备 | 职责 | SLE 数据方向 |
+| --- | --- | --- |
+| BearPi-Pico H3863 RevA01 · Server | 采集 FSR402B，判定载荷变化，标记采样有效性 | 接收快照请求，通知上报载荷、心跳及完整采样快照 |
+| HiHope HH-D01 · Central/Client | USER 预约、签到和暂离，`Seat_Manager_Task` 管理六态，OLED 和 SSL 静默反馈 | 搜索、配对、发现属性，写入请求，校验接收数据并监控失联 |
+
+答辩演示从 HH-D01 上的预约、签到开始。手按小熊派侧的 FSR，观察 HH-D01 进入 `OCCUPIED`。随后让检测端离线，展示 `OFFLINE` 和重连后按新鲜数据恢复。端到端判据见第 10 节。
+
+### 单板保底
+
+[069 整插版恢复步骤与归档](D5_SLE_COMPATIBILITY.md#单板恢复)适用于 HH-D01。双板运行时失联进入 `OFFLINE`，恢复单板须显式切换固件与接线。
+
+### 实施顺序与交付物
+
+按 [D5.1–D5.7](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序)分别验收。D5.3 首轮经用户确认后断电移除底板外设与 FSR，两块独立主控各接一根 USB，应用只运行通信实验。
 
 ## 2. 官方样例和构建目标
 
-### 官方样例
+### HH-D01 的 sdkv102 样例
 
 - Server：device/soc/hisilicon/ws63v100/sdkv102/application/samples/bt/sle/sle_uuid_server
 - Central/Client：device/soc/hisilicon/ws63v100/sdkv102/application/samples/bt/sle/sle_uuid_client
@@ -24,51 +39,49 @@ Kconfig 层级已经确认以下开关名称：
 - CONFIG_SAMPLE_SUPPORT_SLE_UUID_SERVER_SAMPLE
 - CONFIG_SAMPLE_SUPPORT_SLE_UUID_CLIENT_SAMPLE
 
-两块板使用同一个 sdkv102 基线和同一个 ws63-liteos-app target，但分别启用 Server 或 Client 样例。不能在同一固件中同时依赖两个角色来证明双端通信。
+本次核对 `build/config/target_config/ws63/menuconfig/acore/ws63_liteos_app.config` 时 `CONFIG_ENABLE_BT_SAMPLE` 处于关闭状态。`application/samples/bt/sle/CMakeLists.txt` 按角色开关引入样例。实施时核查生成配置、实际 SLE 库、MAP 与角色入口，避免样例和正式业务重复初始化。
 
-### 构建目标
+### 共用 sdkv102 的适配核查
 
-sdkv102 原生验证目标为 ws63-liteos-app。配置完成后，执行阶段命令候选如下：
-
-    cd ~/near_link_sdk/device/soc/hisilicon/ws63v100/sdkv102
-    python3 build.py -c ws63-liteos-app
-
-每个角色分别保存构建日志、配置文件、ELF、MAP 和 FWPkg。当前不执行命令。
+按 D-044 优先走路线 A。[开发环境与恢复](D5_SLE_COMPATIBILITY.md#开发环境与恢复)记录已核官方配置、应用边界和工具差异。D5.2 只需独立启动标识与计数。D5.3 在项目应用内分别引入角色逻辑，不与 SDK 样例重复注册。
 
 ## 3. 设备角色和准备条件
 
-| 设备 | 角色 | 固件配置 | 日志重点 |
+| 设备 | 已定角色 | 样例参考 | 日志重点 |
 | --- | --- | --- | --- |
-| 板 A | Server | UUID Server sample | SLE enable、服务注册、广播、连接、写入回调、notification 返回值 |
-| 板 B | Central/Client | UUID Client sample | 扫描、连接、配对、MTU、服务发现、property 发现、写入确认、notification 回调 |
+| BearPi-Pico H3863 RevA01 | Server | UUID Server | SLE enable、服务注册、广播、连接、写入回调、notification 返回值 |
+| HiHope HH-D01 | Central/Client | UUID Client | 扫描、连接、配对、MTU、服务发现、property 发现、写入确认、notification 回调 |
 
-开始前需要确认：
+用户已确认小熊派刚到货、从未自行烧录，有两根支持数据传输的 Type-C 线，电脑可同时连接两板。两板仅通过 SLE 交换业务数据，USB 各自供电、调试和记录。
 
-1. 两块板是独立的 WS63 主控板，型号和固件接口兼容。
-2. 两块板都能被同一烧录工具识别，且烧录包与板卡型号匹配。
-3. 每块板的串口设备和物理位置可区分。
-4. 分别核实两板端口。下载候选速率 921600，控制台先核对 115200、8N1，另有 UART1 日志速率 921600，实际映射以单板验证为准。
-5. 板间没有额外的 UART、GPIO 或 Wi-Fi 依赖，SLE 空口是唯一通信链路。
-
-两块板分别核对启动和串口记录，再实测双板收发。HH-D01 的 069 整插固件用作单板回归基线。
+1. [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 已枚举 COM6 与 COM7，D-046 选择保留出厂记录并核实恢复。逐板重新枚举和复位，按第 7 节做双串口采集。
+2. 按[下载核对流程](experiments/002_baseline_flash/FLASH_PREPARATION.md)与当次清单逐板复核工具版本、板型、Flash、端口、哈希、镜像、擦除与覆盖范围、启动区、NV 和恢复方案。HH-D01 使用产品 `load_only` 两项包、normal 单次、关闭 Auto burn。小熊派另核工具、包格式及下载参数，禁止跨板套包。
+3. Codex 核对并提供下载候选，用户亲自操作烧录、重试和恢复。失败即停，禁止全片擦除、额外 NV 写入及 eFuse 操作。用户告知烧录完成或工具确认成功后，串口释放即开始相应测试。
 
 ## 4. 最小代码修改范围
 
-本验证只允许在业务工作副本或经过确认的 SDK 集成副本中修改以下样例文件，SDK 原始树保持不变：
+以下是共用 `sdkv102` 时的源码定位，供实现阶段在项目应用或确认过的集成副本中适配。
 
 - sle_uuid_server/src/sle_uuid_server.c
-- sle_uuid_server/src/sle_server_adv.c，仅在需要修改广播名称时
+- sle_uuid_server/src/sle_server_adv.c，仅在需要修改广播标识时
 - sle_uuid_client/src/sle_uuid_client.c
 - 对应样例的 Kconfig 配置或独立配置文件
 
-不修改 SLE 头文件、协议栈、驱动和公共库。最小修改内容如下：
+适配范围限于应用和样例配置。以下差异依据 `sdkv102/application/samples/bt/sle/` 的 UUID 样例及 `include/middleware/services/bts/sle/` 头文件核对。
 
-1. 保留官方服务注册、发现、配对、MTU 交换和 property 发现流程。
-2. Server 保留已有 notification helper，在连接建立后由轻量任务或明确的测试触发点发送固定测试帧。
-3. Client 在 ssapc_callbacks_t 中登记 notification callback，打印长度、连接 ID、序号和每个字节。当前官方 Client 样例只登记发现、写入和读取回调，notification callback 需要按头文件确认字段后添加。
-4. Client 保留服务发现完成后的写入请求，写入固定测试帧。
-5. Server 的写入回调打印 request_id、handle、length 和 value，并按头文件要求发送响应。回调指针只在回调上下文内读取或复制。
-6. 回调不阻塞，不直接执行状态机，不调用可能长时间等待的队列操作。
+1. `sle_uuid_client.c` 的扫描回调收到首个非空结果就停扫。先按约定广播标识筛选，再验证服务和属性 UUID。分别覆盖首次配对与已配对重连，断开后作废旧句柄，重新扫描、交换 MTU 并发现服务。
+2. 当前 Client 以 `g_find_service_result.start_hdl` 发起写入。应从匹配属性的 `ssapc_find_property_result_t.handle` 取得目标句柄，核对操作权限和通知配置后再读写。记录当次有效的 client ID、连接 ID 与回调状态。
+3. `sle_ssap_client.h` 有 `ssapc_callbacks_t.notification_cb`，当前 UUID Client 未注册。补齐通知接收，保存实际长度和原始字节。
+4. UUID Server 当前读写回调仅打印元数据。核对 `request_id`、句柄和长度，按 `need_rsp` 及 SDK 响应模式处理 `ssaps_send_response`。测试前约定可读属性的预期字节。示例 `sle_uuid_server_send_report_by_handle` 调用 `ssaps_notify_indicate` 后直接返回成功，适配时需记录底层调用的实际返回码。收包以对端回调为准。
+5. 回调只在有效期内复制数据并及时完成协议要求的响应。受限上下文安全唤醒任务，由任务记录、校验并投递。ISR 和软件定时器回调禁止读写 OSAL 队列。队列满、超长或丢帧要计数并处理，避免旧数据延长有效期。
+
+### D5.3 接口核对
+
+- **入口与筛选** · 参考 `sle_server_adv.c` 和 `sle_device_discovery.h`。先准备持久回调表，按 API 时序注册并检查每步返回值和异步状态。两端 `enable_sle` 就绪后，Server 等服务启动成功再 `sle_set_announce_param`、`sle_set_announce_data`、`sle_start_announce`。建议广播带完整名称 `SF-SEAT-D5-01`，记录地址类型和目标地址别名。Client `sle_set_seek_param`、`sle_start_seek`，校验广播字段长度及完整名称，结合本轮 Server 地址匹配。多目标歧义继续扫描。锁定一个目标后 `sle_stop_seek`，停扫成功再 `sle_connect_remote_device`。名称只用于筛选。
+- **建链** · `sle_connection_manager.h` 的 `connect_state_changed_cb` 保存 conn_id、地址与连接代次。`SLE_PAIR_NONE` 先 `sle_pair_remote_device`，等 `pair_complete_cb` 成功。已配对且安全状态就绪时直接进入交换，两条路径仅启动一次。样例 Client 仅在配对完成回调交换，且交换用 client_id 1、发现与读写用 0，须核实并统一有效 ID。`ssapc_exchange_info_req` 成功后记录双方回调的 MTU 和版本。
+- **服务** · `sle_ssap_server.h` 的 `ssaps_register_callbacks`、`ssaps_register_server`、`ssaps_add_service_sync`、`ssaps_add_property_sync`、`ssaps_add_descriptor_sync`、`ssaps_start_service` 逐步核对。实验可沿用样例 16 位 service `0xABCD`、property `0x1122`，`sle_uuid_setu2` 设 len=2 并从 uuid[14] 写入小端值，按实际回调核对长度和有效字节。样例只设置读写权限，property 的 `operate_indication`、长度及 descriptor 类型等零初始化字段须补核。按 `sle_ssap_stru.h` 明确读、带响应写、通知操作位，读写权限和属性容量，显式设置 `SSAP_DESCRIPTOR_CLIENT_CONFIGURATION`、读写权限、长度 2。验证禁用 0000、允许通知 0001、指示 0002 的区别，按本次连接重新配置和确认通知。
+- **发现与收发** · `ssapc_find_structure` 查主服务，校验 UUID、状态和范围后在该范围按 `SSAP_FIND_TYPE_PROPERTY` 查属性。由 `ssapc_find_property_cbk` 检查 UUID、handle、操作位和描述符列表，完成回调后再发起操作。以属性 handle 和正确 type 区分配置与值。`ssapc_write_req` 带响应写值，等 `write_cfm_cb` 再 `ssapc_read_req`，由 `read_cfm_cb` 比较回显。Server 检查 `need_authorize`、`need_rsp` 及请求状态，应用应答模式下对需答请求用相同 request_id、状态与读值调用 `ssaps_send_response` 一次，避免与栈自动响应重复。写成功缓存限当前连接，读后由任务触发 `ssaps_notify_indicate`，Client 以 `notification_cb` 独立验收。
+- **生命周期** · 样例的全局连接、服务缓存仅适合单连接。Server 回调表局部变量、通知发送后立即释放 buffer 的做法须核对复制时点。保留回调表及在途数据至栈确认可释放。拒绝其他连接、迟到回调和越界数据。`sle_disconnect_remote_device` 后双方按断开回调作废连接、在途事务、订阅与客户端发现缓存，Server 复用已注册服务重新广播，Client 自动重扫。重连重新配对判断、交换、发现并订阅。小熊派官方 `sle_uart_client.c:214` 和 `sle_uart_server.c:292` 可参考通知注册及底层返回值传递。保留串口作日志，去掉 UART 透传和字符串假设。
 
 实际修改前先阅读当前 sdkv102 头文件和样例版本，不能从旧 sdkv100 文件复制回调结构体。
 
@@ -84,43 +97,45 @@ sdkv102 原生验证目标为 ws63-liteos-app。配置完成后，执行阶段�
 | sequence | 1 | 从 0x01 开始递增 |
 | payload | 0 至 8 | 固定测试字节 |
 
-第一轮可以使用：
+D5.3 约定写入成功后原样读回，通知另发。测试向量如下。
 
 - Client 写入：53 46 01 01 01 11 22 33 44
 - Server 通知：53 46 01 02 01 AA 55
-- 第二轮序号改为 02，payload 改为 00 FF 5A A5
+- 重连后写入 `53 46 01 01 02 00 FF 5A A5`，读回同 9 B，通知 `53 46 01 02 02 00 FF 5A A5`
 
-收到的数据必须同时打印十六进制和长度。该格式只用于链路验证，不能直接作为最终座位协议。最终业务帧按 COURSE_PROJECT_SPEC.md 的版本化字段实现。
+收到的数据必须同时打印十六进制和长度。该格式只用于链路验证，不能直接作为最终座位协议。业务编码见[业务帧与恢复](D5_SLE_COMPATIBILITY.md#业务帧与恢复)。
 
 ## 6. 连接和收发流程
 
 ### Server 流程
 
-1. 启动 sdkv102 固件并观察 SLE enable 回调。
+1. 启动已核对的 Server 固件并观察 SLE enable 回调。
 2. 注册 SSAP Server、service、property 和 descriptor。
-3. 启动广播，确认设备名和广播状态日志。
+3. 确认服务启动回调成功后再启动广播，核对设备名和广播状态日志。
 4. 等待 Client 连接，记录 conn_id、地址摘要和 pair state。
 5. 记录 MTU 变化和服务启动结果。
-6. 收到 Client write 后打印固定帧，发送 write response。
-7. 使用官方 notification API 发送固定通知，记录返回码和 conn_id。
+6. 收到 Client write 后记录固定帧，按请求响应。核对 Client 读回的属性值与 Server 预期一致。
+7. 确认通知配置就绪后，使用 notification API 发送对应序号的固定通知，记录返回码和 conn_id。
 8. 断开后确认广播重新启动。
 
 ### Central/Client 流程
 
 1. 启动 SLE 并开始扫描。
-2. 发现 Server 后停止扫描并连接。
-3. 连接成功后完成配对和 MTU 交换。
-4. 查找 primary service 和 property，记录 start handle、end handle、property handle 和 UUID 长度。
-5. 发送固定写入帧，等待 write confirmation。
+2. 发现目标 Server 后停止扫描并连接。
+3. 连接成功后根据配对状态完成配对或复用已有关系，交换 MTU。
+4. 查找 primary service 和 property，记录起止句柄、property handle 和 UUID，完成通知配置。
+5. 向匹配的 property 发送固定写入帧，等待 write confirmation。
 6. 读取 property，打印返回长度和字节。
 7. 接收 notification，打印连接 ID、长度、十六进制内容和序号。
-8. 断开后观察连接回调，再次扫描并重连。
+8. 主动断开后观察两端连接回调，再次扫描并重连。重复属性发现、读写与通知，使用新序号。
 
 连接 ID、地址、handle、MTU、状态码和断开原因必须从实际串口日志抄录，不能使用示例中的固定值。
 
 ## 7. 日志观测和记录表
 
-两块板同时打开串口记录，日志至少包含以下字段：
+WSL2 本次未见 `/dev/ttyS5`、`/dev/ttyS6` 或 `/dev/ttyUSB*`。采用 [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) Windows PowerShell 5.1 + `SerialPort` 路径。先枚举 GetPortNames 与 PnP，再分别开两个独立进程，COM6/client 与 COM7/server 各自保存 raw、timing.csv、控制台、命令、版本和 SHA-256。按各板配置确认 115200 8N1、无流控、DTR/RTS 关。使用同一主机 UTC 时间与进程单调计时、块偏移和长度，记录两进程起点及各次 RST 标记，分别先后复位核对唯一固件标识。独立刷盘和 finally 关闭，异常时另一端继续记录。
+
+写入前仅关闭目标进程并核实工具独占，用户操作完成且工具释放即新建分段采集。按实验轮次、连接代次、方向、操作、序号、长度、十六进制逐条匹配，业务增加 session_id。主机时间用于排序，跨板 conn_id 可不同，读块间隔不能当单向空口延迟。逐板记录以下字段。
 
 - 时间戳或日志行序号
 - 板卡角色和固件文件名
@@ -132,6 +147,8 @@ sdkv102 原生验证目标为 ws63-liteos-app。配置完成后，执行阶段�
 - write/read/notification 的长度、序号和十六进制内容
 - 断开原因和重连时间
 
+正式构建、下载、启动和通信测试分别编号，在 `docs/experiments/<编号>_<名称>/EXPERIMENT.md` 与[实验总表](EXPERIMENT_LOG.md)记录方法、版本、命令、结果和限制。原始串口、工具日志和清单存入 `.local/experiments/` 同编号目录。公开记录用板卡别名、相对路径和脱敏摘要。双端按会话、方向、序号和内容对照，连接 ID 与时钟按各端独立记录。
+
 建议记录表：
 
 | 轮次 | Server 日志 | Client 日志 | 结果 |
@@ -141,20 +158,21 @@ sdkv102 原生验证目标为 ws63-liteos-app。配置完成后，执行阶段�
 | 连接/配对 |  |  |  |
 | MTU/服务发现 |  |  |  |
 | Client 写入 |  |  |  |
+| Client 读回 |  |  |  |
 | Server 通知 |  |  |  |
 | 断开 |  |  |  |
-| 重连 |  |  |  |
+| 重连并复测双向收发 |  |  |  |
 
 ## 8. 成功判据
 
 SLE 双板最小验证只有在以下证据齐全时才标记通过：
 
-1. 两块独立 WS63 均使用 sdkv102 生成的固件，角色配置可追溯。
+1. 两块独立 WS63 的板型、角色、各自 SDK 版本、配置和固件哈希可追溯，符合用户选定路线。
 2. Client 能发现并连接 Server，日志含 conn_id 和配对结果。
 3. Client 完成 service/property 发现，日志含 handle 和 UUID 长度。
-4. Client 的固定写入帧在 Server 回调中以相同长度和内容出现。
+4. Client 的固定写入帧在 Server 回调中以相同长度和内容出现，写确认成功，读回内容符合事先约定。
 5. Server 的固定 notification 帧在 Client notification callback 中以相同长度和内容出现。
-6. 至少完成一次主动断开和一次重连，断开原因和重连日志可复核。
+6. 至少完成一次主动断开和一次重连，记录原因和重连日志。新会话重做读写和通知，覆盖含 `00` 的第二轮数据。
 7. 没有把旧 SDK 日志、单板日志或模拟输出混入结果。
 
 延迟、收包率、最大连接数和稳定运行时间不在这个最小验证中预先承诺，后续按真实实验测量。
@@ -162,7 +180,7 @@ SLE 双板最小验证只有在以下证据齐全时才标记通过：
 ## 9. 失败排查顺序
 
 1. 先确认两块板、固件和串口对应关系。
-2. 确认两边都是 sdkv102，检查 SDK_VERSION、target 和 Kconfig。
+2. 按选定路线比对两端 SDK 版本、target、Kconfig、链接库和实际角色。
 3. 确认 Server 固件广播，Client 是否实际进入扫描回调。
 4. 检查 SLE enable、连接状态码、pair state 和断开原因。
 5. 检查 service/property 发现的 UUID 长度、handle 范围和状态码。
@@ -173,14 +191,29 @@ SLE 双板最小验证只有在以下证据齐全时才标记通过：
 
 每次排查只改变一个变量，保留失败日志和固件哈希。
 
-## 10. 与座位业务的边界
+## 10. 业务联动与断线验收
 
-单板先通过本地队列验证状态机。双板最小验证通过后再接入 SLE 业务，需增加：
+### 共用约束
 
-- protocol_version、node_id、seat_id、sequence_number 和 uptime_ms。
-- 心跳、数据过期、OFFLINE、重复包和重连状态快照。
-- SLE 回调到 SeatEvent 消息队列的复制边界。
-- Central 侧唯一状态写入者 Seat_Manager_Task。
+- 第 8 节通过后按[业务帧与恢复](D5_SLE_COMPATIBILITY.md#业务帧与恢复)验证容量、会话、时钟、队列和采样失效。
+- 连接后识别对端并同步完整快照，再接收增量。按会话和序号去重，覆盖乱序、回绕、复位后序号重启和旧会话迟到包。重连时清理待发送的过期动作，重发快照，避免重复执行业务动作。
+- 保留 HH-D01 的 `Seat_Manager_Task` 为唯一业务状态写入者。USER 短按沿用已有业务规则，OLED 和 SSL 读取同一快照。按 D-024 回归预约 30 秒、暂离 20 秒，失联期间原截止时间继续走。通信心跳周期、样本有效期及重连间隔须根据两端实测时序确认。
 
-本计划不验证预约、NFC、FSR 或真人占用判别，也不把 UUID 样例的单连接变量改写成多节点连接表。
+### 远端检测节点接入
 
+1. 先按[小熊派硬件核验](HARDWARE_BUDGET.md#bearpi-pico-h3863-reva01)独立测采样和失效。通过后小熊派按期发送新样本并及时通知变化，HH-D01 下发快照请求。每个座位仅接收选定数据源，远端构建排除本地 FSR 与模拟生产者。
+2. 以本树 [sf_event.h](../src/common/sf_event.h) 为接口参考。接收任务将待定、新鲜分类、失效分别转成 `SF_EVENT_LOAD_PENDING`、`SF_EVENT_SAMPLE`、`SF_EVENT_DATA_LOST`。传输序号独立于管理端消费序号。两板时钟起点不同，按接收端单调时钟结合样本年龄、传输和排队时间核验 `measured_ms`。不能证明新鲜时按过期处理。
+3. 回归空载、预约、签到后有载、暂离返回、到期和异常确认。分开注入断链、仍有心跳但采集停止、重复帧和节点重启。心跳只证明通信活性。失联或样本过期优先进入 `OFFLINE`，保留上下文并暂停释放。重连后先收新会话快照和新鲜样本，重建稳定窗口再按预约和时限判定。
+
+### 答辩彩排与验收
+
+| 操作 | HH-D01 预期表现 | 双端取证 |
+| --- | --- | --- |
+| 管理端先启动，再启动小熊派。另测反向顺序 | 无有效数据时 `OFFLINE`，收到快照且稳定空载、无预约后 `FREE` | 上线、快照、采样序号、首次有效时间 |
+| USER 预约、签到，30 秒内在小熊派侧稳定手按 | `RESERVED`，签到后等待稳定有载，再进入 `OCCUPIED` | 按键事件、远端采样、接收与状态变化、屏幕和灯色 |
+| USER 申请暂离，松手至稳定空载，在 20 秒内重新稳定按住 | `TEMP_LEAVE` 后恢复 `OCCUPIED` | 先空载再有载的顺序和原截止时间 |
+| 未申请暂离即稳定松手 | `ABNORMAL`，稳定空载后按键确认解除 | 异常原因、确认事件和恢复状态 |
+| 从有效状态断开小熊派，另测心跳继续但采样停滞 | `OFFLINE`，保留上下文，禁止因失联释放座位 | 断连原因或过期时间、屏幕和灯色、旧帧拒绝记录 |
+| 重新上电，或在同一连接恢复采样 | 断链重连先请求完整快照。同一连接停采恢复时先确认新样本。重建窗口后结合原预约与截止时间判定 | 对照会话、序号、样本年龄和恢复原因 |
+
+固定帧、远端采集、业务联动和离线恢复分别登记结果。彩排前若仍缺单项证据，按第 1 节准备 069 单板演示，双板按实际完成项展示。数字手按只反映载荷响应，开路与实际空载的可区分性须另测。
