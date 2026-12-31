@@ -37,6 +37,7 @@
 | D-029 | 2026-12-30 用户授权修改 SDK 副本并执行 `hb build`，切换到 SF-D3-GPIO-01 FSR_DIGITAL | [037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 已完成。D2 归档可供恢复，下载、接线、上电和采集另行确认 |
 | D-030 | 2026-12-30 授权 [038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 同一 HH-D01、WS63、COM6、921600、BurnTool 5.0.39 单次手动 normal 下载 SF-D3-GPIO-01 产品 load_only 两项包，成功后 [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 串口启动验证 | [037 清单](experiments/037_fsr_gpio_build/artifacts.sha256) SHA-256 `1278b657784e58b78271c20114083e421cc247b14bf1061ddef235ceb68a8830`。加载 Loader，仅覆盖应用，估算映射 `[0x230000, 0x37A000)`。Auto burn 关、Auto disconnect 开，禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停。下载成功，授权已使用，重试或恢复另取授权 |
 | D-031 | 2026-12-30 用户同意单片 FSR 断电接线、上电和手按测试 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 沿用 038 固件，GPIO10 普通上拉，裸片接 GPIO10 与 GND。三轮按放及复验通过。D3.3 和 D3.4 另行确认 |
+| D-032 | 2026-12-30 用户同意进入 D3.3 数字载荷判定与主机测试 | [041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成。按下 400 ms、松开 160 ms 是依据 040 选取的手按试验值。D3.4 业务接入另行确认 |
 
 ## B. 待核实事项
 
@@ -63,7 +64,7 @@
 | Q-019 | GPIO10 / PWM2 能否让独立 SSL B1 短响后停止？ | [028](experiments/028_buzzer_build/EXPERIMENT.md) 按 80 MHz PLL 推算约 2700 Hz，API 固定返回 40 MHz | [030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮均一声短响后安静，停组、GPIO 低回读和延时复查通过。实际波形、频率和电平待仪器验证 |
 | Q-020 | 已确定 · REAL 模式 USER 交互 | 035 时长操作易混淆 | D-027 选 C，见[演示脚本](D3_FSR_PLAN.md) |
 | Q-021 | V154 窗口活性、手按分离度与延迟能否支撑演示？ | 两槽可能夹旧值，断线可似空载 | 松手、按压、保持和释放，按独立采集、回放和实板业务取证 |
-| Q-022 | 已验证常规手按 · GPIO10 普通内部上拉能否分辨手按和释放？ | 梳形外观、双公针，具体料号待核。轻压有短暂释放，开路也可读高 | [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 空引脚稳定为高。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验完整，轻压与复位准备阶段出现 60–80 ms 短暂释放。后续按[判定计划](D3_FSR_PLAN.md)验证抗抖动 |
+| Q-022 | 已验证常规手按 · GPIO10 普通内部上拉能否分辨手按和释放？ | 梳形外观、双公针，具体料号待核。轻压有短暂释放，开路也可读高 | [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 空引脚稳定为高。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验完整，轻压与复位准备阶段出现 60–80 ms 短暂释放。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 主机回放过滤已知短脉冲。板端判定效果待验 |
 
 ## C. 需要谨慎对待的说法
 

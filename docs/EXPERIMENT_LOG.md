@@ -46,3 +46,4 @@
 | 038 | 2026-12-30 | HH-D01 手动 normal 下载 SF-D3-GPIO-01 产品两项包 | 末帧一次 StartBurn，应用 0x149040，工具报告成功，D-030 已使用 | [038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) | optLog 仅记启停，未回读 Flash。启动见 039 |
 | 039 | 2026-12-30 | SF-D3-GPIO-01 FSR_DIGITAL 空引脚串口验证 | 两次复位各 16 条 RELEASED，跳变与断档均为 0，平均轮询间隔 20 ms | [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) | Q-013 持续。真实手按待测 |
 | 040 | 2026-12-30 | SF-D3-GPIO-01 单片 FSR 手按 | 三轮按放及复验完整，最长保持 10.421 s，按住复位首报 PRESSED。97 条报告无断档 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) | 轻压和复位准备期间短暂释放 60–80 ms。Q-013 持续 |
+| 041 | 2026-12-30 | D3.3 GPIO 数字载荷判定、040 报告回放及主机回归 | 97 条报告、23 个完整区间，4 段短低与 3 段短高被过滤。三配置下 D1、D2、入口和 GPIO 回归及目标语法通过 | [041](experiments/041_fsr_load_host/EXPERIMENT.md) | 试验值，非逐次实板记录。业务队列和整机时序待测 |

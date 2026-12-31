@@ -1,6 +1,6 @@
 # D3 · 独立采样、标定和业务接入计划
 
-2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 已完成数字手按实测。独立 ADC、D3.3、D3.4 后续分别确认。
+2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 已完成数字手按实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成 D3.3 数字判定与主机回放。独立 ADC 与 D3.4 后续分别确认。
 
 ## 基线与回退
 
@@ -27,7 +27,7 @@
 
 ### 裸片手按演示（D-027）
 
-课设使用一片裸露 FSR，平放桌面，指腹按感应区。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验均完整，最长按下 10.421 s。轻压和复位准备阶段有 60–80 ms 的短暂释放，点按窗口有 160、220、340 ms 的按下段。后续判定需覆盖这些实测片段，区分原始电平和已确认状态。日志按事件和周期输出，仅可回放已记录的报告。实座安装、物品分类与人体测试移出本次演示，证据仅支持手按载荷响应。
+课设使用一片裸露 FSR，平放桌面，指腹按感应区。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验均完整，最长按下 10.421 s。轻压和复位准备阶段有 60–80 ms 的短暂释放，点按窗口有 160、220、340 ms 的按下段。041 已回放这些实测片段，区分原始电平和已确认状态。日志按事件和周期输出，仅可回放已记录的报告。实座安装、物品分类与人体测试移出本次演示，证据仅支持手按载荷响应。
 
 业务脚本沿用 D-024，载荷由手指提供。验收时记录每次操作与状态变化的时间差。
 
@@ -41,6 +41,23 @@
 当前缺独立电阻和万用表，ADC 实物流程待电测。模拟版按 D-025 单独演示。
 
 ## D3.3 判定和主机验证
+
+### GPIO10 手按模式
+
+[接口](../src/common/sf_fsr_load.h)和[实现](../src/common/sf_fsr_load.c)复用 SeatLoad。一次启动清零一个 FsrLoad，由单个采集任务独占。直接向 `sf_fsr_update` 输入原始 GPIO 电平、实际采集时刻和当前单调毫秒。驱动失败或配置异常传 -1。任务有机会执行而没有新读数时调用 `sf_fsr_check` 检查失效。检查调用不产生新样本。
+
+| 情形 | 处理 |
+| --- | --- |
+| 连续低 400 ms / 高 160 ms | 分别确认 PRESENT / EMPTY。仅新读数返回 READY 才能用 stable 和 confirmed_ms 产生 SAMPLE |
+| 起步、切换或短脉冲 | 候选起点随电平变化重置。WAITING 时 stable 仅供查看历史，禁止用旧值续鲜。恢复原电平也须连续满足时长 |
+| 非法电平、时钟回退、重复或逆序采样、未来时间、样本年龄或间隔超过 80 ms | LOST，清空窗口和结论。处理异常的这一读数舍弃。恢复要求采集时刻晚于截止并重新确认 |
+| 连续跳变无法稳定满 1000 ms | LOST。D3.4 需传 DATA_LOST 并在投递失败后优先补发。整个任务停摆时，由管理端按最后稳定采集时间执行过期检查 |
+
+040 的输入只有高低两值。均值和一阶低通会把多次短按累加为占空比，中值与截尾均值依赖完整等间隔窗口，原始报告无法重建这些窗口。电压双阈值需要模拟读数。采用单一连续时长规则，规避按次数时调度间隔变化的影响。手按试验值依据与回放局限见 [041](experiments/041_fsr_load_host/EXPERIMENT.md)。80 ms 沿用独立任务的断档保护，1000 ms 是限制持续抖动的试验上限，均待联调复核。数字高也可能是断路，低也可能是短路，无法检测电阻漂移或识别物体类别。
+
+**响应预算**。采集端直接用原始电平，跳过 036 的独立消抖。主机用 D1 最少的 2 次同类样本确认，连续满足条件后每次采样均可输出。若采样固定为 20 ms，首个电平样本至 D1 转换需按下 420 ms、松开 180 ms。计入等待首个样本，分别至多 440、200 ms，另加机械响应和排队处理时间。若每次间隔至多 T，持续稳定且无失效或丢样，保守上界为机械响应 + 门限 + 3T + 处理及排队上界（首次采样、跨过门限和 D1 再确认各至多一个间隔）。停采离线最迟在最后有效采集时间加 stale_ms 和管理端最大复核延迟后可见。主机契约测试取 stale_ms=1000。板端时序仍待 D3.4 验证。
+
+### ADC 预案（待电测和标定）
 
 拟做独立 C11 判定模块，输入窗口时间、两槽 mV、有效性和序号，输出指标、候选 SeatLoad、有效性及原因。复用 [sf_event.h](../src/common/sf_event.h) 和 [sf_seat_state.c](../src/common/sf_seat_state.c)。
 
@@ -60,10 +77,11 @@
 
 ```mermaid
 flowchart LR
-    F[FSR 分压] --> A[ADC 自动扫描]
+    P[GPIO10 原始电平] --> R[SeatFSR 判定任务]
+    F[备选 FSR 分压] --> A[ADC 自动扫描]
     A --> I[IRQ 填槽]
     I --> C[关通道回调复制]
-    C --> R[SeatFSR 判定任务]
+    C --> R
     R -->|REAL| X{构建互斥}
     S[SeatSim] -->|SIMULATED| X
     X -->|SAMPLE / DATA_LOST| Q[OSAL FIFO]
@@ -118,7 +136,7 @@ REAL 模式消抖释放后短于 1 s 触发业务，长按和超长按预留、�
 | 证据 | 进度与待验内容 |
 | --- | --- |
 | 主机合成 | 旧超时、重复、满队列、丢样恢复、部分初始化失败、采样过期和业务到期同刻优先 OFFLINE，模式互斥 |
-| 主机真实回放 | 手按轮次、短峰、保持、释放、误判、时间预算和失效恢复 |
+| 主机真实回放 | [041](experiments/041_fsr_load_host/EXPERIMENT.md) 两段 97 条报告和 23 个完整区间已核对。逐次时序与异常由合成测试覆盖 |
 | SDK 构建与静态 | 独立/REAL/模拟目标分别检查，入口、真实头库、模式与包一致，失败路径可追踪 |
 | 独立 GPIO 实板 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 松手和按住复位、常规按放、10 秒保持、点按及复验已记录。带载冷启动待测 |
 | 独立 ADC 实板 | 电测后比表、启动已按住、松手与按压、停扫/复位、丢窗 |
