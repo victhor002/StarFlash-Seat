@@ -1,6 +1,6 @@
-# D5.1–D5.3 · 双板适配、恢复与载荷协议
+# D5.1–D5.4 · 双板适配、恢复与载荷协议
 
-2026-12-31。按 [D-048](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 优先推进课设。路线 A 已完成独立构建、核包及[首次写入核验](#首次写入核验)，首次下载成功，078 启动失败，082 修正版通过 [086 两轮 RST](experiments/086_bearpi_fix_serial/EXPERIMENT.md)。[100](experiments/100_sle_server_first/EXPERIMENT.md) 和 [101](experiments/101_sle_frames/EXPERIMENT.md) 已完成跨板固定帧，远端 GPIO 针位和业务协议待验。阶段入口见[实施计划](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序)。
+2026-12-31。按 [D-048](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 优先推进课设。路线 A 已完成独立构建、核包及[首次写入核验](#首次写入核验)，首次下载成功，078 启动失败，082 修正版通过 [086 两轮 RST](experiments/086_bearpi_fix_serial/EXPERIMENT.md)。[100](experiments/100_sle_server_first/EXPERIMENT.md) 和 [101](experiments/101_sle_frames/EXPERIMENT.md) 已完成跨板固定帧，小熊派已完成 [GP10 空脚测试](experiments/120_bearpi_fsr_open/EXPERIMENT.md)，[实片三轮按放](experiments/127_bearpi_fsr_stable/EXPERIMENT.md)与[共存版构建](experiments/129_bearpi_fsr_sle_build/EXPERIMENT.md)通过。阶段入口见[实施计划](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序)。
 
 ## 单板恢复
 
@@ -63,7 +63,7 @@ HH 依据本地 HH-D01 规格说明书 V03 第 5–9 页、原理图第 1–2 �
 - [102](experiments/102_sle_server_rst/EXPERIMENT.md) 小熊派 RST 后，HH 连续 10 次配对拒绝。[103](experiments/103_sle_client_rst/EXPERIMENT.md) HH 人工 RST 后恢复。[104](experiments/104_sle_client_recover/EXPERIMENT.md) 收到明确拒绝且已断连后注销 Client、停启 SLE，每次故障最多一次，保留未完成序号。成功完整收发才重置失败预算。[107](experiments/107_sle_server_rst_retest/EXPERIMENT.md) 自动恢复配对后，Server 收到 MTU 请求，Client 等待回调超时。
 - 104 ELF 显示 gle_cleanup 清理传输回调，btsrv_sle_ssapc_init 有一次性标志，公开 ssapc_register_callbacks 只更新应用表。Client 04 在重新启用成功后调用当前 libbth_gle.a 导出的 ssapc_register_interbal_cbks，沿用库中七个处理函数。该符号拼写按实物库，公开头未声明，按当前 ELF 无入参调用并忽略返回寄存器。可用性依靠 MTU、发现与真实收发回调验证。替换库需复核 ABI。配对仍由 SDK 执行，应用未调用清配对接口。
 - [108](experiments/108_sle_client_callbacks/EXPERIMENT.md) 生成内存报告失败，[109](experiments/109_sle_client_rebuild/EXPERIMENT.md) 同一应用源码在干净副本构建成功。[112](experiments/112_sle_client_first/EXPERIMENT.md) Client 先运行通过，[114](experiments/114_sle_client_recovery/EXPERIMENT.md) Server 持续运行时 HH 复位通过。[113](experiments/113_sle_server_recovery/EXPERIMENT.md)、[115](experiments/115_sle_server_repeat/EXPERIMENT.md) 两次小熊派复位后，HH 均自行完成重配对、MTU、发现、订阅和首组读写通知，断开回调至完成 3785、4125 ms。两次停启都看到 IRQ 46 重复创建提示。重试限额耗尽或启停失败时仍需人工介入。未测同一 Client 开机内长期反复停启。
-- 固件对应源码分别以 092 和 109 的私有 source 快照为准。092 后公共 link.h 增加 DISABLED 事件及 pair_rejected 标志，link.c 增加置位和复位，Server 角色不使用该标志。最终主机回归覆盖当前两角色，实板 COM7 始终按 092 包识别。工程采用 0x5301 / 0x5302 注册 Server / Client，业务服务 0xABCD 和属性 0x1122 的有效字节在 uuid[14]、uuid[15]，分别为 CD AB 和 22 11。
+- 固件对应源码分别以 092 和 109 的私有 source 快照为准。092 后公共 link.h 增加 DISABLED 事件及 pair_rejected 标志，link.c 增加置位和复位，Server 角色不使用该标志。最终主机回归覆盖当前两角色，D5.3 实板 COM7 按 092 包识别。工程采用 0x5301 / 0x5302 注册 Server / Client，业务服务 0xABCD 和属性 0x1122 的有效字节在 uuid[14]、uuid[15]，分别为 CD AB 和 22 11。
 
 ## 首次写入核验
 
@@ -98,7 +98,7 @@ HH 依据本地 HH-D01 规格说明书 V03 第 5–9 页、原理图第 1–2 �
 
 | 芯片 / 丝印 | U2 / 官网针号 / 背面右排 | pin mux、外部网络和启动风险 | 普通上拉与建议 |
 | --- | --- | --- | --- |
-| GPIO10 / GP10 | 14 / 34 / 第 14 | 模式 0，图示直出。非启动字，复用 PWM2、ANT0_SW、SPI0 CS、I2S、ADC3 | **首选**。有 HH 数字判定验证基础，避开 UART 和灯。先核 RF 选路、复位方向及采样任务所有权 |
+| GPIO10 / GP10 | 14 / 34 / 第 14 | 模式 0，图示直出。非启动字，复用 PWM2、ANT0_SW、SPI0 CS、I2S、ADC3 | **118 选用**。背面右第 14 位，GP09 与 GP11 之间。两轮空脚回读一致 |
 | GPIO07 / GP07 | 11 / 31 / 第 11 | 模式 0，图示直出，紧邻第 10 位 GND。非启动字，UART2_RX、SPI、I2S、ADC0 | **备用**。先排除 WVT UART2 与其他初始化，再核输入上拉回读 |
 | GPIO08 / GP08 | 12 / 32 / 第 12 | 模式 0，图示直出。非启动字，UART2_TX、PWM、SPI、ADC1 | 次选。`uart_porting.c:156–157` 可重配 07/08，TX 主动输出风险更高 |
 | GPIO12 / GP12 | 16 / 36 / 第 16 | 模式 0，图示直出。非启动字，ANT1_SW、I2S、ADC5 | 暂缓。先查天线开关及启动偏置 |
@@ -106,20 +106,44 @@ HH 依据本地 HH-D01 规格说明书 V03 第 5–9 页、原理图第 1–2 �
 
 启动前排除 GP01/03/04/06/09/11 的上拉，01/09/11 禁外加上拉，09 与 11 禁同时高。PWR_ON 上升前至少 1 ms 至后至少 10 ms 保持启动字稳定。保留 P13/14 调试、P15/16 UART1 和 USB UART0。数字采集只在已知固件接管后启用普通 `PIN_PULL_TYPE_UP`，不靠跨板供电。参考 3.3 V 域上拉 23.57–32.81 kΩ，VIL ≤0.8 V、VIH ≥2.0 V，轻压可能处在不确定区，数据来源和估算见 [D3.1](D3_FSR_HARDWARE.md)。
 
-**面包板仅用于 D5.4 待确认接法**。现有大板三个槽都满，D5.1 保留 069 原状，D5.3 仅双 USB。D5.4 建议小熊派平放绝缘面、天线留空，用匹配的母对公杜邦线引到面包板，避免两排针占满可用孔。照片显示两侧编号方向相反，在同一侧 A–E 区按印字取两组孔，避开旧 055 转接预案的第 10–18 排。
+### GP10 复位、驱动与复用核对
+
+- 再核 RevA01 排针照片、官方 Pinout 30–35、原理图 U2 第 14 脚至排针。GP10 未见接 LED 或外部天线切换器，GP02 有 R8/D4。图纸未标 RevA01，照片不能确认内层走线。GPIO10 属于 GPIO1 组 bit 2，SDK gpio_porting.h 按 8/8/3 分组，platform_core.h 给出 GPIO1 基址 0x44029000。海思 GPIO_SW_OEN 复位 0xFF，硬件位 1 表示输入。GPIO_10_SEL 复位为 0，PAD_GPIO_10_CTRL 复位 0x800，输入使能，无上下拉。V150 将硬件输入转换为 API 枚举 0。见[海思 GPIO](https://docs.hisilicon.com/projects/fbb_ws63/master/hardware-guide/datasheet/peripherals/GPIO.html)和[IO MUX](https://docs.hisilicon.com/projects/fbb_ws63/master/hardware-guide/datasheet/peripherals/io-mux.html)。
+- 沿用 082/092 原生配置。Loader 和 Flashboot 使用下载串口。uart_porting.c 的 UART0 用 17/18、UART1 用 15/16、UART2 用 7/8，WVT 需 DEVICE_ONLY。应用 main.c 的 neg_vol_gpio_cfg 设 11、12，hw_init 已初始化 pin、GPIO 和 TCXO。V150 初始化清上下文并注册中断。检查 092/118 启动和目标代码，未见主动驱动 GP10 的启动设置。平台保留 AT 设方向、写值和切模式的命令，采集只读。下载、恢复和换版时断电隔离 FSR。复位默认值和应用读回不能覆盖 ROM 内部所有瞬态，未用示波器量测。
+- pinctrl_porting_ws63.c 允许模式 0–5，实际应用使用 ROM pinctrl_porting.h。选模式 0，排除 PWM2、ANT0_SW、SPI0_CS0_N、I2S_SCLK 和 DIAG。sio_porting.c 可切模式 4，118 未选 SIO。ADC3 会关闭上下拉，应用未开通道。Wi-Fi hmac_ant_switch.c 受 _PRE_WLAN_FEATURE_ANT_SWITCH 控制，本次未选。底层存在 RF switch 接口，未见项目将 GP10 切到模式 2。SLE 共存实测见下文。
+
+### 采集与接线
+
+[采集源码](../src/platform/ws63v102/starflash_bearpi_fsr/) 仅在读回普通 GPIO 输入时设置输入和普通上拉。FsrRead 优先级 25，请求睡眠 10 ms，每次检查模式、方向和上拉，以 64 位 TCXO 毫秒标记读数。配置丢失发无效并停止。uapi_gpio_get_val 无独立错误码，未初始化也可返回低，统计只覆盖可观察错误。FsrCheck 优先级 24，独占判定对象，通过 8 槽复制队列接收，40 ms 超时复查。序号缺失打断窗口。独立诊断版每次启动约 120 s 暂停 1500 ms，约 125 s 注入一次 -1。S 行为序号、采集毫秒、raw、状态码（0 WAITING、1 READY、2 LOST），F 行记录配置、变化和诊断，H 行为累计统计。仅 READY 输出稳定载荷。两轮 [120](experiments/120_bearpi_fsr_open/EXPERIMENT.md) 读回 0/0/3，空脚全部为高，过期与模拟失败分别重建窗口。
+
+**断电接线**。两板独立供电，拔掉小熊派 USB 后操作。天线留空，绝缘面支撑，优先两根母对母线分别套住本板 GND、GP10 和 FSR 的两根独立公针。尾部无极性，避免压接处受力。若用母对公线则按下表在面包板同一侧 A–E 区按印字接，两侧数字方向相反。接完保持断电待确认。
 
 | 拟用网络 | 小熊派引线 | FSR 两个独立端子 |
 | --- | --- | --- |
 | 信号 | GP10 → A20 | E20 接一端 |
 | 返回 | 本板 GND（Pinout 30，背面右第 10）→ A21 | E21 接另一端 |
 
-假设常见五孔组，先核实 A20–E20、A21–E21 各自连通且两组隔离，确认尾端间距、接头和应力释放。无可靠配合时用合适转接线，不强塞薄膜尾端。空出两侧电源轨、V3.3、V5.0、VUSB，板间无需接信号或额外地线。先空脚核实引脚归属、复位和运行过程无主动驱动，再断电迁移，禁止把同一片 FSR 并到两板。开路通常和空载同高，短路与重压同低，数字输入本身无法可靠诊断断线或短路。
+假设常见五孔组，先核实 A20–E20、A21–E21 各自连通且两组隔离，确认尾端间距、接头和应力释放。无可靠配合时用合适转接线，不强塞薄膜尾端。空出两侧电源轨、V3.3、V5.0、VUSB，板间无需接信号或额外地线。禁止把同一片 FSR 并到两板。开路通常和空载同高，短路与重压同低，数字输入本身无法可靠诊断断线或短路。
 
-**判定复用**。按 [seat_app.c](../src/platform/ws63v102/starflash_seat/seat_app.c) 的 `fsr_configured` 路径核对 mode、方向和 pull，验证输入高阻后配置、回读并周期复核。`uapi_gpio_get_val` 低为按下、高为释放。[sf_fsr_update](../src/common/sf_fsr_load.c) 低 400 ms、高 160 ms 确认，单样年龄或间隔超过 80 ms、非法电平、逆时或持续未定 1000 ms 失效。040 的约 20 ms 轮询仅作起点。按 [D3 回放](D3_FSR_PLAN.md)复测轻触、长按、按住复位、开路和停采。不能将远端报文周期当作采样周期。
+**判定复用**。按 [seat_app.c](../src/platform/ws63v102/starflash_seat/seat_app.c) 的 `fsr_configured` 路径核对 mode、方向和 pull，验证输入高阻后配置、回读并周期复核。`uapi_gpio_get_val` 低为按下、高为释放。[sf_fsr_update](../src/common/sf_fsr_load.c) 低 400 ms、高 160 ms 确认，单样年龄或间隔超过 80 ms、非法电平、逆时或持续未定 1000 ms 失效。120 空脚连续段平均 19.9995 ms。按 [D3 回放](D3_FSR_PLAN.md)和实板分别验证。不能将远端报文周期当作采样周期。
+
+### D5.4 手按与共存证据
+
+- 唯一裸片用母母线接 GP10 和本板 GND。121 有全高和提前松手，122 长按 13.301 s 无误释放、末段松开至少 14.880 s 无误触发。123 的提示与低段错位，[124](experiments/124_bearpi_fsr_trigger/EXPERIMENT.md) 按实际电平触发，160、180、220、220 ms 均过滤，带载复位首样低，412 ms 后重新确认。第一次提示期间手势与接头的影响无法拆分。
+- [125 断电拆离](experiments/125_bearpi_fsr_disconnect/EXPERIMENT.md) 1006 高，173 ms 判 EMPTY。开路与松手同高。[126 复接](experiments/126_bearpi_fsr_reconnect/EXPERIMENT.md) 捕获真实抖动，连续未定 1001 ms 后失效，下一样本重建 400 ms。[127](experiments/127_bearpi_fsr_stable/EXPERIMENT.md) 三轮均按下 400 ms、末次高后 160 ms，最后一轮含回跳从首次高计 260 ms。仅验证数字手按，未测力值和人体占座。
+- [129](experiments/129_bearpi_fsr_sle_build/EXPERIMENT.md) 采用 SF_FSR_SLE=1，保留 109 客户端与固定帧，Server 唯一入口先启动采集任务，启动失败返回。无诊断注入。每十次记录 B 行，依次为尾序号、尾样本 ms、高电平位图（最低位最早）、十个相邻间隔（启动首项 0）。结合 F 行变化及 H 行累计确认错误、失效和恢复。断链及复位处不拼接批次。用板时分段，主机串口块可跨多个事件。
+- [131](experiments/131_bearpi_fsr_sle_open/EXPERIMENT.md) 小熊派空脚 RST 后有十次配对拒绝，109 一次停启后仍达重试上限。[133](experiments/133_bearpi_fsr_sle_hh_reset/EXPERIMENT.md) HH RST 恢复后再测 [134](experiments/134_bearpi_fsr_sle_retry/EXPERIMENT.md)，一次拒绝，3926 ms 自恢复。131 空脚也能复现，暂无 GP10 方向或复用变化证据。[136](experiments/136_bearpi_fsr_sle_wired_reset/EXPERIMENT.md) 接片 RST 后 3736 ms 自恢复，[137](experiments/137_bearpi_fsr_sle_gen8/EXPERIMENT.md) 再从 gen=8 断开重现 131 的十次拒绝，[138](experiments/138_bearpi_fsr_sle_restore/EXPERIMENT.md) HH 复位后 30/30。两次均有停启成功和补注册请求，未进入后续发现。详见[双串口对照](SLE_DUAL_BOARD_TEST_PLAN.md#d54-共存复测条件)。
+
+| 版本及统计窗口 | 总数 | 高 / 低 / 模拟失败 | 间隔最小 / 最大 / 平均 / 中位 ms | 超 80 ms |
+| --- | ---: | --- | --- | ---: |
+| 118 · 120–127 各次受控复位后完整 S 行 | 29263 | 24603 / 4659 / 1 | 13 / 1530 / 20.04957 / 20 | 1 次软件停采 |
+| 129 · 131、133–138 完整 B 批次 | 23880 | 22923 / 957 / 0 | 10 / 68 / 20.20416 / 20 | 0 |
+
+两组各 11 段，分别统计 29252 和 23869 个相邻间隔，排除跨复位和跨采集空白。可观察的真实读错均为 0。原始高低计数包含候选及未定失效时的采样。135 两段稳定有载共 17 组固定帧，另一次在按下待定时匹配，连续共存通过。尚无法证明连续多次复位均可自动恢复。
 
 ## ADC 独立验证
 
-现在可做 GPIO 设计、合成回放、报文编码和固定帧准备。无独立电阻、万用表和调理模块，实物分压、标定、接 ADC 及量程验收待电测。先按 P07–P12 对应 ADC0–5 核通道，优先复核 P10/ADC3。09/11 受启动限制。官网写 13 bit，海思 LSADC 资料写 12 bit，先核版本、转换与数据格式，不用位数直接换算电压。
+无独立电阻、万用表和调理模块，实物分压、标定、接 ADC 及量程验收待电测。先按 P07–P12 对应 ADC0–5 核通道，优先复核 P10/ADC3。09/11 受启动限制。官网写 13 bit，海思 LSADC 资料写 12 bit，先核版本、转换与数据格式，不用位数直接换算电压。
 
 - 参考[输入限制](D3_FSR_HARDWARE.md#3-adc-边界)取 0.300 V 至 min(3.300 V, 实测 VDDIO)，两端留裕量。AIN 极限、源阻抗、建立时间及实际参考需再核。数字和 ADC 互斥，`drivers/drivers/hal/adc/v154/hal_adc_v154.c:219–231` 关闭上下拉并设输入，342–345 手动采样返回 0。内部上拉不用于模拟分压。
 - 沿用[三电阻设计](D3_FSR_HARDWARE.md#4-分压方案与计算)作候选，3V3 → 4.7 kΩ → (FSR 并 47 kΩ) → Y → 10 kΩ → GND。限流、偏置和下拉分工，Y = V × 10k / (14.7k + F∥47k)。先核阻值公差、激励限制及输入负载。ADC 断开时先测电源、开路、空载、轻重按和模拟短路极值，再决定能否接入。接近端点只能报疑似故障，真实载荷可能重叠。

@@ -2,10 +2,10 @@
 
 ## 当前交接
 
-- **D5.3 双板固定帧已通过 · 2026-12-31** · 分支 `feat/seat-sle-dual-board`，构建基线 `badaaec`。路线 A，sdkv102 1.10.102。HH-D01 CH340K COM6 运行 [109 SF-D5-HH-CLIENT-04](experiments/109_sle_client_rebuild/EXPERIMENT.md)，小熊派 RevA01 CH340 COM7 运行 [092 SF-D5-BEARPI-SERVER-02](experiments/092_sle_server_ops/EXPERIMENT.md)。两板各自 USB，EXB、OLED、SSL、唯一 FSR 已隔离，无板间信号线。
-- **证据** · [094 广播](experiments/094_sle_server_boot/EXPERIMENT.md)、[111 扫描](experiments/111_sle_client_only/EXPERIMENT.md)、[112 Client 先运行](experiments/112_sle_client_first/EXPERIMENT.md)、[114 Server 先运行与 HH 复位](experiments/114_sle_client_recovery/EXPERIMENT.md)。两次小熊派复位后，HH 自断开回调到恢复写读通知分别为 [3785 ms](experiments/113_sle_server_recovery/EXPERIMENT.md)、[4125 ms](experiments/115_sle_server_repeat/EXPERIMENT.md)。两次均有一次配对拒绝，限次停启及补注册依赖当前库，详见[兼容性记录](D5_SLE_COMPATIBILITY.md#双板实测与重连边界)。[116 连续 242 s](experiments/116_sle_continuous/EXPERIMENT.md) 217/217，含序号回绕。COM6、COM7 已释放。
-- **构建与回退** · 最新隔离副本 .local/d53/hh109 和 .local/d53/server092/sdkv102。使用同编号私有 source 和固件清单核对，双份材料在本树 .local/experiments 和主树 .local/backups/20261231-seat-sle。按 [D-048](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 保留 [082](experiments/082_bearpi_boot_fix/EXPERIMENT.md) 同板回退，[086](experiments/086_bearpi_fix_serial/EXPERIMENT.md) 两轮 boot 均为 1，排除 078。HH 单板课程保底为 [069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) real_slot / SF-D4-SLOT-01 FSR，已验 [073–075](EXPERIMENT_LOG.md)。恢复时要按[单板恢复](D5_SLE_COMPATIBILITY.md#单板恢复)切回固件和接线。双板回退包已复核，未执行恢复写入。Q-013、单板复位红灯短亮和 OFFLINE 文字目视待跟踪。
-- **下一步** · 本轮止于 D5.3。D5.4 须先确认范围，按[数字载荷与面包板](D5_SLE_COMPATIBILITY.md#数字载荷与面包板)核对小熊派针位、射频选路、输入与普通上拉，再确认断电迁移。ADC 独立核验。D5.5 再考虑座位业务、OLED 与 SSL。
+- **D5.4 手按与共存通过，重复复位自动恢复部分通过 · 2026-12-31** · feat/seat-sle-dual-board，基线 90a5ebb，路线 A，sdkv102 1.10.102。HH-D01 CH340K COM6 运行 [109 SF-D5-HH-CLIENT-04](experiments/109_sle_client_rebuild/EXPERIMENT.md)。小熊派 RevA01 CH340 COM7 运行 [129 SF-D5-BEARPI-FSR-SLE-01](experiments/129_bearpi_fsr_sle_build/EXPERIMENT.md)。唯一 FSR402B 母母线直连 GP10 和本板 GND，两板各自 USB，EXB、OLED、SSL 隔离。最后 [138](experiments/138_bearpi_fsr_sle_restore/EXPERIMENT.md) HH 复位恢复 30/30，圆片松开，双串口已释放。
+- **证据** · [117–129](EXPERIMENT_LOG.md) 两轮主机与两次构建。独立 118 验证 400/160 ms 窗口、短触、长按、带载复位、模拟失效恢复、断电开路与复接。开路也可判 EMPTY。129 同包有 130、132 两条工具成功记录。[135](experiments/135_bearpi_fsr_sle_continuous/EXPERIMENT.md) 连续 143.58 s 两轮按放，7090 个样本，原固定帧 129/129。小熊派 RST 后两次自动恢复 3926、3736 ms，另两次从 HH gen=8 断开后十次配对拒绝，HH RST 均恢复。见[共存复测](SLE_DUAL_BOARD_TEST_PLAN.md#d54-共存复测条件)。
+- **构建与回退** · 隔离副本 .local/d54/fsr129/sdkv102、.local/d54/fsr118/sdkv102、.local/d53/hh109 和 .local/d53/server092/sdkv102。使用同编号私有 source 和固件清单核对，双份材料在本树 .local/experiments 和主树 .local/backups/20261231-seat-sle。按 [D-048](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 保留 [082](experiments/082_bearpi_boot_fix/EXPERIMENT.md) 同板回退，[086](experiments/086_bearpi_fix_serial/EXPERIMENT.md) 两轮 boot 均为 1，排除 078。HH 单板课程保底为 [069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) real_slot / SF-D4-SLOT-01 FSR，已验 [073–075](EXPERIMENT_LOG.md)。恢复时要按[单板恢复](D5_SLE_COMPATIBILITY.md#单板恢复)切回固件和接线。双板回退包已复核，未执行恢复写入。Q-013、单板复位红灯短亮和 OFFLINE 文字目视待跟踪。
+- **下一步** · 本轮止于 D5.4。Q-004 保留重复复位恢复缺口。下一步优先在同一 HH 开机内核对多轮停启、配对回调与固定帧恢复。进入 D5.5 前确认恢复边界、阶段范围和业务帧容量。当前仅交换原固定帧，载荷在小熊派本地判定。
 - **操作** · D-039 用户亲自写入、重试和恢复，成功且端口释放后直接采集。逐板核包，失败即停。Flash 回读、清配对、改存储、改工具链或换 SDK 路线另议。Git 暂存、提交、推送分别授权。
 
 ## 课程 V1.0 进度（2026-12-31）
@@ -31,14 +31,15 @@
 | D5.1 · 双板核验 | 只读采集与设计完成 | [076 出厂串口](experiments/076_bearpi_factory_serial/EXPERIMENT.md)、[双板计划](SLE_DUAL_BOARD_TEST_PLAN.md)。独立固件和互通分别见 D5.2、D5.3。 |
 | D5.2 · 独立应用 | 已完成 | [082 构建](experiments/082_bearpi_boot_fix/EXPERIMENT.md)、[085 下载](experiments/085_bearpi_fix_flash/EXPERIMENT.md)、[086 启动](experiments/086_bearpi_fix_serial/EXPERIMENT.md)。069 和 082 双份归档已核验。 |
 | D5.3 · 双板固定帧 | 实板通过 | [实验总表](EXPERIMENT_LOG.md)、[双串口验收](SLE_DUAL_BOARD_TEST_PLAN.md#7-日志观测和记录表)。 |
+| D5.4 · 数字载荷 | 手按、共存通过，重复复位部分通过 | [手按验证](D5_SLE_COMPATIBILITY.md#d54-手按与共存证据)、[固定帧共存](SLE_DUAL_BOARD_TEST_PLAN.md#d54-共存复测条件)。 |
 
 ## 课程倒排建议
 
 | 建议时间 | 目标与证据 |
 | --- | --- |
 | 12 月 29–31 日 | 单板实验记录至 075，069 恢复包与 076 出厂串口已核，继续跟踪 Q-013。 |
-| 1 月 1–3 日 | 复核已完成的双板实测证据，确认后再进入小熊派数字输入验证。 |
-| 1 月 4–6 日 | 在确认的针位独立验证小熊派 FSR，接入 HH-D01，核对远端载荷、预约、签到、暂离及异常确认。 |
+| 1 月 1–3 日 | 复核双板重复复位恢复边界，确认下一阶段范围。 |
+| 1 月 4–6 日 | D5.5 获确认后接入 HH-D01，核对远端载荷、预约、签到、暂离及异常确认。 |
 | 1 月 7–8 日 | 彩排掉电重连、心跳正常但采样停滞、快照恢复。若业务闭环仍有缺口，用 069 单板完成完整演示，双板只展示已取证的环节。复核材料和恢复步骤。 |
 | 1 月 9 日 | 提交并答辩，按证据说明已验证功能与限制。 |
 

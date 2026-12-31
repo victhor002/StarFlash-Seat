@@ -48,6 +48,10 @@ static void osal_msleep(unsigned ms) { now += ms; longjmp(loop, 1); }
 #include "link.c"
 #ifdef TEST_SERVER
 #include "server.c"
+#ifdef SF_FSR_SLE
+static bool gpio_ready;
+bool bearpi_fsr_start(void) { return gpio_ready; }
+#endif
 #else
 #include "client.c"
 #endif
@@ -334,7 +338,15 @@ int main(void)
         assert(!sf_matches(&f, SF_NOTIFY, i));
     }
     now = UINT32_MAX - 100;
+#ifdef SF_FSR_SLE
     entry();
+    assert(!run);
+    gpio_ready = true;
+#endif
+    entry();
+#ifdef SF_FSR_SLE
+    assert(run && !strcmp(firmware, "SF-D5-BEARPI-FSR-SLE-01"));
+#endif
     if (!setjmp(loop)) {
         run(NULL);
         assert(false);

@@ -174,6 +174,20 @@ WSL2 本次未见 `/dev/ttyS5`、`/dev/ttyS6` 或 `/dev/ttyUSB*`。采用 [076](
 
 [091 属性拒绝](experiments/091_sle_server_boot/EXPERIMENT.md)、[097 读句柄](experiments/097_sle_client_first/EXPERIMENT.md)、[102 配对拒绝](experiments/102_sle_server_rst/EXPERIMENT.md)、[107 MTU 超时](experiments/107_sle_server_rst_retest/EXPERIMENT.md) 分别保留失败证据。[兼容性记录](D5_SLE_COMPATIBILITY.md#双板实测与重连边界)给出补注册的库版本依赖。实测起始 pair=1，未观察到重启后直接报告 PAIRED。多目标过滤、PAIRED 直入和畸形数据用主机桩验证。未实测指示模式、多节点或配对存储寿命。
 
+### D5.4 共存复测条件
+
+[118 独立采集](experiments/118_bearpi_fsr_build/EXPERIMENT.md) 与 [120–127 实测](EXPERIMENT_LOG.md) 通过后使用 [129 共存版](experiments/129_bearpi_fsr_sle_build/EXPERIMENT.md)，保留 HH 109、广播名、服务、属性和固定帧。共用 109 的 link.c 和 link.h，[092 快照差异](experiments/117_bearpi_fsr_host/EXPERIMENT.md#归档复核)有记录。双串口同步只读。下载前断电隔离 FSR，先验空脚、再断电复接，载荷仅在本地判定。
+
+| 双口实验 | 输入和动作 | 固定帧及恢复结果 |
+| --- | --- | --- |
+| [131](experiments/131_bearpi_fsr_sle_open/EXPERIMENT.md) → [133](experiments/133_bearpi_fsr_sle_hh_reset/EXPERIMENT.md) | 空脚，小熊派 RST，HH 从 gen=8 断开 | 49 组完成，65 在途。十次拒绝后达重试上限，HH RST 后 26/26 |
+| [134](experiments/134_bearpi_fsr_sle_retry/EXPERIMENT.md) | 空脚，小熊派 RST | 一次拒绝，3926 ms 完成重发 49，恢复段 22/22 |
+| [135](experiments/135_bearpi_fsr_sle_continuous/EXPERIMENT.md) | 接片，按放两轮，保持低 13.571 和 5.770 s | 143.58 s，129/129，写确认均值 21.605 ms，整组 72.233 ms。7090 个样本，无新增失效，首条健康统计已累计一次失效，原因未捕获 |
+| [136](experiments/136_bearpi_fsr_sle_wired_reset/EXPERIMENT.md) | 接片松手，小熊派 RST | 一次拒绝，3736 ms 完成重发 29，恢复段 28/28 |
+| [137](experiments/137_bearpi_fsr_sle_gen8/EXPERIMENT.md) → [138](experiments/138_bearpi_fsr_sle_restore/EXPERIMENT.md) | 接片松手，小熊派 RST，HH 从 gen=8 断开 | 7 组完成，96 在途。十次拒绝后达上限，HH RST 后 30/30 |
+
+与 113、115 的 3785、4125 ms 同口径，计时从 HH 断开回调到首组完成。116 连续段 217/217、整组 70.452 ms。D5.4 连续通信通过，四次小熊派 RST 都恢复采样及广播，两次自动恢复通信，两次需复位 HH。两端应用层均未见 GP10 配置丢失或固定帧错配。优先按 Q-004 在同一 HH 启动内记录每轮连接与停启，核实拒绝发生的阶段。代次与拒绝的因果关系未证实。
+
 ## 8. 成功判据
 
 SLE 双板最小验证只有在以下证据齐全时才标记通过：
@@ -227,4 +241,4 @@ SLE 双板最小验证只有在以下证据齐全时才标记通过：
 | 从有效状态断开小熊派，另测心跳继续但采样停滞 | `OFFLINE`，保留上下文，禁止因失联释放座位 | 断连原因或过期时间、屏幕和灯色、旧帧拒绝记录 |
 | 重新上电，或在同一连接恢复采样 | 断链重连先请求完整快照。同一连接停采恢复时先确认新样本。重建窗口后结合原预约与截止时间判定 | 对照会话、序号、样本年龄和恢复原因 |
 
-固定帧、远端采集、业务联动和离线恢复分别登记结果。彩排前若仍缺单项证据，按第 1 节准备 069 单板演示，双板按实际完成项展示。数字手按只反映载荷响应，开路与实际空载的可区分性须另测。
+固定帧、远端采集、业务联动和离线恢复分别登记结果。彩排前若仍缺单项证据，按第 1 节准备 069 单板演示，双板按实际完成项展示。数字手按只反映载荷响应，[125](experiments/125_bearpi_fsr_disconnect/EXPERIMENT.md) 已验证开路与松手同高。

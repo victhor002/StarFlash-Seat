@@ -1,6 +1,9 @@
 #include "link.h"
 #include "app_init.h"
 #include "sle_ssap_server.h"
+#ifdef SF_FSR_SLE
+#include "bearpi_fsr.h"
+#endif
 
 #define ADV 1U
 static enum { BOOT, STARTING, ADVERTISING, LISTEN, ONLINE, BACKOFF, HALTED } state;
@@ -261,7 +264,13 @@ static void bearpi_server_entry(void)
         .announce_enable_cb = advertised, .announce_disable_cb = stopped,
         .announce_terminal_cb = terminal
     };
+#ifdef SF_FSR_SLE
+    if (bearpi_fsr_start()) {
+        sf_start("SF-D5-BEARPI-FSR-SLE-01", &radio);
+    }
+#else
     sf_start("SF-D5-BEARPI-SERVER-02", &radio);
+#endif
 }
 
 app_run(bearpi_server_entry);

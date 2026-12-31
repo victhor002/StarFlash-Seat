@@ -122,3 +122,25 @@
 | 114 | 2026-12-31 | 通信中 HH-D01 RST | 小熊派先运行，断开后 760 ms 重播，1500 ms 接受连接，22/22 | [114](experiments/114_sle_client_recovery/EXPERIMENT.md) | 复位后序号从 1 开始 |
 | 115 | 2026-12-31 | 小熊派 RST 重复验证 | 断开后 4125 ms 完成首组，恢复段 19/19 | [115](experiments/115_sle_server_repeat/EXPERIMENT.md) | 一次配对拒绝，重发 39 |
 | 116 | 2026-12-31 | 最终组合连续传输 | 242 s，217/217，序号 255→0→1，整组均值 70.452 ms | [116](experiments/116_sle_continuous/EXPERIMENT.md) | 双端原始字节按窗口核对 |
+| 117 | 2026-12-31 | 小熊派 GPIO 采集与判定主机验证 | 三配置、040 回放、五套单板及双角色回归通过 | [117](experiments/117_bearpi_fsr_host/EXPERIMENT.md) | 首次归档脚本混用 092 与 109 共享文件，改按各自快照复核通过 |
+| 118 | 2026-12-31 | 小熊派独立数字采集构建 | SF-D5-BEARPI-FSR-01，唯一入口，原生两项包 1312532 B | [118](experiments/118_bearpi_fsr_build/EXPERIMENT.md) | 含停采及失败诊断，Windows 和 WSL 核包通过 |
+| 119 | 2026-12-31 | 用户下载 118 | COM7、921600、normal，工具记录成功 | [119](experiments/119_bearpi_fsr_flash/EXPERIMENT.md) | Auto burn 勾选值未独立读取 |
+| 120 | 2026-12-31 | 小熊派 GP10 空脚两次 RST | 7816 次真实读数均高，模拟停采和失败后均用 160 ms 重新稳定 | [120](experiments/120_bearpi_fsr_open/EXPERIMENT.md) | 空脚也可判 EMPTY，实片与共存另验 |
+| 121 | 2026-12-31 | 实片手按与保持偏差 | 4682 次，3 个稳定低段，短低段未触发 | [121](experiments/121_bearpi_fsr_press/EXPERIMENT.md) | 正常第 2 轮全高，第 3 轮未保持 |
+| 122 | 2026-12-31 | 三轮按放与长按复测 | 4223 次，5 个稳定低段，最长连续低 13.301 s | [122](experiments/122_bearpi_fsr_repeat/EXPERIMENT.md) | 前两轮各两段，末段高至少 14.880 s |
+| 123 | 2026-12-31 | 短触和带载复位初测 | 3643 次，两次启动均从高开始，末段有两次完整响应 | [123](experiments/123_bearpi_fsr_edges/EXPERIMENT.md) | 指定短触与复位前未采到低，待实测触发复验 |
+| 124 | 2026-12-31 | 实测触发短触与带载复位 | 4 次短低均过滤，重启首样低，412 ms 判有载，松手 160 ms 判空载 | [124](experiments/124_bearpi_fsr_trigger/EXPERIMENT.md) | 复位前调整出现分段，松手后 20 ms 回跳 |
+| 125 | 2026-12-31 | 实片断电拆离后开路对照 | 复位后 1006 次均高，173 ms 确认 EMPTY | [125](experiments/125_bearpi_fsr_disconnect/EXPERIMENT.md) | 开路与接片松手无法区分 |
+| 126 | 2026-12-31 | 断电复接和三轮响应 | 2599 次，第三轮连续未定 1001 ms 后失效，重建用 400 ms | [126](experiments/126_bearpi_fsr_reconnect/EXPERIMENT.md) | 真实跳变，无超长间隔，重复性复测 |
+| 127 | 2026-12-31 | 三轮连续手按复验 | 1969 次，三轮 400 ms 判有载、最终高后 160 ms 判空载 | [127](experiments/127_bearpi_fsr_stable/EXPERIMENT.md) | 末轮首次转高到判空载含回跳共 260 ms |
+| 128 | 2026-12-31 | 共存选版主机复核 | 双采集选版、SLE 三配置、五套单板和回退材料通过 | [128](experiments/128_bearpi_fsr_sle_host/EXPERIMENT.md) | 模拟采样 126 s 共存版无注入 |
+| 129 | 2026-12-31 | 共存版原生构建 | SF-D5-BEARPI-FSR-SLE-01，唯一入口，1317844 B | [129](experiments/129_bearpi_fsr_sle_build/EXPERIMENT.md) | 双侧核包，定时注入关闭 |
+| 130 | 2026-12-31 | 129 下载记录一 | COM7 工具成功，22:10:38 | [130](experiments/130_bearpi_fsr_sle_flash/EXPERIMENT.md) | 第二条另见 132 |
+| 131 | 2026-12-31 | 共存空脚首次复位 | 复位前 49 组，65 在途，复位后 GP10 恢复 | [131](experiments/131_bearpi_fsr_sle_open/EXPERIMENT.md) | HH 十次配对拒绝达重试上限，实测在 132 之后 |
+| 132 | 2026-12-31 | 补登 129 下载记录二 | COM7 工具成功，22:21:10 | [132](experiments/132_bearpi_fsr_sle_second_flash/EXPERIMENT.md) | 同一包两次记录，原因未确认 |
+| 133 | 2026-12-31 | HH 复位与主动重连 | 26/26，小熊派保持运行、恢复广播 | [133](experiments/133_bearpi_fsr_sle_hh_reset/EXPERIMENT.md) | 清除 131 重试停机状态 |
+| 134 | 2026-12-31 | 空脚小熊派复位复测 | 重发 49，3926 ms 完成首组，恢复段 22/22 | [134](experiments/134_bearpi_fsr_sle_retry/EXPERIMENT.md) | 一次拒绝，主机分块跨界改按字节复核 |
+| 135 | 2026-12-31 | 接片连续共存 143.58 s | 7090 次采样，按放两轮，写读通知 129/129 | [135](experiments/135_bearpi_fsr_sle_continuous/EXPERIMENT.md) | 开窗已 lost=1，窗内无新增失效 |
+| 136 | 2026-12-31 | 接片松手小熊派复位 | 160 ms 重建 EMPTY，3736 ms 恢复首组，后段 28/28 | [136](experiments/136_bearpi_fsr_sle_wired_reset/EXPERIMENT.md) | 一次配对拒绝，重发 29 |
+| 137 | 2026-12-31 | 接片从 gen=8 复位 | 复位前七组全匹配，GP10 180 ms 恢复 | [137](experiments/137_bearpi_fsr_sle_gen8/EXPERIMENT.md) | 重现 131 十次配对拒绝与重试上限 |
+| 138 | 2026-12-31 | HH 复位恢复接片共存 | 两次配对及发现通过，30/30，2620 次均高 | [138](experiments/138_bearpi_fsr_sle_restore/EXPERIMENT.md) | HH 109、小熊派 129，双口释放 |

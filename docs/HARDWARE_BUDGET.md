@@ -2,12 +2,12 @@
 
 ## 1. 已有硬件
 
-截至 2026-12-31，两块独立主控均已焊排针。HH-D01 所在 EXB_3863_V0 已插满，左主控、中 OLED、右 SSL。面包板留给小熊派侧转接。
+截至 2026-12-31，两块独立主控均已焊排针。D5 两板独立 USB，EXB_3863_V0、OLED、SSL 已隔离。下文左主控、中 OLED、右 SSL 为 069 单板恢复布局。
 
 | 硬件 | 数量 | 本项目用途 | 当前状态 |
 |---|---:|---|---|
 | HiHope HH-D01 主板 | 1 | SLE Central/Client 管理端，兼作单板保底 | WS63 系列，手册标称 4 MB Flash。单板整插版见[当前交接](ROADMAP.md#当前交接) |
-| BearPi-Pico H3863 | 1 | SLE Server 座位检测端，采集 FSR402B | [RevA01](#bearpi-pico-h3863-reva01)，排针已焊。用户确认刚到货、从未自行烧录，[076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 已采集启动链，互通待验 |
+| BearPi-Pico H3863 | 1 | SLE Server 座位检测端，采集 FSR402B | [RevA01](#bearpi-pico-h3863-reva01)，排针已焊。到货时用户确认从未自行烧录，[076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 已采集启动链，[116](experiments/116_sle_continuous/EXPERIMENT.md) 已验证固定帧互通 |
 | 通用底板 | 1 | 接口扩展 | 照片可见 `HiSpark_WiFi_IoT_EXB_3863_V0`，引脚标注见下文，电气连通待测 |
 | 0.96 英寸 OLED 显示板 | 1 | 显示座位状态 | [SSD1306 参考设计](#oled-独立显示)，I²C1，0x3C 已点亮 |
 | NFC 板 | 1 | 后续签到扩展 | 参考图 U1 标注 FM11NC08I，实际角色、对端与驱动待核实 |
@@ -32,7 +32,7 @@
 | 蓝色用户灯 | U2 第 6 脚 GPIO02 经 R8（1 kΩ）和 D4 到 GND，图示高电平点亮。Pinout 24 为 GP02，官网点灯示例选 2 | GP02 已有板载负载。选 FSR 输入前核查修订图及实际占用，避免直接沿用 HH-D01 的 P02 接法 |
 | 启动与扩展 | Pinout 将 6 脚 `PWR` 列为复位，并提示上电前避免上拉 GPIO1、3、4、6、9、11 | 首轮仅用各板 USB。外接传感器前另核板级占用、上拉、启动状态、供电域和芯片输入限制 |
 
-**D-045 至 D-047** · 双 USB 已枚举。COM6 对应 HH-D01，COM7 对应小熊派。[076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 已验证 COM7 复位日志。唯一 FSR 仍在 069 的 P02/GND，055 才用 P10。D5.3 待确认后两板只接 USB。D5.4 待确认后按[数字载荷与面包板](D5_SLE_COMPATIBILITY.md#数字载荷与面包板)验证独立输入。ADC 分压另行电测。
+**D-045 至 D-047** · 双 USB 已枚举。COM6 对应 HH-D01，COM7 对应小熊派。[076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 已验证 COM7 复位日志。唯一 FSR 已从 069 的 P02/GND 断电拆离。小熊派 [120](experiments/120_bearpi_fsr_open/EXPERIMENT.md) 验证 GP10 空脚。排针与 FSR 尾端均为公针，D5.4 实际使用两根母对母线直连小熊派 GP10 和 GND（无面包板），见 [127](experiments/127_bearpi_fsr_stable/EXPERIMENT.md)，母对公线可按[数字载荷与面包板](D5_SLE_COMPATIBILITY.md#数字载荷与面包板)转接。ADC 分压另行电测。
 
 ### 2026-12-29 实物补图
 
