@@ -1,6 +1,6 @@
 # 项目上下文：星闪联座
 
-更新时间：2026-12-30
+更新时间：2026-12-31
 
 状态：课程 V1.0 单板优先。Phase 3.2 已通过启动与心跳验证。`SF-005-01` 在[实验 006](experiments/006_baseline_serial/EXPERIMENT.md)中循环重启。[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)加调度锁后构建 `SF-007-01`，[实验 010](experiments/010_scheduler_fix_serial/EXPERIMENT.md)两次复位均捕获启动标识和连续心跳 1–6。阶段 C 首项 [LDR 实验 011](experiments/011_ldr_build/EXPERIMENT.md) 已构建独立 ADC3 候选。已核对[三线照片和同源供电设计](HARDWARE_BUDGET.md)，单次下载授权见 [D-019](DECISIONS_AND_OPEN_QUESTIONS.md)，[012](experiments/012_ldr_flash/EXPERIMENT.md) 工具报告下载成功。单次授权已使用。[013](experiments/013_ldr_serial/EXPERIMENT.md) 实板运行 `SF-011-01`，两轮遮挡均升高、移开后回落。正常、增强和恢复均低于量程下限。
 
@@ -8,7 +8,9 @@
 
 [020 OLED](experiments/020_oled_build/EXPERIMENT.md) 生成 SF-020-01。[021](experiments/021_oled_flash/EXPERIMENT.md) 单次手动下载成功，D-021 已使用。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮复位后均连续报帧 1–6，独立视频可见 A 左、B 右交替。Q-013 仍在。
 
-实板和 SDK 副本当前为 [SF-028-01](experiments/028_buzzer_build/EXPERIMENT.md)。[029](experiments/029_buzzer_flash/EXPERIMENT.md) 下载成功，D-023 已使用。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮复位，用户均确认一声短响后安静，GPIO10 低回读通过。
+最近实板与 SDK 副本验证版为 [SF-D4-OLED-01 FSR](experiments/049_seat_oled_build/EXPERIMENT.md)。[052](experiments/052_seat_oled_live/EXPERIMENT.md) 完成四轮 OLED 联调。按 [D-040](DECISIONS_AND_OPEN_QUESTIONS.md) 采用静默反馈，下一步见[当前交接](ROADMAP.md#当前交接)。
+
+蜂鸣器独立实验 [SF-028-01](experiments/028_buzzer_build/EXPERIMENT.md) 已归档。[029](experiments/029_buzzer_flash/EXPERIMENT.md) 下载成功，D-023 已使用。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮复位，用户均确认一声短响后安静，GPIO10 低回读通过。
 
 此前 LED 版本为 [SF-025-01](experiments/025_led_build/EXPERIMENT.md)。[026](experiments/026_led_flash/EXPERIMENT.md) 单次下载成功，D-022 已使用。[027](experiments/027_led_serial/EXPERIMENT.md) GPIO07 两轮输出与回读一致，补采时用户确认 SSL 红灯 D1 低灭高亮。
 
@@ -118,7 +120,7 @@
 
 1. 经电气核验后采集 FSR 载荷变化，做滤波和持续时间确认。
 2. 使用按键完成预约、签到和暂离操作。
-3. 由 `Seat_Manager_Task` 唯一维护一个逻辑座位，OLED、LED 和蜂鸣器提供反馈。
+3. 由 `Seat_Manager_Task` 唯一维护一个逻辑座位，OLED 和 SSL 三色灯读取快照并静默反馈。
 4. 支持预约超时、临时离座、异常待确认和数据过期，记录事件和状态变化。
 
 ### 后续增强功能
@@ -167,7 +169,7 @@
 首版课程大作业至少应能证明：
 
 1. FSR 接入 ADC 后，能观察到压力变化对应的采样值变化。
-2. 一个逻辑座位可通过按键完成预约、签到和暂离，OLED、LED 与蜂鸣器有可观察的状态和异常反馈。
+2. 一个逻辑座位可通过按键完成预约、签到和暂离，OLED 与 SSL 三色灯按[六态映射](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)提供静默反馈。
 3. FREE、RESERVED、OCCUPIED、TEMP_LEAVE、ABNORMAL、OFFLINE 六态有转换记录，单板通过采样过期验证 OFFLINE。
 4. 对实际使用的 ADC 和 RTOS 机制说明设计理由、代码和运行证据。
 5. 有可复现的构建步骤、测试步骤和真实实验记录。

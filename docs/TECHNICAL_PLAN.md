@@ -6,7 +6,7 @@
 
 课程版用一块 WS63 采集载荷并管理一个座位。采样、按键和超时事件经本地队列送达 `Seat_Manager_Task`。第二块兼容设备到位后可按下图扩展为星形结构。
 
-- 管理网关：WS63，角色为 SLE Central/Client，处理预约、签到、状态汇总、OLED/LED 和蜂鸣器。
+- 管理网关：WS63，角色为 SLE Central/Client，处理预约、签到、状态汇总和 OLED、SSL 三色灯静默反馈。
 - 座位检测节点：独立 WS63，角色为 SLE Server；采集 FSR 压力信号，必要时连接 PIR，完成本地预处理并上报事件。
 - 扩展节点：后续增加独立 WS63 Server，管理网关连接多个节点。
 
@@ -18,13 +18,13 @@ flowchart TB
     Q[事件队列]
     RX[SLE 接收与连接管理]
     SM[Seat Manager / 状态机]
-    UI[OLED / LED / 蜂鸣器]
+    UI[OLED 详情与 SSL 三色指示]
     RTOS1[OpenHarmony / LiteOS 任务协同]
     KEY --> Q
     NFC -.-> Q
     RX --> Q
     Q --> SM
-    SM --> UI
+    SM --> SNAP[状态快照] --> UI
     RTOS1 --- RX
     RTOS1 --- SM
   end
@@ -116,8 +116,14 @@ OFFLINE --恢复新鲜采样或重连并同步完整快照--> 按载荷、预约
 - 按键输入任务负责消抖并提交操作事件，`Seat_Manager_Task` 按当前状态决定操作与转换。
 - `NfcTask`（后续扩展）核实子板角色、对端和驱动后提交匿名事件。
 - `Seat_Manager_Task`：唯一写入座位状态的任务，消费事件消息并执行状态机。
-- `DisplayTask`：根据状态快照刷新 OLED/LED。
+- 本地反馈读取状态快照，按下述规则更新 OLED 和三色灯。
 - 计时任务：软件定时器回调释放信号量，任务复核预约、暂离、采样及心跳截止时间并入队。
+
+### D4.2 静默反馈设计
+
+- 按 [D-040](DECISIONS_AND_OPEN_QUESTIONS.md) 和[六态映射](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)，SSL 只接三路灯，BEEP 留空。PWM 调光按需评估，后续可通过 SLE 上报状态。
+- 复用 [seat_display_view](../src/platform/ws63v102/starflash_seat/seat_display.c) 的离线和快照过期判断。锁内只复制快照，锁外计算灯色和慢闪相位。绿灯还要求载荷为 `EMPTY`。用单调时钟推进异常慢闪，状态切换时立即结束旧相位。
+- [051](experiments/051_seat_oled_serial/EXPERIMENT.md) 曾因 OLED 无应答退出显示任务。设计中隔离两个输出路径，OLED 失败后继续更新灯色，LED 故障时尽力关闭已接管的灯路、记录错误，保留 OLED 和业务处理。两路均只读业务状态。
 
 ## 5. 五项课程知识的设计用途
 
@@ -233,7 +239,7 @@ uptime_ms
 
 ### 当前路径：一块独立 WS63
 
-- 验证启动和单板采集，接入座位状态机、按键、OLED、LED 和蜂鸣器。按实际实现展示 ADC 与任务协同。
+- 单板已验证手按、预约、签到、暂离和 OLED 联动。接下来集成三色静默指示，按实际实现展示采集与任务协同。
 - 不得把单板内部模块通信说成 SLE 多节点通信。
 - 双端 SLE 验证前，不把星闪网络作为已实现功能写入总结。
 

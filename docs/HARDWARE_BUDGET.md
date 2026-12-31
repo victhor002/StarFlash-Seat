@@ -10,7 +10,7 @@
 | 通用底板 | 1 | 接口扩展 | 照片可见 `HiSpark_WiFi_IoT_EXB_3863_V0`，引脚标注见下文，电气连通待测 |
 | 0.96 英寸 OLED 显示板 | 1 | 显示座位状态 | [SSD1306 参考设计](#oled-独立显示)，I²C1，0x3C 已点亮 |
 | NFC 板 | 1 | 后续签到扩展 | 参考图 U1 标注 FM11NC08I，实际角色、对端与驱动待核实 |
-| 智能红绿灯板 | 1 | 状态指示/蜂鸣器 | [SSL VER.A 三线直连](#gpio07-与红绿灯板)，D1 单路亮灭通过 |
+| 智能红绿灯板 | 1 | [SSL 静默三色指示](#d42-静默三色指示) | D1 红灯单路亮灭通过，D2 黄灯和 D3 绿灯待测 |
 | 智能炫彩灯板 | 1 | R12 光敏电阻 | DCL VER.A 遮挡响应已测，绝对电压未独立验证 |
 | 环境监测板 | 1 | 温湿度等扩展 | 用户确认有 AHT20，尚未上板验证 |
 | Type-C 数据线 | 1 | 供电/下载/调试 | 按板卡说明使用 |
@@ -122,7 +122,23 @@ D3 按现有器材优先演示，见[手按业务脚本](D3_FSR_PLAN.md)。
 
 HH-D01 背面近照中，橙线在 GPIO06 和 GPIO13 之间的 GPIO07。全景可见主控电源排末端和两线之间各有一根空针，符合预期。部分丝印被遮挡，线身部分出框。用户现场确认 `RST 空 → 3V3 红 → VIN 空 → GND 棕`，GPIO07 接 RED。[027](experiments/027_led_serial/EXPERIMENT.md) 两轮串口均未见复用冲突，补采时用户对照实时命令确认 SSL 红灯 D1 低灭高亮，至少三次完整亮灭。通断、电压与电流未用仪表测量。
 
+### D4.2 静默三色指示
+
+2026-12-31 按 [D-040](DECISIONS_AND_OPEN_QUESTIONS.md) 核对 HH-D01 V03 表 2-1、主控原理图第 1 页、SSL VER.A 图纸和 WS63 硬件指南表 1-11。候选方案采用独立主控与 SSL 直连。表中 J7 编号按 SSL 原理图，实物用丝印和缺针位复核，注意上文 HH-K01 的反向编号。
+
+| SSL 信号 | 图纸位置 | HH-D01 候选 | 证据及复用检查 |
+| --- | --- | --- | --- |
+| RED / D1 红 | J7-7 | GPIO07，J5-7 | [027](experiments/027_led_serial/EXPERIMENT.md) 单路高有效。复核 UART2_RXD、SPI0_SCK、I2S_MCLK、ADC0 |
+| YELLOW / D2 黄 | J7-4 | GPIO02，J5-10 | 待实测。复核 SPI1_IO3、PWM2 和 blinky 示例 |
+| GREEN / D3 绿 | J7-5 | GPIO08，J6-10 | 待实测。复核 UART2_TXD、SPI0_CS1_N、PWM0 和 ADC1 |
+
+sdkv102 的 `pinctrl_porting_ws63.c` 支持三脚模式 0。实验 049 的 `mconfig.h` 选 DEBUG/AT UART0、WVT UART2 并启用动态绑定。ASIC 的 `uart_port_config_pinmux` 使用 UART2 时会同时改写 GPIO07 和 GPIO08。D4.2 需复核实际选版、启动及运行回读，发现占用时停止配置该路并记录。
+
+保留 [052](experiments/052_seat_oled_live/EXPERIMENT.md) 的 FSR GPIO10、USER GPIO13 和 OLED GPIO15/16。接入 SSL 前确认共地、3V3 分配和供电余量，断电改线，BEEP 留空。先逐灯核对颜色、有效电平、启动及关断，再验证[六态互斥与静默](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)。
+
 ### GPIO10 与 SSL 蜂鸣器
+
+以下为实验 028–030 的历史接线。当前 GPIO10 已接 FSR，恢复 028 前须断电拆下 FSR。
 
 2026-12-30 复核 025 照片、SSL VER.A 图纸、HH-K01 V1.1 第 36–37 页和 HH-D01 V03 表 2-1。照片可见 B1、正极标记、Q4、R10 标 472、R11 标 473 和 BEEP 丝印，未见 B1 完整料号。图纸和套件规格均指向 MLT-8530。按外部方波驱动的无源电磁蜂鸣器设计。有源器件自带振荡器，可用直流使能。此处避免持续直流激励。
 
@@ -141,7 +157,7 @@ HH-D01 背面近照中，橙线在 GPIO06 和 GPIO13 之间的 GPIO07。全景�
 
 - 指南表 1-10 与 V154 均将 ADC0–ADC5 依次映射至 GPIO_07–GPIO_12。`ldr.h` 选 pin 9、ADC2，`buzzer.h` 选 pin 9、模式 1、PWM1。指南表 1-11 列出 GPIO_09 的 PWM1 复用，启用 ADC2 会把该脚改作输入。两个示例不能直接并用。`light.h` 的 GPIO11 还会占用 ADC4 对应管脚。
 - 指南第 11 页对 GPIO_09、GPIO_11 有上拉限制。第 3.3.6 节给出该系列的 ADC **电压量测范围** 0.3–3.3 V。引脚耐压、允许的分压和实物布线需按具体芯片与板卡另核。V154 回调提供换算结果，记录时标明单位，避免按 12 位原码重复换算。
-- LDR 和蜂鸣器已分别验证，D-027 已选 [引脚方案 A](D3_FSR_HARDWARE.md)，联动待测。
+- LDR 和蜂鸣器已分别独立验证。按 D-027、D-040，现用 [GPIO10 数字手按](D3_FSR_HARDWARE.md)，GPIO02 可作为黄灯候选。
 
 ### 阶段 C · LDR 电路与实测接线（实验 011–013）
 

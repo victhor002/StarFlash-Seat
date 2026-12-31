@@ -2,12 +2,10 @@
 
 ## 当前交接
 
-- **D4.1 OLED 四轮实屏联调通过** · feat/seat-oled-display 基于 D3.4 的 1dd7905。[048](experiments/048_seat_oled_host/EXPERIMENT.md) 新增 real_oled 模式 SF-D4-OLED-01 FSR，SeatDisplay 读快照显示六态、载荷、原因、倒计时和操作提示。三配置回放 046 的 110 条管理摘要，逐一注入 1409 个写故障，GN 和目标对象检查通过。[049](experiments/049_seat_oled_build/EXPERIMENT.md) 由 57c0473 构建，552/552，SDK 副本现为 real_oled，五任务、唯一入口和[九项清单](experiments/049_seat_oled_build/artifacts.sha256)已核对。[050](experiments/050_seat_oled_flash/EXPERIMENT.md) 已通过 COM6 单次 normal 下载。[051](experiments/051_seat_oled_serial/EXPERIMENT.md) 确认新固件启动、456 ms 进入 FREE。OLED 写入报 0x80001314，应答失败，0 帧，降级至串口。[052](experiments/052_seat_oled_live/EXPERIMENT.md) 使用同一固件复测，用户确认五种在线画面及两种倒计时。86 帧与业务摘要吻合，最终 FREE / EMPTY，COM6 已释放。
-- **D3.4 真实手按六态闭环通过** · `feat/fsr-load-sensing` 从 D2 `9091033` 新建。硬件 `1efd4b7` → D1 `6505018` → D2 构建 `5d98d9e` → 034、035 已提交。2027-01-09 提交并答辩。上一版六态实测固件为 `SF-D3-REAL-01 FSR`（源码 `c2a5bfd`），D2 备用版为 `SF-D2-01 SIMULATED`。
-- **证据** · [035](experiments/035_seat_serial/EXPERIMENT.md) D2 模拟版备用。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验通过，最长 10.421 s，按住复位首报 PRESSED。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 三套主机配置通过数字判定、040 报告回放和回归，目标 GCC 语法通过。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已接入 GPIO10 与六态业务。三配置各 8 套测试通过，目标语法及独立 GN 三模式选择通过，复核 037 和 033 清单。[043](experiments/043_seat_real_build/EXPERIMENT.md) real 模式 550/550，核对四任务、GPIO10 普通上拉、唯一入口及[九项产物](experiments/043_seat_real_build/artifacts.sha256)。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。Q-013 既有启动告警仍在。
-- **器材与范围** · 用户确认只有一片长尾 FSR 裸片，无调理模块、独立电阻和万用表，HH-D01 由 USB 供电，FSR 两脚接 J6-9 GPIO10 和 J6-4 GND。课设优先手按演示，免座垫安装和预算。D-027 确认 GPIO10/ADC3、未来 GPIO02/PWM2、三电阻 ADC 设计、REAL 按键 C。D2 演示沿用 D-024、025。
-- **下一步** · 保留 049 作为当前演示版，按 052 的四轮步骤复演。启动 OFFLINE 仅见串口，实屏首帧已是 FREE。长时稳定性、运行栈余量及 051 应答失败原因待核。故障注入配置尚未上板，ADC 电测另议。043 恢复归档在 D4 工作树 .local/experiments/049_seat_oled_build/previous-043/，037 恢复归档在 D3 工作树 `.local/experiments/043_seat_real_build/previous-037/`，033 在 037 的 previous-033/，028 在 D2 的 033 归档中。
-- **授权** · D-036 集成和 D-037 正式构建已完成。D-038 已由 D-039 取代。D-019 至 D-023、D-026、D-030 单次下载均已使用。D-028 独立应用开发与 D-029 副本切换和构建已完成。D-030 空引脚启动验证已完成。D-031 断电接线、上电与手按测试已执行。D-032、D-033 主机开发与测试已完成。D-034 已完成构建，D-035 单次下载已使用，串口和手按测试已结束，COM6 已释放。优先读取 BurnTool 回显与日志。CLI 可能改变 Windows 默认芯片，执行前后均核对 WS63。按 D-039 由用户亲自操作烧录、重试和恢复，烧录成功且端口释放后由 Codex 直接开始对应测试。Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
+- **当前演示版** · `feat/seat-oled-display` 的 [049](experiments/049_seat_oled_build/EXPERIMENT.md) 固件 `SF-D4-OLED-01 FSR`（`real_oled`），[050](experiments/050_seat_oled_flash/EXPERIMENT.md) 下载成功。[052](experiments/052_seat_oled_live/EXPERIMENT.md) 四轮通过，五种在线画面、两种倒计时、86 帧，最终 FREE / EMPTY。USER GPIO13 短按，FSR 裸片接 GPIO10 和 GND，数字手按，OLED GPIO15/16。ADC 分压待独立电测。
+- **下一项 D4.2** · [D-040](DECISIONS_AND_OPEN_QUESTIONS.md) 确认图书馆静默方案。按[实施步骤](COURSE_IMPLEMENTATION_PLAN.md#阶段-d单板业务集成)先复测 049 的 OLED 启动，再核对 [SSL 三路候选](HARDWARE_BUDGET.md#d42-静默三色指示)，实现[六态指示](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)。BEEP 留空，PWM 调光可选，远程上报留待后续。
+- **待核对** · [051](experiments/051_seat_oled_serial/EXPERIMENT.md) 的 I²C 应答失败在 052 未复现。OFFLINE 仅见串口，实屏、故障恢复、长时稳定性、栈余量及 Q-013 待查。保留 049 作为回退版，043 备份见 049 记录。
+- **操作边界** · 断电改线。D-039 由用户亲自烧录、重试和恢复。核对 WS63、normal 单次 load_only 两项包、Auto burn 关闭。失败即停，禁止全片擦除、额外 NV 写入及 eFuse 操作。下载成功且串口释放后直接测。Git 暂存、提交、推送分别授权。
 
 ## 课程 V1.0 进度（2026-12-31）
 
@@ -28,13 +26,14 @@
 | 阶段 D2 · 单板 RTOS | 实板模拟载荷六态验证完成 | [032 事件流](experiments/032_seat_flow/EXPERIMENT.md)、[033 构建](experiments/033_seat_build/EXPERIMENT.md)、[034 下载](experiments/034_seat_flash/EXPERIMENT.md)、[035 串口](experiments/035_seat_serial/EXPERIMENT.md)。队列饱和与同刻冲突仅有主机证据。 |
 | 阶段 D3 · 真实载荷 | 手按六态实板闭环通过 | [039 空引脚](experiments/039_fsr_gpio_serial/EXPERIMENT.md)、[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 手按已实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 数字判定已在主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已接入业务，[043](experiments/043_seat_real_build/EXPERIMENT.md) 正式构建通过。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。独立 ADC 另议。 |
 | 阶段 D4.1 · OLED | 五种在线画面实测通过 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) 六态、倒计时、过期、046 摘要回放、写失败隔离和目标对象检查通过。[049](experiments/049_seat_oled_build/EXPERIMENT.md) real_oled 构建 552/552，[050](experiments/050_seat_oled_flash/EXPERIMENT.md) 下载成功。[051](experiments/051_seat_oled_serial/EXPERIMENT.md) 启动后 OLED 无应答。[052](experiments/052_seat_oled_live/EXPERIMENT.md) 同版复测通过，预约和暂离分别在 30011 ms、20011 ms 后释放。 |
+| 阶段 D4.2 · 静默三色指示 | 设计已定，待开发 | [027](experiments/027_led_serial/EXPERIMENT.md) 仅验证红灯。待验证黄绿灯、六态联动、故障隔离和全程静默。 |
 
 ## 课程倒排建议（待实施）
 
 | 建议时间 | 目标与证据 |
 | --- | --- |
 | 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。阶段 C 已验证 LDR 自动扫描、板载 USER、OLED、单路 LED 和 PWM 蜂鸣器，详见[实施计划](COURSE_IMPLEMENTATION_PLAN.md)。 |
-| 1 月 1–3 日 | 手按六态已实测，按课程需求核对本地反馈集成，单列 FSR ADC 验收进度。 |
+| 1 月 1–3 日 | D4.2 联调 OLED、SSL 三色灯、USER 和 FSR 数字手按，单列 FSR ADC 验收进度。 |
 | 1 月 4–6 日 | 核对整机联调与故障场景证据，见[验收取证计划](D3_FSR_PLAN.md)。 |
 | 1 月 7–8 日 | 按[课程规格](COURSE_PROJECT_SPEC.md)复查源码、构建、烧录和实测记录。留出 1 月 8 日做断电重启、完整演示彩排和材料核对。 |
 | 1 月 9 日 | 提交并答辩，按证据说明已验证功能与限制。 |

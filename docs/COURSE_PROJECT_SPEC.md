@@ -1,7 +1,7 @@
 # 星闪联座课程作业 V1.0 技术规格
 
-更新时间：2026-12-29
-规格状态：工程规划，未代表功能已经实现
+更新时间：2026-12-31
+规格状态：D4.1 已完成四轮实屏联调，D4.2 静默指示待集成
 适用范围：先用一块 WS63 实现一个逻辑座位，取得第二块板后验证分布式部署
 
 ## 1. 目标与边界
@@ -23,8 +23,9 @@ V1.0 不依赖云平台、手机 App、复杂 Web 前端、机器学习算法或
 
 ```mermaid
 flowchart LR
-    FSR[FSR 分压] --> ADC[座位节点 ADC 采集]
-    ADC --> DEC[滤波与时间窗口判别]
+    FSR[FSR 手按] --> GPIO[GPIO10 数字采集]
+    GPIO --> DEC[滤波与时间窗口判别]
+    ADC[分压与 ADC 待电测] -. 备选输入 .-> DEC
     DEC -->|当前单板| QG[管理端事件队列]
     DEC -. 双板扩展 .-> QN[节点事件队列]
     QN --> SLE_S[WS63 SLE Server]
@@ -35,8 +36,7 @@ flowchart LR
     QG --> SM[Seat_Manager_Task]
     SM --> SNAP[状态快照]
     SNAP --> OLED[OLED]
-    SNAP --> LED[LED/GPIO]
-    SM --> BUZZER[PWM 蜂鸣器]
+    SNAP --> LED[SSL 红黄绿指示灯]
 ```
 
 单板时检测任务直接向管理端事件队列投递，检测与管理共用一块板。双板时改用 SLE Central/Client 与 SLE Server 的星形链路，管理端只从该座位选定的数据源接收事件。SLE Mesh 和多节点连接不属于 V1.0 前置条件，连接数以实际配置和测试为准。
@@ -51,7 +51,7 @@ flowchart LR
 - 接收传感器事件、节点心跳和完整状态快照。
 - 维护预约记录和本地匿名签到标识。
 - 由 `Seat_Manager_Task` 作为座位状态唯一写入者。
-- 通过 OLED、LED/GPIO 和蜂鸣器显示状态与异常。
+- 用 OLED 显示状态、原因和倒计时，用 SSL 红黄绿灯指示座位可用性。
 - 记录最近序号、最近有效时间和节点连接状态。
 
 ### 3.2 座位检测节点
@@ -72,9 +72,9 @@ flowchart LR
 | 传感器滤波和时间窗口 | 必须完成 | D1 已验证分类后的连续样本窗口与过期处理，FSR 滤波、迟滞与标定待测 | 连续样本、迟滞和超时事件可以从日志复核 |
 | NFC 签到或座位绑定 | 后续扩展 | 参考图 U1 为 FM11NC08I 通道芯片，主动读卡能力和驱动待核实 | 明确对端，实测匿名交互、签到事件和显示 |
 | 按键预约与签到 | 必须完成 | [019 板载 USER](experiments/019_button_confirm/EXPERIMENT.md) 独立验证通过，[032 事件流](experiments/032_seat_flow/EXPERIMENT.md) 主机模拟通过，[035](experiments/035_seat_serial/EXPERIMENT.md) 实板预约、签到与暂离已验证 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
-| OLED 信息显示 | 必须完成 | [独立 A/B 图案通过](experiments/022_oled_serial/EXPERIMENT.md) | 集成后显示 FREE、RESERVED、OCCUPIED、ABNORMAL、OFFLINE 等状态 |
-| LED/GPIO 状态指示 | 必须完成 | [027 单路闪烁通过](experiments/027_led_serial/EXPERIMENT.md) | 至少能显示在线、占用或异常三类状态，实际 pin mux 有记录 |
-| 蜂鸣器异常提醒 | 必须完成 | [030 两轮短响和停止通过](experiments/030_buzzer_serial/EXPERIMENT.md)，GPIO10 / PWM2，实际波形和业务联动待验 | ABNORMAL 或节点离线时可以发声并可停止，记录实际频率和有效电平 |
+| OLED 信息显示 | 必须完成 | [052](experiments/052_seat_oled_live/EXPERIMENT.md) 已确认五种在线画面和两种倒计时，OFFLINE 仅见串口 | 复核六态画面、倒计时与操作提示 |
+| SSL 三色静默指示 | 必须完成 | [027](experiments/027_led_serial/EXPERIMENT.md) 验证了单路红灯，三路联动待测 | 按[六态映射](#74-图书馆静默反馈)核对灯色、异常慢闪、失效熄灯和全程静默 |
+| LED 亮度调节 | 可选 | 待核实各路 PWM 通道及复用 | 如采用，记录占空比、观感及对采样和显示的影响 |
 | SLE 双端通信 | 后续扩展 | sdkv102 提供 UUID Client/Server 样例及 SSAP API，第二块板暂缺 | 两块兼容 WS63 完成发现、配对、收发、断开、重连和快照恢复 |
 | 座位预约与状态管理 | 必须完成 | [031 六态主机验证](experiments/031_seat_host/EXPERIMENT.md) 通过，[035 单板模拟载荷](experiments/035_seat_serial/EXPERIMENT.md) 验证六态及串口反馈 | 管理端能处理预约、签到、暂离、异常和离线事件并显示结果 |
 | 定时器、信号量、消息队列、互斥锁 | 按需采用 | [D2 四任务](TECHNICAL_PLAN.md#d2-单板任务与事件流)已采用四种机制，[033](experiments/033_seat_build/EXPERIMENT.md) 核验链接，[035](experiments/035_seat_serial/EXPERIMENT.md) 记录运行结果 | 记录实际采用的机制、业务理由、代码位置和运行日志或测试证据 |
@@ -87,11 +87,10 @@ flowchart LR
 
 | 模块 | 计划位置 | 参考接口或引脚 | 确认状态与使用限制 |
 | --- | --- | --- | --- |
-| FSR 分压 | 检测侧 | 待选独立 ADC 通道 | LDR 示例的 ADC2 与蜂鸣器 PWM1 共用 GPIO_09，LED 示例占用 ADC4 对应 GPIO_11。先检查[引脚复用](HARDWARE_BUDGET.md)和分压限制 |
+| FSR402B | 检测侧 | [数字手按](experiments/046_seat_real_press/EXPERIMENT.md)独占 GPIO10，普通上拉，另一脚接 GND | ADC3 分压预案需[独立电测](D3_FSR_HARDWARE.md) |
 | OLED SSD1306 | 管理网关 | I2C1，GPIO15/16，7-bit `0x3C` | [四线设计](HARDWARE_BUDGET.md#oled-独立显示)已实测刷新，实装选阻和上拉未测 |
 | NFC 参考板 FM11NC08I | 管理侧 | I²C 从机默认 7 位地址 `0x57`，可配置 | 核对实际地址、CSN、IRQ、总线和对端，见[资料指南](REFERENCE_GUIDE.md) |
-| LED/GPIO | 管理网关 | [独立验证 GPIO07 → SSL RED](HARDWARE_BUDGET.md#gpio07-与红绿灯板) | 现场确认高有效，避开 UART2_RXD、ADC0 等复用 |
-| 蜂鸣器 | 管理网关 | [SSL BEEP](HARDWARE_BUDGET.md#gpio10-与-ssl-蜂鸣器) 独立验证用 GPIO10、channel 2，与 011 的 ADC3 共脚 | 必须核对 pin mux、有效电平和 PWM 频率限制。资料提示低于约 1230 Hz 的输出受限，最终以头文件和实测为准 |
+| SSL LED/GPIO | 管理网关 | [三路候选与复用检查](HARDWARE_BUDGET.md#d42-静默三色指示) | 红灯高有效已实测，黄绿灯待逐路确认。BEEP 留空 |
 | PIR | 座位检测节点，可选 | 未指定 | 只有接口、电压、输出类型和安装位置确认后再规划 |
 | 调试串口 | 两端 | 目标配置 console 为 115200 | 以实际板卡串口和烧录工具为准，保存完整日志 |
 
@@ -167,6 +166,21 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 - 截止时刻已算到期。新鲜稳定空载释放，稳定有载转异常。采样切换中暂缓结算，采样过期或显式失效优先进入离线。离线保留上下文，原截止时间继续走，恢复时重建窗口再判定。
 - 异常须在稳定空载后按键确认解除。若仍有有效预约，恢复原预约并等待签到。预约已到期或无预约则回空闲。持续有载时拒绝解除。
 
+### 7.4 图书馆静默反馈
+
+按 [D-040](DECISIONS_AND_OPEN_QUESTIONS.md)，读者远看灯色，近看 OLED 的文字、倒计时和操作提示。上电、预约到期、暂离到期、异常及恢复全程静默。三色指 SSL 板的三颗独立指示灯。
+
+| 快照状态 | SSL 指示 | OLED 说明 |
+| --- | --- | --- |
+| `FREE` | 绿灯常亮 | 空闲，可预约 |
+| `RESERVED` | 黄灯常亮 | 已预约，显示签到或等待载荷提示及剩余时间 |
+| `OCCUPIED` | 红灯常亮 | 使用中 |
+| `TEMP_LEAVE` | 黄灯常亮 | 暂离，显示剩余时间 |
+| `ABNORMAL` | 红灯慢闪 | 显示异常原因和确认提示 |
+| `OFFLINE` | 三灯全灭 | 等待有效数据 |
+
+仅当快照新鲜、状态为 `FREE` 且载荷为 `EMPTY` 时亮绿灯。启动等待数据、快照过期、离线或 `FREE` 等待载荷稳定时熄灭三灯，恢复后按新快照判定。切换时先灭旧灯再点亮目标灯。异常慢闪的实际周期在 D4.2 联调时记录。
+
 ## 8. RTOS 任务与课程知识点
 
 首版以 sdkv102 样例正在使用的 OSAL API 作为主要抽象，避免同一资源混用 OSAL 和 CMSIS-RTOS2。实际 API 以 sdkv102 头文件为准。
@@ -183,7 +197,7 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 | `DisplayTask` | 读取状态快照并刷新 OLED/LED | 互斥锁 |
 | 软件定时器回调与计时任务 | 回调释放信号量，任务复核截止时间并发送超时事件 | 定时器、信号量、消息队列 |
 
-五项课程知识点的建议用途如下。FSR 载荷检测需要 ADC，其余按实际同步与资源共享需求采用。
+五项课程知识点按实际需求采用。当前数字手按使用 GPIO，ADC 分压采样单独验证。
 
 | 知识点 | 业务位置 | 约束 |
 | --- | --- | --- |
@@ -196,13 +210,12 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 ## 9. 数据流和事件流
 
 ```text
-FSR -> ADC 未滤波读数及单位 -> 滤波/迟滞 -> SENSOR_UPDATE
+FSR -> GPIO10 数字采样 -> 时间窗口判定 -> SENSOR_UPDATE
 按键 -> 消抖 -> 预约、签到或暂离事件 -> SeatEvent message queue
 SLE 回调（扩展） -> 拷贝事件 -> 任务转交 -> SeatEvent message queue
 Timer callback -> 信号量 -> 计时任务 -> TIMEOUT 或 HEARTBEAT_EXPIRED -> SeatEvent message queue
 Seat_Manager_Task -> 状态机 -> 状态快照与输出事件
-状态快照 -> OLED/LED
-ABNORMAL/OFFLINE -> 蜂鸣器策略
+状态快照 -> 有效性检查 -> OLED 详情与 SSL 静默指示
 ```
 
 软件定时器回调和 ISR 禁止读写 OSAL 队列。ADC 和 SLE 按实际上下文复制必要数据，受限上下文由任务转交。队列满时记录计数并保留待处理超时。状态快照包含 `state`、`last_sequence`、`last_update_time`、`node_online` 和 `reason`。
@@ -213,13 +226,13 @@ ABNORMAL/OFFLINE -> 蜂鸣器策略
 
 ## 11. 功能验收标准
 
-以下是需要取得证据的验收项目，当前均未标记为已经通过。
+逐项核对[实验总表](EXPERIMENT_LOG.md)。数字手按与 ADC 量测分别记录。
 
 1. FSR 接入安全分压后，空载、物品、书包、真人坐下和临时离座场景都有带单位的未滤波读数及时间记录。
 2. 按键完成预约、签到和暂离。验证签到与持续载荷共同触发占用，单次抖动不会重复提交动作。
 3. 管理端能显示至少一个座位的 `FREE`、`RESERVED`、`OCCUPIED`、`TEMP_LEAVE`、`ABNORMAL`、`OFFLINE` 状态，状态转换均有事件来源。
 4. 预约超时、暂离到期和持续异常载荷分别可复验，保留事件时间、状态和转换原因。
-5. OLED、LED/GPIO 和蜂鸣器分别有可观察输出，输出引脚和驱动日志可追溯。
+5. 按第 7.4 节对照实灯、实屏和串口，验证三色互斥、异常慢闪、过期熄灯、恢复及全程静默。分别记录主机测试和实板观察。
 6. 按实际实现说明 ADC 和采用的 RTOS 机制的用途、代码位置和运行证据。
 7. 单板停止有效采样后标记 `OFFLINE`，恢复后重新判定，采样过期时不得自动释放成 `FREE`。
 8. 构建命令、产品配置、固件文件名、烧录方式、串口设置和原始日志被记录。
@@ -232,7 +245,7 @@ ABNORMAL/OFFLINE -> 蜂鸣器策略
 2. FSR 分压与 ADC，先测电压安全范围，再记录载荷样本。
 3. OLED，确认 I2C1、地址、供电和显示刷新。
 4. GPIO/LED，确认 pin mux、有效电平和状态指示。
-5. PWM 蜂鸣器，确认 channel、频率、占空比和停止行为。
+5. [028–030 蜂鸣器独立实验](experiments/030_buzzer_serial/EXPERIMENT.md)归档为 PWM 启停证据，课程业务版取消发声功能。
 6. 按键与单板状态机，确认预约、签到、暂离、异常和超时处理。
 
 若等待 FSR 器材，先推进按键与显示等独立单项。后续 NFC 和双板 SLE 分别记录匿名交互或真实链路收发、断开与重连。

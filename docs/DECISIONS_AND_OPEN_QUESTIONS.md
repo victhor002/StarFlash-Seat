@@ -1,6 +1,6 @@
 # 已确定决策与待确认事项
 
-2026-12-30 按用户交接及补充答复更新。课程范围以 D-005、D-006、D-012 为准。详细证据见[构建复核](BASELINE_BUILD_RESULT.md)与[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)。
+2026-12-31 更新。课程范围见 D-005、D-006、D-012，本地静默反馈见 D-040。详细证据见[构建复核](BASELINE_BUILD_RESULT.md)与[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)。
 
 ## A. 已确定决策
 
@@ -11,7 +11,7 @@
 | D-003 | 额外硬件预算目标 100 元以内 | 用户明确约束 |
 | D-004 | 现有 1 块独立 WS63 主控，排针已焊接，第二块暂借不到 | 用户确认，沿用套件，采购需另行确认 |
 | D-005 | 课程 V1.0 用单板管理一个逻辑座位，双端 SLE 非必需 | 单板走本地事件队列，取得第二块兼容设备后再实测网关和检测节点 |
-| D-006 | 课程采用按键预约、签到和暂离，NFC 后续扩展 | 用户选择方案 C。优先实现启动、FSR/ADC、六态管理、OLED、LED 和蜂鸣器 |
+| D-006 | 课程采用按键预约、签到和暂离，NFC 后续扩展 | 用户选择方案 C。优先实现启动、FSR、六态管理及本地反馈。原蜂鸣器提醒由 D-040 取代 |
 | D-007 | 后续竞赛版再扩展多个 Server 节点 | 以官方 SDK 实际支持和板卡数量为准 |
 | D-008 | 本科毕设围绕多源占用判别和 SLE 多节点可靠性展开 | 形成可实验验证的研究内容 |
 | D-009 | 课程作业 V1.0 正式开发基线选择 sdkv102 | 已定位 SLE、ADC、GPIO、I2C、PWM 和 target 配置。实验 005 通过产品层编译和链接核对，外设待实测 |
@@ -32,7 +32,7 @@
 | D-024 | 2026-12-30 用户确认 Q-010 三项均选 A。预约 30 秒，暂离 20 秒。未申请暂离就稳定空载转异常，稳定空载后须按键确认解除 | 签到不延长预约，暂离期内先稳定空载再稳定有载才返回。到期时新鲜稳定空载释放、稳定有载转异常，过期或失联优先离线。见[课程规格 §7.3](COURSE_PROJECT_SPEC.md#73-d1-课程演示规则) |
 | D-025 | 2026-12-30 用户确认 D2 采用方案 A，单个 USER 按键按时长分派。短于 1 秒执行业务动作，1 秒至不足 3 秒切换模拟空载与有载，至少 3 秒暂停或恢复采样 | 按消抖确认的按下与释放时刻计时，仅在释放时执行一个动作。业务按 D-024 判定。时长边界见[实验 032](experiments/032_seat_flow/EXPERIMENT.md)，[035](experiments/035_seat_serial/EXPERIMENT.md) 观察到三档动作，操作时用倒计时区分停采和切换载荷。 |
 | D-026 | 2026-12-30 用户授权[实验 034](experiments/034_seat_flash/EXPERIMENT.md) 同一 HH-D01、COM6、921600、BurnTool 5.0.39 手动 normal 一次下载 SF-D2-01 产品 load_only 两项包，成功后进行 [035](experiments/035_seat_serial/EXPERIMENT.md) COM6 115200 8N1 串口启动和六态验证 | [033 清单](experiments/033_seat_build/artifacts.sha256) SHA-256 cc84050cfca6d9371b9f946dfacf0e58d6e8160cd2aaae9b2e50462195e6d1a6，加载 Loader，仅覆盖应用，估算映射 [0x230000, 0x37B000)。Auto burn 关、Auto disconnect 开。禁止全片擦除、额外 NV 写入和 eFuse 操作，失败即停。工具报告成功，授权已使用，重试或恢复另取授权 |
-| D-027 | 用户确认 D3 引脚 A、三电阻 ADC 设计及 REAL 按键 C。课设优先裸片手按演示，免座垫安装，不做预算 | GPIO10/ADC3，未来 BEEP 迁 GPIO02/PWM2。REAL 短按业务，长按预留，故障独立配置。ADC 电测、开发与实物操作另行确认 |
+| D-027 | 用户确认 D3 引脚 A、三电阻 ADC 设计及 REAL 按键 C。课设优先裸片手按演示，免座垫安装，不做预算 | FSR 独占 GPIO10，ADC3 预案须先电测。原 BEEP 迁至 GPIO02 的计划由 D-040 取消。REAL 短按业务，长按预留，故障独立配置。ADC 电测、开发与实物操作另行确认 |
 | D-028 | 2026-12-30 用户同意优先试 GPIO10 普通内部上拉的数字压力开关，开发独立采集应用 | [036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 只做主机验证和静态检查。 |
 | D-029 | 2026-12-30 用户授权修改 SDK 副本并执行 `hb build`，切换到 SF-D3-GPIO-01 FSR_DIGITAL | [037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 已完成。D2 归档可供恢复，下载、接线、上电和采集另行确认 |
 | D-030 | 2026-12-30 授权 [038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 同一 HH-D01、WS63、COM6、921600、BurnTool 5.0.39 单次手动 normal 下载 SF-D3-GPIO-01 产品 load_only 两项包，成功后 [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 串口启动验证 | [037 清单](experiments/037_fsr_gpio_build/artifacts.sha256) SHA-256 `1278b657784e58b78271c20114083e421cc247b14bf1061ddef235ceb68a8830`。加载 Loader，仅覆盖应用，估算映射 `[0x230000, 0x37A000)`。Auto burn 关、Auto disconnect 开，禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停。下载成功，授权已使用，重试或恢复另取授权 |
@@ -45,6 +45,7 @@
 | D-037 | 2026-12-31 用户授权实验 049 备份并修改 SDK 副本、同步 D4.1 源码及正式 hb build | [049](experiments/049_seat_oled_build/EXPERIMENT.md) 归档 043、同步 12 件文件、构建 real_oled 并完成静态与封包核验。新下载须另行授权 |
 | D-038 | 2026-12-31 已由 D-039 取代。用户曾授权本项目常规烧录，完成核对后直接执行，免逐次确认 | 用于实验 050。当前 HH-D01 只用核对过的产品 load_only 两项包，normal 单次，关闭 Auto burn。需要复位时提示按 RST。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另行授权。Git 暂存、提交、推送仍分别授权 |
 | D-039 | 2026-12-31 用户撤销 D-038，今后亲自操作烧录、重试与恢复写入 | Codex 负责构建核验和提供下载候选。用户告知完成或工具记录确认成功后，端口释放即直接开始对应测试实验。[052](experiments/052_seat_oled_live/EXPERIMENT.md) 使用 050 已写入的 049 固件完成四轮联调 |
+| D-040 | 2026-12-31 用户选择图书馆静默方案 A。减少对周围读者的干扰，暂离用户也可能听不到座位端提醒 | D4.2 用 SSL 红黄绿灯指示状态，OLED 显示详情。取消业务蜂鸣器及 GPIO02 迁移，保留 [028–030 独立 PWM 实验](experiments/030_buzzer_serial/EXPERIMENT.md)。LED 调光可选，SLE 远程上报留待后续。[六态映射](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈) |
 
 ## B. 待核实事项
 
@@ -54,7 +55,7 @@
 | Q-002 | 答辩是否需要现场编译？ | 影响演示时间及环境准备 | 如有书面要求再核对。产品构建已使用 `hb build`，见[基线计划](BASELINE_BUILD_PLAN.md) |
 | Q-003 | 已解决（构建层）· 旧适配路径与 OLED 演示如何隔离？ | 单改产品应用仍会遇到 SDK 固定库清单 | 见 D-015。复查 005 的 GN、库来源、链接命令、MAP 和包内容，运行验证归入 Phase 3.2 |
 | Q-004 | 后续 SLE Central / Server 样例能否编译运行？ | 决定通信链路实施路径 | 先跑官方最小例程 |
-| Q-005 | 已确定分配 · FSR 与 BEEP | GPIO10 占用冲突 | D-027 选 A，迁移实测待后续开展 |
+| Q-005 | 已关闭 · FSR 与 BEEP 共用 GPIO10 | 旧版 028 将该脚设为 PWM 输出 | D-040 确定业务版 GPIO10 由 FSR 独占，SSL BEEP 留空。独立实验接线见 [028](experiments/028_buzzer_build/EXPERIMENT.md) |
 | Q-006 | 同款额定及分压能否满足 ADC 条件？ | 三电阻方案已选，缺独立电阻和万用表 | [RP-C18.3-LT 尺寸接近](D3_FSR_HARDWARE.md)，核实梳形、端子与激励条件，实测分压后再接 ADC |
 | Q-007 | 后续 NFC 选何种对端和交互方向？ | 参考图 U1 为 FM11NC08I，手册描述通道/标签角色，主动读卡能力缺少依据 | 扩展时核实实物、对端、CSN/IRQ、实际 I²C 地址和驱动 |
 | Q-008 | PIR 子板能否接到独立座位节点？ | 决定多源感知是否需要另购传感器 | 检查接口、电压和安装位置 |
@@ -72,6 +73,7 @@
 | Q-020 | 已确定 · REAL 模式 USER 交互 | 035 时长操作易混淆 | D-027 选 C，见[演示脚本](D3_FSR_PLAN.md) |
 | Q-021 | V154 窗口活性、手按分离度与延迟能否支撑演示？ | 两槽可能夹旧值，断线可似空载 | 松手、按压、保持和释放，按独立采集、回放和实板业务取证 |
 | Q-022 | 已验证常规手按 · GPIO10 普通内部上拉能否分辨手按和释放？ | 梳形外观、双公针，具体料号待核。轻压有短暂释放，开路也可读高 | [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 空引脚稳定为高。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验完整，轻压与复位准备阶段出现 60–80 ms 短暂释放。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 主机回放过滤已知短脉冲。[046](experiments/046_seat_real_press/EXPERIMENT.md) 四次按住确认 420–640 ms，松开 180 ms。[047](experiments/047_seat_real_edges/EXPERIMENT.md) 记录短触过滤及按压未保持的情形 |
+| Q-023 | SSL 三路灯能否和 FSR、USER、OLED 共用 HH-D01？ | [候选引脚](HARDWARE_BUDGET.md#d42-静默三色指示)中只有 GPIO07 红灯有单路实测，UART2 可接管 GPIO07/08 | 复核直连接线、供电和启动复用，逐色核对亮灭和互斥，再按六态检查实灯、OLED、串口和异常降级 |
 
 ## C. 需要谨慎对待的说法
 

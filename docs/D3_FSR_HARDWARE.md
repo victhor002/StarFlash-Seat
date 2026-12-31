@@ -32,21 +32,22 @@
 
 启动配置字涉及 GPIO01、03、04、06、09、11。01、09、11 禁外部上拉，09 与 11 同高禁止。PWR_ON 上升前至少 1 ms 至之后至少 10 ms 电平须稳定。04 高可能使 JTAG 占用 USER。默认模式 0 为 GPIO，复位期间方向、上下拉和电平仍须核对。V154 打开通道设模式 0、输入、关上下拉。033 配置 BOARD_ASIC、DEBUG_UART=0、LOG_UART=1、WVT_UART=2，main 编译命令未见 DEVICE_ONLY。启动和运行中都要查复用回读。
 
+下表保留 D3 选型时的比较。2026-12-31 [D-040](DECISIONS_AND_OPEN_QUESTIONS.md) 取消 BEEP 业务接入和迁移，GPIO02 转为黄灯候选。
+
 | 方案 | 接入及 SDK 支持 | 验证成本与风险 |
 | --- | --- | --- |
-| **A 已选，待实测** | FSR 用 GPIO10/ADC3，以后 SSL BEEP 迁到 GPIO02（PIN6、U3-13、J5-10、整板 10）。表 1-11、PINCTRL 支持模式 1 PWM2，V151 通道 2、组 1 可沿用 | D3 沿用 011 针位。02 图上直出，排除 SPI1_IO3 和 blinky。迁移后另测上电静音、短响、停组回低和 ADC 干扰。恢复 028 前须拆分压，旧程序会驱动 10 |
+| **A 已选** | FSR 用 GPIO10 数字输入，ADC3 分压待电测。原拟将 BEEP 迁至 GPIO02（PIN6、U3-13、J5-10、整板 10） | D3 沿用 011 针位。恢复 028 前须断电拆掉 FSR 或分压，旧程序会驱动 GPIO10 |
 | B | GPIO08/ADC_CHANNEL_1，BEEP 保留 GPIO10/PWM2 | 两针相邻可直连，保留 030 接法。新增通道电压、IRQ、复位验证，需排除 UART2 主动输出 |
 | C | GPIO12/ADC_CHANNEL_5，BEEP 保留 GPIO10/PWM2 | 需验证新通道、启动上拉、ANT1 及 I2S，占用风险比 B 多启动偏置一项 |
 
-**方案 A 预留表**（未并联验证）
+**当前业务引脚与 D4.2 候选**（SSL 三路未联调）
 
 | 功能 | HH-D01 | 对端及条件 |
 | --- | --- | --- |
-| FSR | J6-9 GPIO10 ADC3 | 独占测点 Y，短线靠地，远离 PWM/时钟 |
+| FSR | J6-9 GPIO10 | 当前数字手按接 GND，普通内部上拉。下文 ADC3 分压点 Y 仅用于待电测预案 |
 | USER | J5-6 GPIO13 | 板载 S2，R18 47 kΩ 上拉，按下低，沿用 [019](experiments/019_button_confirm/EXPERIMENT.md) |
 | OLED | J6-15 GPIO15 SDA、J6-14 GPIO16 SCL | I2C1，0x3C，模块上拉，SWITCH 悬空。检查 UART1/HSO 日志路由 |
-| 红灯 | J5-7 GPIO07 | SSL RED，Q2 驱动，避开 UART2 |
-| 蜂鸣器 | J5-10 GPIO02 PWM2 | SSL BEEP，R10 4.7 kΩ、R11 47 kΩ、Q4 驱动，禁止 GPIO 直推 B1。短响跌落和关断瞬态待测 |
+| SSL 红黄绿灯 | [候选引脚与复用](HARDWARE_BUDGET.md#d42-静默三色指示) | 红灯单路已验，黄绿灯及三路联调待测，BEEP 留空 |
 | 调试 | UART0 经 R16/R17 至 CH340K | 保留 USB 调试。多板共用 3V3 和地时复核电源余量和地回流 |
 
 ## 3. ADC 边界

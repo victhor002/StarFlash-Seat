@@ -4,7 +4,7 @@
 
 本科《嵌入式系统 - OpenHarmony》课程大作业，**1 月 9 日提交并答辩**。课程版用一块 WS63 管理一个座位，通过按键预约、签到和暂离，通过压力变化辅助判断使用状态。NFC 和双板星闪 SLE 留作后续扩展。
 
-## 当前进度（2026-12-30）
+## 当前进度（2026-12-31）
 
 | 阶段 | 证据与边界 |
 | --- | --- |
@@ -19,19 +19,21 @@
 | 阶段 C · PWM 蜂鸣器 | [实验 028](docs/experiments/028_buzzer_build/EXPERIMENT.md) 已构建 SF-028-01，GPIO10 → SSL BEEP，单次有限周期和停止路径通过主机模拟。[029 下载成功](docs/experiments/029_buzzer_flash/EXPERIMENT.md)，[030 两轮实测](docs/experiments/030_buzzer_serial/EXPERIMENT.md) 均一声短响后安静，低电平寄存器复查通过。 |
 | 阶段 D1 · 单座位业务 | [SeatEvent 与六态状态机](src/common/sf_seat_state.c) 已通过 [031 WSL 模拟测试](docs/experiments/031_seat_host/EXPERIMENT.md) 11 组。[D-024 演示规则](docs/COURSE_PROJECT_SPEC.md#73-d1-课程演示规则) 已确认，D2 复用同一份状态机。 |
 | 阶段 D2 · 单板事件队列 | [任务与模拟载荷](src/platform/ws63v102/starflash_seat/seat_app.c) 已完成源码和[032 主机验证](docs/experiments/032_seat_flow/EXPERIMENT.md)。已确认[单键方案 A](docs/DECISIONS_AND_OPEN_QUESTIONS.md)，[033 正式构建](docs/experiments/033_seat_build/EXPERIMENT.md)通过。[034 下载](docs/experiments/034_seat_flash/EXPERIMENT.md)成功，[035 实板](docs/experiments/035_seat_serial/EXPERIMENT.md)用 SIMULATED 载荷验证六态、到期和离线恢复。 |
+| 阶段 D3 · 数字载荷 | [046](docs/experiments/046_seat_real_press/EXPERIMENT.md) 通过 GPIO10 的 FSR 手按和 USER 六态联调。 |
+| 阶段 D4 · 图书馆静默反馈 | [052](docs/experiments/052_seat_oled_live/EXPERIMENT.md) 实屏确认五种在线状态和两种倒计时。D4.2 计划接入 SSL 红黄绿灯，[状态映射与验收](docs/COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)已确定。 |
 
 实物主控为 HiHope HH-D01，规格书标称 4 MB Flash。CH340K（COM6）下载用 921600，启动日志用 115200、8N1、无流控。005 的初始化读异常、007 首次下载超时及后续成功分别留档。启动日志仍有早期 Flash、IRQ、LittleFS 和任务参数报错，持久化与外设功能待验证。[实验总表](docs/EXPERIMENT_LOG.md)
 
 ## 课程 V1.0
 
 - 目前有 1 块独立 WS63 主控，第二块暂借不到。新增硬件预算目标为 100 元以内，采购前单独确认。[硬件与预算](docs/HARDWARE_BUDGET.md)
-- 基线启动通过后，先用套件光敏电阻（LDR）验证 ADC。取得固定电阻和万用表、核实分压安全后，再接入 FSR402B 并标定载荷。压力只能作为载荷证据。
-- 规划由 `Seat_Manager_Task` 统一更新座位状态，OLED、LED 和蜂鸣器提供反馈。采样过期或节点失联标记为 `OFFLINE`，保留最后有效状态。
+- 课程演示使用 FSR402B 裸片数字手按。ADC 另有 LDR 实验，FSR 分压接入前须独立电测。压力只能作为载荷证据。
+- `Seat_Manager_Task` 统一更新座位状态。OLED 显示详情，SSL 三色灯按状态指示。采样过期或失联标记为 `OFFLINE`，保留最后有效状态并熄灯。蜂鸣器仅用于已归档的独立 PWM 实验。
 - ADC、定时器、信号量、消息队列和互斥锁按实际需求尽量使用，课程不强制集齐五项。双端通信在取得第二块兼容设备后按[双板计划](docs/SLE_DUAL_BOARD_TEST_PLAN.md)实测。
 
 ## 工程与资料
 
-仓库保留[007 基线](src/platform/ws63v102/starflash_baseline/baseline.c)、[011 LDR 应用](src/platform/ws63v102/starflash_ldr/ldr.c)、[014 USER 应用](src/platform/ws63v102/starflash_button/button.c)和[020 OLED 应用](src/platform/ws63v102/starflash_oled/oled.c)。[025 LED 应用](src/platform/ws63v102/starflash_led/led.c) 已备份。[028 蜂鸣器应用](src/platform/ws63v102/starflash_buzzer/buzzer.c) 已归档。实板和 WSL2 副本 `~/near_link_sdk_starflash` 已切换至 [SF-D2-01](docs/experiments/033_seat_build/EXPERIMENT.md)。构建前将应用与 `BUILD.gn` 同步到副本 `applications/sample/wifi-iot/app/` 下的同名目录，核对产品 GN 和两份 SDK 库清单，在副本根运行 `hb build`。产品 `nearlink_dk_3863` 调用 sdkv102 的 `ws63-liteos-app` 目标，宏 `SDK_VERSION="1.10.102"`。原树 `~/near_link_sdk` 仍选中 `01_oled_demo`。[应用切换与基线归档](docs/BASELINE_BUILD_PLAN.md)
+仓库保留[007 基线](src/platform/ws63v102/starflash_baseline/baseline.c)、[011 LDR 应用](src/platform/ws63v102/starflash_ldr/ldr.c)、[014 USER 应用](src/platform/ws63v102/starflash_button/button.c)和[020 OLED 应用](src/platform/ws63v102/starflash_oled/oled.c)。[025 LED 应用](src/platform/ws63v102/starflash_led/led.c) 已备份。[028 蜂鸣器应用](src/platform/ws63v102/starflash_buzzer/buzzer.c) 已归档。实板和 WSL2 副本 `~/near_link_sdk_starflash` 最近验证的是 [SF-D4-OLED-01 FSR](docs/experiments/049_seat_oled_build/EXPERIMENT.md)。构建前将应用与 `BUILD.gn` 同步到副本 `applications/sample/wifi-iot/app/` 下的同名目录，核对产品 GN 和两份 SDK 库清单，在副本根运行 `hb build`。产品 `nearlink_dk_3863` 调用 sdkv102 的 `ws63-liteos-app` 目标，宏 `SDK_VERSION="1.10.102"`。原树 `~/near_link_sdk` 仍选中 `01_oled_demo`。[应用切换与基线归档](docs/BASELINE_BUILD_PLAN.md)
 
 - [路线图](docs/ROADMAP.md)记录阶段和验收条件，[决策表](docs/DECISIONS_AND_OPEN_QUESTIONS.md)记录已确认事项与待核实问题。
 - [项目背景](docs/PROJECT_CONTEXT.md)和[技术方案](docs/TECHNICAL_PLAN.md)说明课程目标及后续研究方向。

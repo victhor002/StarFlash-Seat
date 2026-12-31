@@ -1,6 +1,6 @@
 # 星闪联座课程作业 V1.0 工程实施计划
 
-更新时间：2026-12-29
+更新时间：2026-12-31
 修正版 `SF-007-01` 已通过 Phase 3.2 两次复位和连续心跳验证。D2 已完成单板 RTOS 源码、主机模拟、SDK 构建及实板模拟载荷六态验证。当前阶段以[路线图](ROADMAP.md)为准。
 
 ## 1. 实施原则
@@ -55,7 +55,7 @@ StarFlash-Seat/
 │   ├── common/                 # 协议、事件、状态枚举、日志字段
 │   ├── gateway/                # 管理网关任务和 Seat_Manager_Task
 │   ├── seat_node/              # ADC、滤波和节点事件
-│   ├── drivers/                # OLED、LED、蜂鸣器、NFC 适配层
+│   ├── drivers/                # OLED、LED、NFC 适配层
 │   └── platform/ws63v102/      # sdkv102 API 适配，不复制 SDK 源码
 ├── tests/                      # 可在主机运行的状态机或协议测试
 ├── docs/
@@ -134,9 +134,18 @@ PWM 蜂鸣器已通过 [028 构建](experiments/028_buzzer_build/EXPERIMENT.md)�
 
 D1 已完成 [SeatEvent](../src/common/sf_event.h)、[状态机与快照](../src/common/sf_seat_state.h) 和 [WSL 测试](../tests/test_seat_state.c)。[实验 031](experiments/031_seat_host/EXPERIMENT.md) 使用模拟分类结果，覆盖事件漏投后的时限复核。实际队列容量、溢出计数、重投和任务时序待集成验证。
 
-D2 已实现 [starflash_seat](../src/platform/ws63v102/starflash_seat/seat_app.c) 四任务与快照，使用 GPIO13、模拟采样和单次定时器。[032 主机验证](experiments/032_seat_flow/EXPERIMENT.md) 覆盖上述流程与失败处理。用户已确认[单键方案 A（D-025）](DECISIONS_AND_OPEN_QUESTIONS.md)。[033 正式构建](experiments/033_seat_build/EXPERIMENT.md) 已核对唯一入口、四任务和封包。[034 单次下载](experiments/034_seat_flash/EXPERIMENT.md)成功。[035 串口](experiments/035_seat_serial/EXPERIMENT.md) 分段验证 USER、四任务、六态、到期及恢复。队列饱和与同刻冲突在主机模拟。后续真实 FSR、OLED、LED 和蜂鸣器联动另定范围。
+D2 已实现 [starflash_seat](../src/platform/ws63v102/starflash_seat/seat_app.c) 四任务与快照，使用 GPIO13、模拟采样和单次定时器。[032 主机验证](experiments/032_seat_flow/EXPERIMENT.md) 覆盖上述流程与失败处理。用户已确认[单键方案 A（D-025）](DECISIONS_AND_OPEN_QUESTIONS.md)。[033 正式构建](experiments/033_seat_build/EXPERIMENT.md) 已核对唯一入口、四任务和封包。[034 单次下载](experiments/034_seat_flash/EXPERIMENT.md)成功。[035 串口](experiments/035_seat_serial/EXPERIMENT.md) 分段验证 USER、四任务、六态、到期及恢复。队列饱和与同刻冲突在主机模拟。
 
 D3 按 D-028 优先用 GPIO10 普通内部上拉验证裸片手按。[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 完成独立数字输入主机模拟和目标语法检查。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过，已核对 GPIO10 输入和普通上拉。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚稳定为高。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及独立复验通过。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 数字载荷判定及脱敏报告回放通过。[042](experiments/042_seat_real_host/EXPERIMENT.md) GPIO10 真实模式接入六态业务，主机验证通过。[043](experiments/043_seat_real_build/EXPERIMENT.md) 真实业务版已构建。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。证据范围见[分阶段计划](D3_FSR_PLAN.md)。D2 模拟版保留，ADC 电测另行取证。
+
+D4.1 已用 [049](experiments/049_seat_oled_build/EXPERIMENT.md) 的 `real_oled` 固件完成 [052](experiments/052_seat_oled_live/EXPERIMENT.md) 四轮实屏联调。保留该版用于演示与回退。
+
+**D4.2 · 三色静默指示（待执行）**
+
+1. 沿用 049，按 052 的接线复测三次复位启动，记录首帧、实屏和 [051](experiments/051_seat_oled_serial/EXPERIMENT.md) 的 I²C 无应答是否复现。失败时保留日志并排查。
+2. 按[候选引脚](HARDWARE_BUDGET.md#d42-静默三色指示)核对供电、复用和实际板型。保留 049 的 `real_oled` 配置，另行集成三路 LED。按[静默反馈设计](TECHNICAL_PLAN.md#d42-静默反馈设计)隔离显示和灯路故障。
+3. 主机测试覆盖[六态](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)、快照过期、恢复、慢闪退出与输出故障。正式构建前归档 049。由用户操作烧录。上板先验证逐灯极性和互斥，再复演 052 四轮，分别核对实灯、实屏和串口。离线与恢复须另取实板证据。
+4. 业务版全程静默，028–030 作为独立外设实验保留。后续开展整机稳定性和故障验证，LED 调光按需另议。
 
 ### 阶段 E：课程验收
 
@@ -171,7 +180,6 @@ src/
 │   ├── fsr_adc.c/.h
 │   ├── oled_display.c/.h
 │   ├── status_led.c/.h
-│   ├── alert_buzzer.c/.h
 │   └── nfc_adapter.c/.h      # 后续按核实的角色接入
 └── platform/ws63v102/
     ├── sf_osal_adapter.c/.h
@@ -197,6 +205,6 @@ src/
 | 基线构建 | `ws63-liteos-app` 产物路径、日志、依赖和哈希已记录，复现性需独立构建验证 |
 | 基线烧录与运行 | 实际写入日志与复位启动日志可关联到已确认的固件，两次启动达到准备稿判据 |
 | 单外设 | LDR ADC 和至少一个输出设备有真实串口或目视证据 |
-| 业务集成 | FSR 载荷、按键预约与签到、状态机、消息流和本地反馈可以演示 |
+| 业务集成 | FSR 载荷、按键预约与签到、状态机、消息流、OLED 和 SSL 三色静默反馈可以演示 |
 | V1.0 验收 | 所有“必须完成”条目都有真实证据，未完成项标为限制 |
 | 后续扩展 | NFC 有真实匿名交互证据，双板 SLE 有发现、连接、收发、断线和恢复日志。两项单独判定 |
