@@ -2,13 +2,27 @@
 #define STARFLASH_SEAT_FLOW_H
 
 #include "sf_seat_state.h"
+#ifdef SF_SEAT_REAL
+#include "sf_fsr_load.h"
+#endif
+
+#if defined(SF_SEAT_REAL) && defined(SF_SEAT_SIMULATED)
+#error "Select only one seat load source"
+#endif
+#if defined(SF_SEAT_FAULT) && !defined(SF_SEAT_REAL)
+#error "The fault experiment requires the real FSR"
+#endif
 
 #define SEAT_QUEUE_DEPTH 16U
-#define SEAT_SAMPLE_MS 250U
 #define SEAT_TICK_MS 250U
 #define SEAT_POLL_MS 10U
 #define SEAT_MAX_GAP_MS 80U
-/* D-025 单键方案 A，按消抖后的按下与释放时刻计时，释放时只分派一次。 */
+#ifdef SF_SEAT_REAL
+#define SEAT_SAMPLE_MS SEAT_POLL_MS
+#else
+#define SEAT_SAMPLE_MS 250U
+#endif
+/* 消抖后的按下与释放时刻计时。REAL 只响应短按，SIMULATED 保留 D-025。 */
 #define SEAT_LOAD_PRESS_MS 1000U
 #define SEAT_PAUSE_PRESS_MS 3000U
 
@@ -25,12 +39,14 @@ typedef struct {
     uint64_t press_ms;
 } SeatButton;
 
+#ifndef SF_SEAT_REAL
 typedef struct {
     bool loaded;
     bool paused;
 } SeatSimulation;
+#endif
 
-typedef enum { USER_SOURCE, SIM_SOURCE, TIMER_SOURCE, IDLE_SOURCE, SOURCE_COUNT } SeatSource;
+typedef enum { USER_SOURCE, SIM_SOURCE, TIMER_SOURCE, IDLE_SOURCE, FSR_SOURCE, SOURCE_COUNT } SeatSource;
 
 typedef struct {
     SeatEvent event;
@@ -54,8 +70,14 @@ typedef struct {
 
 SeatInput seat_button_sample(SeatButton *button, bool pressed, uint64_t now);
 bool seat_button_action(SeatState state, SeatEvent *event);
+#ifdef SF_SEAT_REAL
+/* 每次 GPIO 读取后调用。返回 true 时投递一条事件，队列失败也要继续调用。 */
+bool seat_fsr_step(FsrLoad *input, int level, uint64_t measured_ms, uint64_t now_ms,
+                   bool retry_loss, SeatEvent *event);
+#else
 void seat_sim_control(SeatSimulation *sim, SeatInput input);
 bool seat_sim_sample(SeatSimulation sim, uint64_t now, SeatEvent *event);
+#endif
 SeatEvent seat_clock_event(SeatTimer timer, uint64_t now, uint64_t notified);
 bool seat_post(SeatProducer *producer, SeatSource source, SeatEvent event, uint64_t now,
                bool (*write_copy)(SeatMessage *));

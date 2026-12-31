@@ -176,7 +176,7 @@ bool sf_seat_apply(SeatMachine *seat, const SeatEvent *event)
 {
     if (seat == NULL || event == NULL || event->sequence <= seat->snapshot.last_sequence ||
         event->time_ms < seat->now_ms || event->time_ms > UINT64_MAX - UINT32_MAX ||
-        (unsigned int)event->type > SF_EVENT_TICK) {
+        (unsigned int)event->type > SF_EVENT_LOAD_PENDING) {
         return false;
     }
     SeatSnapshot *view = &seat->snapshot;
@@ -192,12 +192,17 @@ bool sf_seat_apply(SeatMachine *seat, const SeatEvent *event)
 
     /* 持续抖动不能刷新有效期。离线重建窗口也不能跨越采样中断。 */
     uint64_t reference = view->node_online ? view->last_update_time : seat->last_sample_ms;
-    if (seat->consecutive != 0 && seat->now_ms - reference >= seat->config.stale_ms) {
+    if ((view->node_online || seat->consecutive != 0) && seat->now_ms - reference >= seat->config.stale_ms) {
         offline(seat, SF_DATA_STALE);
     }
     switch (event->type) {
         case SF_EVENT_SAMPLE:
             return sample(seat, event);
+        case SF_EVENT_LOAD_PENDING:
+            /* 不能用上一个稳定值处理临界时刻的预约、解除或到期。 */
+            seat->consecutive = 0;
+            view->load = SF_LOAD_UNKNOWN;
+            return true;
         case SF_EVENT_TIMEOUT:
             if (!expired(seat) || event->data.timeout.reservation_id != view->timer.reservation_id ||
                 event->data.timeout.started_sequence != view->timer.started_sequence ||

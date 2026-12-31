@@ -1,6 +1,6 @@
 # D3 · 独立采样、标定和业务接入计划
 
-2026-12-30。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 已完成数字手按实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成 D3.3 数字判定与主机回放。独立 ADC 与 D3.4 后续分别确认。
+2026-12-31。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 已完成数字手按实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成 D3.3 数字判定与主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已通过 D3.4 六态业务接入主机测试。产品构建、上板闭环和独立 ADC 各自取证。
 
 ## 基线与回退
 
@@ -51,7 +51,7 @@
 | 连续低 400 ms / 高 160 ms | 分别确认 PRESENT / EMPTY。仅新读数返回 READY 才能用 stable 和 confirmed_ms 产生 SAMPLE |
 | 起步、切换或短脉冲 | 候选起点随电平变化重置。WAITING 时 stable 仅供查看历史，禁止用旧值续鲜。恢复原电平也须连续满足时长 |
 | 非法电平、时钟回退、重复或逆序采样、未来时间、样本年龄或间隔超过 80 ms | LOST，清空窗口和结论。处理异常的这一读数舍弃。恢复要求采集时刻晚于截止并重新确认 |
-| 连续跳变无法稳定满 1000 ms | LOST。D3.4 需传 DATA_LOST 并在投递失败后优先补发。整个任务停摆时，由管理端按最后稳定采集时间执行过期检查 |
+| 连续跳变无法稳定满 1000 ms | LOST。D3.4 发送 DATA_LOST 并在投递失败后优先补发。整个任务停摆时，由管理端按最后稳定采集时间执行过期检查 |
 
 040 的输入只有高低两值。均值和一阶低通会把多次短按累加为占空比，中值与截尾均值依赖完整等间隔窗口，原始报告无法重建这些窗口。电压双阈值需要模拟读数。采用单一连续时长规则，规避按次数时调度间隔变化的影响。手按试验值依据与回放局限见 [041](experiments/041_fsr_load_host/EXPERIMENT.md)。80 ms 沿用独立任务的断档保护，1000 ms 是限制持续抖动的试验上限，均待联调复核。数字高也可能是断路，低也可能是短路，无法检测电阻漂移或识别物体类别。
 
@@ -78,13 +78,9 @@
 ```mermaid
 flowchart LR
     P[GPIO10 原始电平] --> R[SeatFSR 判定任务]
-    F[备选 FSR 分压] --> A[ADC 自动扫描]
-    A --> I[IRQ 填槽]
-    I --> C[关通道回调复制]
-    C --> R
     R -->|REAL| X{构建互斥}
     S[SeatSim] -->|SIMULATED| X
-    X -->|SAMPLE / DATA_LOST| Q[OSAL FIFO]
+    X -->|SAMPLE / DATA_LOST / 真实模式 LOAD_PENDING| Q[OSAL FIFO]
     U[GPIO13] --> B[SeatUser]
     B -->|仅模拟手势| S
     B -->|业务意图| Q
@@ -101,16 +97,17 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant R as SeatFSR
-    participant A as V154
+    participant A as GPIO10
     participant Q as OSAL FIFO
     participant G as Seat_Manager_Task
     participant D as D1
-    R->>A: 开窗 t0，记录 IRQ 基线
-    R->>A: 读计数，关通道
-    A-->>R: 同步复制 mV，记 t_cb
-    R->>R: 核有效性，判定 t_dec
+    R->>A: 校验复用方向和上拉，记录 measured_ms 后读取
+    A-->>R: 原始电平
+    R->>R: 检查间隔和稳定时长，记录 decision
     alt 有效分类
         R->>Q: SAMPLE，measured_ms 与 source_id
+    else 从稳定转为等待
+        R->>Q: LOAD_PENDING，撤回旧载荷结论
     else 失效或前次投递缺口
         R->>Q: DATA_LOST，失败继续重投
     end
@@ -120,14 +117,14 @@ sequenceDiagram
     G->>G: 短锁发布快照，锁外输出
 ```
 
-- 保留 D2 的 [seat_app.c](../src/platform/ws63v102/starflash_seat/seat_app.c)、[seat_flow.c](../src/platform/ws63v102/starflash_seat/seat_flow.c) 分层。建议构建互斥选择 SF-D3-REAL-01 FSR 或 SF-D2-01 SIMULATED，缺选或多选报错。核对编译单元、唯一入口、MAP、包和启动日志。真实版只启一个采集判定任务替代 SeatSim，失败保持或转 OFFLINE，禁止模拟兜底。模拟备用通过明确选版和独立下载授权切换。
-- 实际转换瞬时刻在 API 中不可见。记录真实采集区间 [t0,t_cb]，拟取已验证有效窗起点 t0 作为 measured_ms 保守下界，明确精度，保留 t_dec、入队和消费时刻。按源递增 source_id，消费时生成 sequence、time_ms。复核 D2 的 captured_ms 语义，队列等待不能刷新采样时间。
-- `seat_post` 现仅 SIM_SOURCE 设置 sample_gap，扩展到真实采样源，投递失败计数并优先重投失效。消费拒绝重复、乱序、过时按键与过期样本，超时核预约号、启动序号和截止。软件定时器仅唤醒，SeatClock 重启并投递，管理任务读超时保底。过期优先离线，保留上下文。只由管理任务调用 D1 并发布快照。
-- 沿用调度保护，逐项测试资源和任务部分初始化失败，禁止残余任务发布假在线。以 D2 优先级 23/24/25/26、每栈 4096 B、队列 16×72 B、计时信号量与快照互斥锁为对照。复测 sizeof、栈峰值、堆余量、队列积压、锁等待、IRQ 和日志耗时。按源序号关联采样和转换日志，含版本、模式、初始化、通道、时间、原始及过滤值、阈值、连续次数、新鲜度、前后状态、原因、剩余时间和丢失计数。
+- [seat_app.c](../src/platform/ws63v102/starflash_seat/seat_app.c) 通过[构建选项](BASELINE_BUILD_PLAN.md)在 `SF-D3-REAL-01 FSR`、附带 FAULT 标识的停采版、`SF-D2-01 SIMULATED` 中选择一种。真实版仅启动 SeatFSR，检查 GPIO10 为普通输入并设置上拉，配置失败保持 OFFLINE，运行中配置丢失则报告失效并停采。模拟版仅启动 SeatSim。[seat_flow.c](../src/platform/ws63v102/starflash_seat/seat_flow.c) 核验事件来源。
+- SeatFSR 每轮请求休眠 10 ms，直接读取原始电平。用读取起点 measured_ms 计龄，读后核对延迟与断档，判定结束记 decision 并作为入队前 captured_ms。FSR 日志用 id 关联管理端的 id、at、消费时刻 ms 和全局 seq。稳定时持续投递，每秒及状态变化时输出摘要。last_ms 表示最近稳定采集时刻。
+- 稳定电平开始变化时投递一次 LOAD_PENDING，清零连续次数，载荷置 UNKNOWN，保留业务态、计时器和上次稳定采集时刻。避免沿用旧载荷结算截止事件。新分类须连续两次才生效。FSR 写失败后先重投 DATA_LOST，再从新窗口恢复。管理端拒绝重复、乱序、过时按键及过期样本，超时核对预约号、启动序号和截止。失效和过期优先 OFFLINE。
+- 沿用启动调度保护。SeatUser、SeatManager、SeatFSR、SeatClock 优先级依次 23/24/25/26，每栈 4096 B。16×72 B 队列按值投递。单次定时器回调仅释放信号量，SeatClock 重启并按 250 ms 节拍投递。管理任务读等待 500 ms，超时复查过期和截止，仅该任务调用 D1 并在互斥锁内发布快照。板端复测栈峰值、堆余量、队列积压、锁等待和日志开销。
 
 ### USER 方案 C（D-027 已确认）
 
-REAL 模式消抖释放后短于 1 s 触发业务，长按和超长按预留、无动作。停采使用明确标识的独立故障测试配置。模拟版继续 D-025。按键轮询 10 ms、至少 30 ms 且 3 样本消抖，测试 1 s、3 s 两侧及启动按住。
+REAL 模式消抖释放后短于 1 s 触发业务，长按和超长按预留、无动作。停采使用明确标识的独立故障测试配置，采集启动约 10 s 后暂停一次 2 s。模拟版继续 D-025。按键轮询 10 ms、至少 30 ms 且 3 样本消抖，测试 1 s、3 s 两侧及启动按住。
 
 ## 验收取证和倒排
 
@@ -135,9 +132,9 @@ REAL 模式消抖释放后短于 1 s 触发业务，长按和超长按预留、�
 
 | 证据 | 进度与待验内容 |
 | --- | --- |
-| 主机合成 | 旧超时、重复、满队列、丢样恢复、部分初始化失败、采样过期和业务到期同刻优先 OFFLINE，模式互斥 |
+| 主机合成 | [042](experiments/042_seat_real_host/EXPERIMENT.md) 通过六态、旧超时、重复、满队列、丢样恢复、部分初始化失败、采样过期和业务到期同刻优先 OFFLINE，模式互斥 |
 | 主机真实回放 | [041](experiments/041_fsr_load_host/EXPERIMENT.md) 两段 97 条报告和 23 个完整区间已核对。逐次时序与异常由合成测试覆盖 |
-| SDK 构建与静态 | 独立/REAL/模拟目标分别检查，入口、真实头库、模式与包一致，失败路径可追踪 |
+| SDK 构建与静态 | 037 已构建独立版。042 通过目标 GCC 语法、依赖和独立 GN 选版检查。业务固件入口、库、MAP、模式与包待核 |
 | 独立 GPIO 实板 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 松手和按住复位、常规按放、10 秒保持、点按及复验已记录。带载冷启动待测 |
 | 独立 ADC 实板 | 电测后比表、启动已按住、松手与按压、停扫/复位、丢窗 |
 | RTOS 实板业务 | 无有效样本 OFFLINE → 稳定空载 FREE → 短按预约 RESERVED → 签到保留截止 → 期内稳定有载 OCCUPIED。申请 TEMP_LEAVE 后先空再于期内加载返回 |

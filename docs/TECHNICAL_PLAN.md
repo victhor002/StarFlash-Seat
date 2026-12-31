@@ -50,7 +50,8 @@ flowchart TB
 
 ### FSR 压力传感器
 
-- FSR402B 与固定电阻构成分压电路。按同款参数和实测选阻，工具与接入顺序见[硬件清单](HARDWARE_BUDGET.md)。 详见 [D3.1 分压与测量](D3_FSR_HARDWARE.md)和[独立采样、回放与 RTOS 计划](D3_FSR_PLAN.md)。
+- 课设手按演示采用一片裸片接 GPIO10 与 GND，普通内部上拉，低有效。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 验证独立数字输入。[042](experiments/042_seat_real_host/EXPERIMENT.md) 用 400/160 ms 按放门限、两次连续确认和 1000 ms 过期时间完成 RTOS 业务主机测试。开路与松手都可能读高。
+- 备选 ADC 方案中，FSR402B 与固定电阻构成分压电路。按同款参数和实测选阻，工具与接入顺序见[硬件清单](HARDWARE_BUDGET.md)。 详见 [D3.1 分压与测量](D3_FSR_HARDWARE.md)和[独立采样、回放与 RTOS 计划](D3_FSR_PLAN.md)。
 - 实测分压安全且确认无复用冲突后，将分压中点接入 WS63 ADC 输入。
 - 供电和 ADC 输入必须遵循 WS63 ADC 允许范围及开发板电气设计；先用万用表和低风险测试电路确认。
 - 记录无载荷、轻载荷、典型载荷、物品载荷下带单位的未滤波采样值。V154 自动扫描会换算电压，选脚前检查[复用冲突](HARDWARE_BUDGET.md)。

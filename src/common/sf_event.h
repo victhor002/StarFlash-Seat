@@ -17,7 +17,8 @@ typedef enum {
     SF_EVENT_LEAVE,
     SF_EVENT_ACKNOWLEDGE,
     SF_EVENT_TIMEOUT,
-    SF_EVENT_TICK
+    SF_EVENT_TICK,
+    SF_EVENT_LOAD_PENDING /* 电平开始变化，先撤回旧结论，等待稳定分类。 */
 } SeatEventType;
 
 typedef struct {

@@ -216,6 +216,9 @@ static void test_pause(void)
 static void test_replay(void)
 {
     book();
+    assert(!send(FSR_SOURCE, (SeatEvent){.type = SF_EVENT_DATA_LOST}, 1001));
+    assert(view->state == SF_RESERVED);
+    book();
     SeatEvent action = {0};
     assert(seat_button_action(view->state, &action));
     assert(post(USER_SOURCE, action, 1200));

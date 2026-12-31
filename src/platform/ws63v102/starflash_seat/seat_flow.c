@@ -4,7 +4,12 @@
 #define MIN_SAMPLES 3U
 
 const SeatConfig seat_demo_config = {
-    .reservation_ms = 30000, .leave_ms = 20000, .stale_ms = 3000, .stable_samples = 3,
+    .reservation_ms = 30000, .leave_ms = 20000,
+#ifdef SF_SEAT_REAL
+    .stale_ms = 1000, .stable_samples = 2,
+#else
+    .stale_ms = 3000, .stable_samples = 3,
+#endif
     .auto_leave_on_empty = false, .auto_clear_on_empty = false
 };
 
@@ -36,10 +41,14 @@ SeatInput seat_button_sample(SeatButton *button, bool pressed, uint64_t now)
         return INPUT_NONE;
     }
     uint64_t duration = now - button->press_ms;
+#ifdef SF_SEAT_REAL
+    return duration < SEAT_LOAD_PRESS_MS ? INPUT_ACTION : INPUT_NONE;
+#else
     if (duration >= SEAT_PAUSE_PRESS_MS) {
         return INPUT_PAUSE;
     }
     return duration >= SEAT_LOAD_PRESS_MS ? INPUT_LOAD : INPUT_ACTION;
+#endif
 }
 
 /* 入队前冻结意图。排队期间状态变化也不能把签到改成新预约。 */
@@ -64,6 +73,30 @@ bool seat_button_action(SeatState state, SeatEvent *event)
     return true;
 }
 
+#ifdef SF_SEAT_REAL
+bool seat_fsr_step(FsrLoad *input, int level, uint64_t measured_ms, uint64_t now_ms,
+                   bool retry_loss, SeatEvent *event)
+{
+    FsrStatus previous = input->status;
+    /* 漏投后的读数不能接续上一个窗口。先交付失效，再从下一次读数重建。 */
+    FsrStatus status = sf_fsr_update(input, retry_loss ? -1 : level, measured_ms, now_ms);
+    if (status == SF_FSR_READY) {
+        *event = (SeatEvent){.type = SF_EVENT_SAMPLE, .data.sample = {
+            .measured_ms = input->confirmed_ms, .load = input->stable
+        }};
+        return true;
+    }
+    if (status == SF_FSR_LOST && (previous != SF_FSR_LOST || retry_loss)) {
+        *event = (SeatEvent){.type = SF_EVENT_DATA_LOST};
+        return true;
+    }
+    if (previous == SF_FSR_READY && status == SF_FSR_WAITING) {
+        *event = (SeatEvent){.type = SF_EVENT_LOAD_PENDING};
+        return true;
+    }
+    return false;
+}
+#else
 void seat_sim_control(SeatSimulation *sim, SeatInput input)
 {
     if (input == INPUT_LOAD) {
@@ -84,6 +117,8 @@ bool seat_sim_sample(SeatSimulation sim, uint64_t now, SeatEvent *event)
     return true;
 }
 
+#endif
+
 SeatEvent seat_clock_event(SeatTimer timer, uint64_t now, uint64_t notified)
 {
     if (timer.deadline_ms != 0 && now >= timer.deadline_ms && timer.started_sequence != notified) {
@@ -103,11 +138,33 @@ bool seat_post(SeatProducer *producer, SeatSource source, SeatEvent event, uint6
         .event = event, .source = source, .source_id = ++producer->attempts, .captured_ms = now
     };
     bool written = write_copy(&message);
-    producer->sample_gap = !written && source == SIM_SOURCE;
+    producer->sample_gap = !written && (source == SIM_SOURCE || source == FSR_SOURCE);
     if (!written) {
         producer->dropped++;
     }
     return written;
+}
+
+static bool valid_source(SeatSource source, SeatEventType type)
+{
+    switch (source) {
+        case USER_SOURCE:
+            return type == SF_EVENT_RESERVE || type == SF_EVENT_CHECK_IN ||
+                   type == SF_EVENT_LEAVE || type == SF_EVENT_ACKNOWLEDGE;
+        case TIMER_SOURCE:
+            return type == SF_EVENT_TIMEOUT || type == SF_EVENT_TICK;
+        case IDLE_SOURCE:
+            return type == SF_EVENT_TICK;
+#ifdef SF_SEAT_REAL
+        case FSR_SOURCE:
+            return type == SF_EVENT_SAMPLE || type == SF_EVENT_DATA_LOST || type == SF_EVENT_LOAD_PENDING;
+#else
+        case SIM_SOURCE:
+            return type == SF_EVENT_SAMPLE || type == SF_EVENT_DATA_LOST;
+#endif
+        default:
+            return false;
+    }
 }
 
 bool seat_consume(SeatManager *manager, SeatMessage *message, uint64_t now)
@@ -115,8 +172,10 @@ bool seat_consume(SeatManager *manager, SeatMessage *message, uint64_t now)
     SeatSource source = message->source;
     SeatEvent *event = &message->event;
     const SeatSnapshot *view = &manager->seat.snapshot;
-    if ((unsigned int)source >= SOURCE_COUNT || message->source_id <= manager->last_id[source] ||
-        message->captured_ms > now) {
+    if ((unsigned int)source >= SOURCE_COUNT || !valid_source(source, event->type) ||
+        message->source_id <= manager->last_id[source] ||
+        message->captured_ms > now ||
+        (event->type == SF_EVENT_SAMPLE && event->data.sample.measured_ms > message->captured_ms)) {
         manager->rejected++;
         return false;
     }

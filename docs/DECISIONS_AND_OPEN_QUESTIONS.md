@@ -38,6 +38,7 @@
 | D-030 | 2026-12-30 授权 [038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 同一 HH-D01、WS63、COM6、921600、BurnTool 5.0.39 单次手动 normal 下载 SF-D3-GPIO-01 产品 load_only 两项包，成功后 [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 串口启动验证 | [037 清单](experiments/037_fsr_gpio_build/artifacts.sha256) SHA-256 `1278b657784e58b78271c20114083e421cc247b14bf1061ddef235ceb68a8830`。加载 Loader，仅覆盖应用，估算映射 `[0x230000, 0x37A000)`。Auto burn 关、Auto disconnect 开，禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停。下载成功，授权已使用，重试或恢复另取授权 |
 | D-031 | 2026-12-30 用户同意单片 FSR 断电接线、上电和手按测试 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 沿用 038 固件，GPIO10 普通上拉，裸片接 GPIO10 与 GND。三轮按放及复验通过。D3.3 和 D3.4 另行确认 |
 | D-032 | 2026-12-30 用户同意进入 D3.3 数字载荷判定与主机测试 | [041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成。按下 400 ms、松开 160 ms 是依据 040 选取的手按试验值。D3.4 业务接入另行确认 |
+| D-033 | 2026-12-31 用户同意进入 D3.4 真实载荷业务集成 | [042](experiments/042_seat_real_host/EXPERIMENT.md) 已将 GPIO10 数字判定接入 D1 与 D2 的任务和队列，沿用 D-027 短按方案。主机验证完成。副本切换、产品构建、下载与串口测试另行确认 |
 
 ## B. 待核实事项
 

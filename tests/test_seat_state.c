@@ -19,7 +19,7 @@ static bool send(SeatEvent event)
 {
     static const char *const states[] = {"OFFLINE", "FREE", "RESERVED", "OCCUPIED", "TEMP_LEAVE", "ABNORMAL"};
     static const char *const events[] = {
-        "SAMPLE", "DATA_LOST", "RESERVE", "CHECK_IN", "LEAVE", "ACKNOWLEDGE", "TIMEOUT", "TICK"
+        "SAMPLE", "DATA_LOST", "RESERVE", "CHECK_IN", "LEAVE", "ACKNOWLEDGE", "TIMEOUT", "TICK", "LOAD_PENDING"
     };
     static const char *const reasons[] = {
         "STARTUP", "DATA_LOST", "DATA_STALE", "DATA_READY", "BOOKED", "CHECKED_IN", "SEATED",

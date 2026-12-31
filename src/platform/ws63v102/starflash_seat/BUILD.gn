@@ -1,9 +1,27 @@
+declare_args() {
+  starflash_seat_mode = ""
+}
+
+assert(starflash_seat_mode == "real" || starflash_seat_mode == "fsr_fault" ||
+           starflash_seat_mode == "simulated",
+       "Select starflash_seat_mode: real, fsr_fault or simulated")
+
 static_library("starflash_seat") {
   sources = [
     "common/sf_seat_state.c",
     "seat_app.c",
     "seat_flow.c",
   ]
+
+  if (starflash_seat_mode == "simulated") {
+    defines = [ "SF_SEAT_SIMULATED" ]
+  } else {
+    sources += [ "common/sf_fsr_load.c" ]
+    defines = [ "SF_SEAT_REAL" ]
+    if (starflash_seat_mode == "fsr_fault") {
+      defines += [ "SF_SEAT_FAULT" ]
+    }
+  }
 
   sdk_root = "//device/soc/hisilicon/ws63v100/sdkv102"
   include_dirs = [

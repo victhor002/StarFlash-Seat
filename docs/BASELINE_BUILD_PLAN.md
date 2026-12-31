@@ -185,6 +185,13 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 2. 将[独立应用](../src/platform/ws63v102/starflash_fsr_gpio/)的 BUILD.gn 和 fsr_gpio.c 同步至副本同名应用目录。按 §6.9 第 3 步的三处选择各替换一次 `starflash_seat` 为 `starflash_fsr_gpio`。按 §3.1 选产品并构建，核查唯一入口、GPIO10 方向与普通上拉、模式标识和两处包。
 3. 下次切换前核对 037 的 63 项输入输出和九项产物，保存 14 份配置、八版应用及三处输出。另行核对下载候选和授权。
 
+### 6.11 D3.4 真实载荷业务选版（待正式构建）
+
+1. [042](experiments/042_seat_real_host/EXPERIMENT.md) 已只读核对 037 和 033。取得本次副本修改和构建授权后，先复核 §6.10 第 3 步，备份至新实验的 `previous-037/`，核验归档和三处输出隔离情况。回退时按对应清单成套恢复应用、配置与输出。D2 仍用 037 中的 previous-033。
+2. 按 §6.9 第 2 步同步当前应用四件及 common 三件，另加 `sf_fsr_load.c`、`sf_fsr_load.h` 到同一 common 目录，核对九件哈希。按 §6.9 第 3 步将三处选择从 `starflash_fsr_gpio` 改为 `starflash_seat`。
+3. 在副本根按 §3.1 选产品，执行 `hb build --gn-args starflash_seat_mode=real`。核对 args.gn、Ninja 中的 SF_SEAT_REAL、四个编译单元及 sdkv102 依赖。按 §6.9 第 4 步核对库、ELF、MAP、唯一入口和九项产物。真实演示版应含 `SF-D3-REAL-01 FSR` 与 SeatFSR，排查 FAULT、SeatSim、SIMULATED、FSR_DIGITAL 误入。下载候选另按当次清单核实。
+4. `fsr_fault` 为独立停采测试，`simulated` 为模拟演示。切换前逐版归档并隔离旧产物。新应用要求显式选版，§6.9 的无参数命令仅适用于当时的 D2 源码。
+
 ### 失败排查顺序
 
 1. 确认 `hb build` 位于工作副本的 OpenHarmony 根目录，`out/ohos_config.json` 的根目录、产品和输出均正确。

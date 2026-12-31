@@ -10,7 +10,15 @@
 #include "soc_osal.h"
 #include "tcxo.h"
 
+#if defined(SF_SEAT_FAULT)
+#define TAG "[StarFlash-Seat] SF-D3-REAL-01 FSR FAULT "
+#elif defined(SF_SEAT_REAL)
+#define TAG "[StarFlash-Seat] SF-D3-REAL-01 FSR "
+#elif defined(SF_SEAT_SIMULATED)
 #define TAG "[StarFlash-Seat] SF-D2-01 SIMULATED "
+#else
+#error "Select SF_SEAT_REAL or SF_SEAT_SIMULATED"
+#endif
 #define USER_PIN GPIO_13
 #define STACK_BYTES 4096U
 
@@ -24,10 +32,15 @@ static osal_semaphore clock_wake;
 static osal_timer clock_timer;
 static osal_mutex shared_lock;
 static SeatSnapshot published;
+#ifdef SF_SEAT_REAL
+#define FSR_PIN GPIO_10
+static const char *const sources[SOURCE_COUNT] = {"USER", "INVALID", "TIMER", "IDLE", "FSR"};
+#else
 static SeatSimulation simulation;
+static const char *const sources[SOURCE_COUNT] = {"USER", "SIMULATED", "TIMER", "IDLE", "INVALID"};
+#endif
 static bool started;
 
-static const char *const sources[] = {"USER", "SIMULATED", "TIMER", "IDLE"};
 static const char *const loads[] = {"UNKNOWN", "EMPTY", "PRESENT"};
 
 static bool write_message(SeatMessage *message)
@@ -46,12 +59,13 @@ static bool post(SeatProducer *producer, SeatSource source, SeatEvent event, uin
     return true;
 }
 
-static void report(const SeatMessage *msg, const SeatSnapshot *view, SeatState before,
-                   uint64_t now, bool accepted, unsigned int rejected)
+static void report(const SeatMessage *msg, const SeatManager *manager, SeatState before,
+                   uint64_t now, bool accepted)
 {
+    const SeatSnapshot *view = &manager->seat.snapshot;
     static const char *const states[] = {"OFFLINE", "FREE", "RESERVED", "OCCUPIED", "TEMP_LEAVE", "ABNORMAL"};
     static const char *const events[] = {
-        "SAMPLE", "DATA_LOST", "RESERVE", "CHECK_IN", "LEAVE", "ACKNOWLEDGE", "TIMEOUT", "TICK"
+        "SAMPLE", "DATA_LOST", "RESERVE", "CHECK_IN", "LEAVE", "ACKNOWLEDGE", "TIMEOUT", "TICK", "LOAD_PENDING"
     };
     static const char *const reasons[] = {
         "STARTUP", "DATA_LOST", "DATA_STALE", "DATA_READY", "BOOKED", "CHECKED_IN", "SEATED",
@@ -61,13 +75,14 @@ static void report(const SeatMessage *msg, const SeatSnapshot *view, SeatState b
     uint64_t deadline = view->timer.deadline_ms;
     unsigned int left = deadline > now ? (unsigned int)(deadline - now) : 0;
     const SeatEvent *event = &msg->event;
-    const char *type = (unsigned int)event->type <= SF_EVENT_TICK ? events[event->type] : "INVALID";
+    const char *type = (unsigned int)event->type <= SF_EVENT_LOAD_PENDING ? events[event->type] : "INVALID";
     osal_printk(TAG "ms=%llu seq=%llu src=%s id=%llu at=%llu %s ok=%u load=%s %s->%s "
-                "reason=%s left_ms=%u rejected=%u\r\n",
+                "reason=%s left_ms=%u rejected=%u n=%u last_ms=%llu\r\n",
                 (unsigned long long)now, (unsigned long long)event->sequence, sources[msg->source],
                 (unsigned long long)msg->source_id, (unsigned long long)msg->captured_ms, type,
                 (unsigned int)accepted, loads[view->load], states[before], states[view->state],
-                reasons[view->reason], left, rejected);
+                reasons[view->reason], left, (unsigned int)manager->rejected, (unsigned int)manager->seat.consecutive,
+                (unsigned long long)view->last_update_time);
 }
 
 static int Seat_Manager_Task(void *arg)
@@ -111,7 +126,7 @@ static int Seat_Manager_Task(void *arg)
         if (!accepted || before != view->state || previous != view->load || message.source == USER_SOURCE ||
             message.event.type == SF_EVENT_DATA_LOST ||
             message.event.type == SF_EVENT_TIMEOUT || now - last_report >= 1000U) {
-            report(&message, view, before, now, accepted, manager.rejected);
+            report(&message, &manager, before, now, accepted);
             last_report = now;
         }
         if (message.source == IDLE_SOURCE) {
@@ -160,14 +175,20 @@ static int button_task(void *arg)
             continue;
         }
         SeatState state = published.state;
+#ifdef SF_SEAT_SIMULATED
         seat_sim_control(&simulation, input);
         SeatSimulation sim = simulation;
+#endif
         osal_mutex_unlock(&shared_lock);
         SeatEvent event = {0};
+#ifdef SF_SEAT_SIMULATED
         if (input != INPUT_ACTION) {
             osal_printk(TAG "ms=%llu USER load=%s paused=%u\r\n", (unsigned long long)now,
                         sim.loaded ? "PRESENT" : "EMPTY", (unsigned int)sim.paused);
-        } else if (seat_button_action(state, &event)) {
+            continue;
+        }
+#endif
+        if (seat_button_action(state, &event)) {
             post(&producer, USER_SOURCE, event, now);
         } else {
             osal_printk(TAG "ms=%llu USER no action\r\n", (unsigned long long)now);
@@ -175,6 +196,81 @@ static int button_task(void *arg)
     }
 }
 
+#ifdef SF_SEAT_REAL
+static bool fsr_configured(void)
+{
+    return uapi_pin_get_mode(FSR_PIN) == HAL_PIO_FUNC_GPIO &&
+           uapi_gpio_get_dir(FSR_PIN) == GPIO_DIRECTION_INPUT &&
+           uapi_pin_get_pull(FSR_PIN) == PIN_PULL_TYPE_UP;
+}
+
+static int fsr_task(void *arg)
+{
+    (void)arg;
+    if (!started) {
+        return -1;
+    }
+    SeatProducer producer = {0};
+    FsrLoad input = {0};
+    /* 与 040 相同，拒绝接管正在输出或复用为 PWM 的引脚。 */
+    if (uapi_pin_get_mode(FSR_PIN) != HAL_PIO_FUNC_GPIO ||
+        uapi_gpio_get_dir(FSR_PIN) != GPIO_DIRECTION_INPUT ||
+        uapi_gpio_set_dir(FSR_PIN, GPIO_DIRECTION_INPUT) != ERRCODE_SUCC ||
+        uapi_pin_set_pull(FSR_PIN, PIN_PULL_TYPE_UP) != ERRCODE_SUCC || !fsr_configured()) {
+        osal_printk(TAG "GPIO10 busy or setup failed, sampling stopped\r\n");
+        return -1;
+    }
+    osal_printk(TAG "GPIO10 pull=UP active=0 press_ms=%u release_ms=%u max_gap_ms=%u unsettled_ms=%u "
+                "stale_ms=%u stable_samples=%u\r\n", SF_FSR_PRESS_MS, SF_FSR_RELEASE_MS,
+                SF_FSR_MAX_GAP_MS, SF_FSR_UNSETTLED_MS, (unsigned int)seat_demo_config.stale_ms,
+                (unsigned int)seat_demo_config.stable_samples);
+    uint64_t last_report = 0;
+    unsigned int losses = 0;
+#ifdef SF_SEAT_FAULT
+    uint64_t start = uapi_tcxo_get_ms();
+    bool injected = false;
+#endif
+    for (;;) {
+        osal_msleep(SEAT_SAMPLE_MS);
+#ifdef SF_SEAT_FAULT
+        if (!injected && uapi_tcxo_get_ms() - start >= 10000U) {
+            injected = true;
+            osal_printk(TAG "pause_ms=2000\r\n");
+            osal_msleep(2000U);
+        }
+#endif
+        bool configured = fsr_configured();
+        /* 以读取起点计龄。读取期间若被长时间抢占，按采样超时处理。 */
+        uint64_t measured = uapi_tcxo_get_ms();
+        int raw = configured ? (int)uapi_gpio_get_val(FSR_PIN) : -1;
+        uint64_t now = uapi_tcxo_get_ms();
+        FsrStatus previous = input.status;
+        SeatEvent event;
+        bool send = seat_fsr_step(&input, raw, measured, now, producer.sample_gap, &event);
+        uint64_t decision = uapi_tcxo_get_ms();
+        if (send) {
+            post(&producer, FSR_SOURCE, event, decision);
+        }
+        if (input.status == SF_FSR_LOST && previous != SF_FSR_LOST) {
+            losses++;
+        }
+        if (input.status != previous || now - last_report >= 1000U) {
+            static const char *const statuses[] = {"WAITING", "READY", "LOST"};
+            osal_printk(TAG "measured=%llu decision=%llu raw=%d candidate=%s run_ms=%llu %s "
+                        "id=%llu losses=%u drops=%u\r\n", (unsigned long long)measured,
+                        (unsigned long long)decision, raw, loads[input.candidate],
+                        (unsigned long long)(input.status == SF_FSR_LOST ? 0 : measured - input.since_ms),
+                        statuses[input.status], (unsigned long long)producer.attempts, losses,
+                        (unsigned int)producer.dropped);
+            last_report = now;
+        }
+        if (!configured && !producer.sample_gap) {
+            osal_printk(TAG "GPIO10 configuration changed, sampling stopped\r\n");
+            return -1;
+        }
+    }
+}
+#else
 static int simulation_task(void *arg)
 {
     (void)arg;
@@ -197,6 +293,8 @@ static int simulation_task(void *arg)
         osal_msleep(SEAT_SAMPLE_MS);
     }
 }
+
+#endif
 
 static void clock_callback(unsigned long data)
 {
@@ -246,7 +344,12 @@ static void create_tasks(void)
         unsigned int priority;
     } tasks[] = {
         {"SeatManager", Seat_Manager_Task, 24}, {"SeatUser", button_task, 23},
-        {"SeatSim", simulation_task, 25}, {"SeatClock", clock_task, 26}
+#ifdef SF_SEAT_REAL
+        {"SeatFSR", fsr_task, 25},
+#else
+        {"SeatSim", simulation_task, 25},
+#endif
+        {"SeatClock", clock_task, 26}
     };
     const size_t task_count = sizeof(tasks) / sizeof(tasks[0]);
     size_t i = 0;
