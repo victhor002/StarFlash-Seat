@@ -41,6 +41,7 @@
 | D-033 | 2026-12-31 用户同意进入 D3.4 真实载荷业务集成 | [042](experiments/042_seat_real_host/EXPERIMENT.md) 已将 GPIO10 数字判定接入 D1 与 D2 的任务和队列，沿用 D-027 短按方案。主机验证完成。副本切换、产品构建、下载与串口测试另行确认 |
 | D-034 | 2026-12-31 用户同意修改 SDK 副本并执行 D3.4 真实业务版 hb build | [043](experiments/043_seat_real_build/EXPERIMENT.md) 已归档 037，切换到 starflash_seat 的 real 模式，构建和静态核查通过。单次下载、串口及手按验证另行确认 |
 | D-035 | 2026-12-31 用户同意 D3.4 真实业务版烧录、串口及手按闭环验证 | [043](experiments/043_seat_real_build/artifacts.sha256) 产品 load_only 两项包，HH-D01、WS63、COM6、921600，手动 normal 单次，仅加载 Loader 和覆盖应用，估计映射 [0x230000, 0x37B000)。Auto burn 关，禁止全片擦除、额外 NV 写入和 eFuse 操作，失败即停。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。单次写入授权已使用 |
+| D-036 | 2026-12-31 用户要求开展 D4.1 OLED 实时业务显示集成 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) 接入真实 FSR 的 real_oled 选版，独立显示任务读快照。主机验证通过。SDK 副本切换与正式构建待确认，下载须另行授权 |
 
 ## B. 待核实事项
 

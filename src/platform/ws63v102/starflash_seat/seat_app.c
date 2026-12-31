@@ -10,7 +10,10 @@
 #include "soc_osal.h"
 #include "tcxo.h"
 
-#if defined(SF_SEAT_FAULT)
+#if defined(SF_SEAT_OLED)
+#include "seat_display.h"
+#define TAG "[StarFlash-Seat] SF-D4-OLED-01 FSR "
+#elif defined(SF_SEAT_FAULT)
 #define TAG "[StarFlash-Seat] SF-D3-REAL-01 FSR FAULT "
 #elif defined(SF_SEAT_REAL)
 #define TAG "[StarFlash-Seat] SF-D3-REAL-01 FSR "
@@ -41,8 +44,6 @@ static const char *const sources[SOURCE_COUNT] = {"USER", "SIMULATED", "TIMER", 
 #endif
 static bool started;
 
-static const char *const loads[] = {"UNKNOWN", "EMPTY", "PRESENT"};
-
 static bool write_message(SeatMessage *message)
 {
     return osal_msg_queue_write_copy(queue_id, message, sizeof(*message), 0) == OSAL_SUCCESS;
@@ -63,14 +64,8 @@ static void report(const SeatMessage *msg, const SeatManager *manager, SeatState
                    uint64_t now, bool accepted)
 {
     const SeatSnapshot *view = &manager->seat.snapshot;
-    static const char *const states[] = {"OFFLINE", "FREE", "RESERVED", "OCCUPIED", "TEMP_LEAVE", "ABNORMAL"};
     static const char *const events[] = {
         "SAMPLE", "DATA_LOST", "RESERVE", "CHECK_IN", "LEAVE", "ACKNOWLEDGE", "TIMEOUT", "TICK", "LOAD_PENDING"
-    };
-    static const char *const reasons[] = {
-        "STARTUP", "DATA_LOST", "DATA_STALE", "DATA_READY", "BOOKED", "CHECKED_IN", "SEATED",
-        "LEAVE_REQUESTED", "AUTO_LEAVE", "RETURNED", "RESERVATION_EXPIRED", "LEAVE_EXPIRED",
-        "UNAUTHORIZED_LOAD", "UNEXPECTED_EMPTY", "ABNORMAL_CLEARED"
     };
     uint64_t deadline = view->timer.deadline_ms;
     unsigned int left = deadline > now ? (unsigned int)(deadline - now) : 0;
@@ -80,8 +75,8 @@ static void report(const SeatMessage *msg, const SeatManager *manager, SeatState
                 "reason=%s left_ms=%u rejected=%u n=%u last_ms=%llu\r\n",
                 (unsigned long long)now, (unsigned long long)event->sequence, sources[msg->source],
                 (unsigned long long)msg->source_id, (unsigned long long)msg->captured_ms, type,
-                (unsigned int)accepted, loads[view->load], states[before], states[view->state],
-                reasons[view->reason], left, (unsigned int)manager->rejected, (unsigned int)manager->seat.consecutive,
+                (unsigned int)accepted, seat_loads[view->load], seat_states[before], seat_states[view->state],
+                seat_reasons[view->reason], left, (unsigned int)manager->rejected, (unsigned int)manager->seat.consecutive,
                 (unsigned long long)view->last_update_time);
 }
 
@@ -258,7 +253,7 @@ static int fsr_task(void *arg)
             static const char *const statuses[] = {"WAITING", "READY", "LOST"};
             osal_printk(TAG "measured=%llu decision=%llu raw=%d candidate=%s run_ms=%llu %s "
                         "id=%llu losses=%u drops=%u\r\n", (unsigned long long)measured,
-                        (unsigned long long)decision, raw, loads[input.candidate],
+                        (unsigned long long)decision, raw, seat_loads[input.candidate],
                         (unsigned long long)(input.status == SF_FSR_LOST ? 0 : measured - input.since_ms),
                         statuses[input.status], (unsigned long long)producer.attempts, losses,
                         (unsigned int)producer.dropped);
@@ -336,6 +331,49 @@ static int clock_task(void *arg)
     }
 }
 
+#ifdef SF_SEAT_OLED
+#define DISPLAY_PRIORITY 27U
+static bool display_started;
+
+static int display_task(void *arg)
+{
+    (void)arg;
+    if (!display_started) {
+        return -1;
+    }
+    osal_msleep(200);
+    if (!seat_oled_init()) {
+        osal_printk(TAG "OLED unavailable, serial only\r\n");
+        return -1;
+    }
+    unsigned int frame = 0;
+    for (;;) {
+        if (osal_mutex_lock(&shared_lock) != OSAL_SUCCESS) {
+            osal_printk(TAG "OLED snapshot lock failed\r\n");
+            break;
+        }
+        SeatSnapshot snapshot = published;
+        osal_mutex_unlock(&shared_lock);
+
+        uint64_t now = uapi_tcxo_get_ms();
+        SeatDisplay view = seat_display_view(&snapshot, now);
+        bool changed;
+        if (!seat_oled_refresh(&view, &changed)) {
+            break;
+        }
+        if (changed) {
+            osal_printk(TAG "OLED frame=%u ms=%llu seq=%llu state=%s load=%s reason=%s left=%s\r\n",
+                        ++frame, (unsigned long long)now, (unsigned long long)snapshot.last_sequence,
+                        seat_states[view.state], seat_loads[view.load], seat_reasons[view.reason], view.left);
+        }
+        osal_msleep(100);
+    }
+    seat_oled_stop();
+    osal_printk(TAG "OLED stopped, serial only\r\n");
+    return -1;
+}
+#endif
+
 static void create_tasks(void)
 {
     static const struct {
@@ -368,6 +406,16 @@ static void create_tasks(void)
         }
     }
     started = i == task_count;
+#ifdef SF_SEAT_OLED
+    /* Display is optional. A detached worker with failed priority setup exits immediately. */
+    if (started) {
+        osal_task *display = osal_kthread_create(display_task, NULL, "SeatDisplay", STACK_BYTES);
+        if (display != NULL) {
+            display_started = osal_kthread_set_priority(display, DISPLAY_PRIORITY) == OSAL_SUCCESS;
+            osal_kfree(display);
+        }
+    }
+#endif
     osal_kthread_unlock();
     if (!started) {
         osal_printk(TAG "%s %s failed\r\n", tasks[i].name, failure);
@@ -376,6 +424,14 @@ static void create_tasks(void)
     for (i = 0; i < task_count; ++i) {
         osal_printk(TAG "%s OK stack=%u prio=%u\r\n", tasks[i].name, STACK_BYTES, tasks[i].priority);
     }
+#ifdef SF_SEAT_OLED
+    if (display_started) {
+        osal_printk(TAG "SeatDisplay OK stack=%u prio=%u i2c=1 sda=15 scl=16 addr=0x3c hz=100000\r\n",
+                    STACK_BYTES, DISPLAY_PRIORITY);
+    } else {
+        osal_printk(TAG "SeatDisplay start failed, serial only\r\n");
+    }
+#endif
 }
 
 static void starflash_seat_entry(void)

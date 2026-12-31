@@ -3,6 +3,15 @@
 #define DEBOUNCE_MS 30U
 #define MIN_SAMPLES 3U
 
+/* Shared by serial reporting and OLED rendering. */
+const char *const seat_states[] = {"OFFLINE", "FREE", "RESERVED", "OCCUPIED", "TEMP_LEAVE", "ABNORMAL"};
+const char *const seat_loads[] = {"UNKNOWN", "EMPTY", "PRESENT"};
+const char *const seat_reasons[] = {
+    "STARTUP", "DATA_LOST", "DATA_STALE", "DATA_READY", "BOOKED", "CHECKED_IN", "SEATED",
+    "LEAVE_REQUESTED", "AUTO_LEAVE", "RETURNED", "RESERVATION_EXPIRED", "LEAVE_EXPIRED",
+    "UNAUTHORIZED_LOAD", "UNEXPECTED_EMPTY", "ABNORMAL_CLEARED"
+};
+
 const SeatConfig seat_demo_config = {
     .reservation_ms = 30000, .leave_ms = 20000,
 #ifdef SF_SEAT_REAL

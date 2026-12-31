@@ -13,6 +13,10 @@
 #error "The fault experiment requires the real FSR"
 #endif
 
+#if defined(SF_SEAT_OLED) && (!defined(SF_SEAT_REAL) || defined(SF_SEAT_FAULT))
+#error "OLED requires real_oled mode"
+#endif
+
 #define SEAT_QUEUE_DEPTH 16U
 #define SEAT_TICK_MS 250U
 #define SEAT_POLL_MS 10U
@@ -27,6 +31,9 @@
 #define SEAT_PAUSE_PRESS_MS 3000U
 
 extern const SeatConfig seat_demo_config;
+extern const char *const seat_states[];
+extern const char *const seat_loads[];
+extern const char *const seat_reasons[];
 
 typedef enum { INPUT_NONE, INPUT_ACTION, INPUT_LOAD, INPUT_PAUSE } SeatInput;
 

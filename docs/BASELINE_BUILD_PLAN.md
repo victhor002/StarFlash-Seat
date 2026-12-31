@@ -194,6 +194,14 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 3. 在副本根按 §3.1 选产品，执行 `hb build --gn-args starflash_seat_mode=real`。核对 args.gn、Ninja 中的 SF_SEAT_REAL、四个编译单元及 sdkv102 依赖。按 §6.9 第 4 步核对库、ELF、MAP、唯一入口和九项产物。真实演示版应含 `SF-D3-REAL-01 FSR` 与 SeatFSR，排查 FAULT、SeatSim、SIMULATED、FSR_DIGITAL 误入。下载候选另按当次清单核实。
 4. `fsr_fault` 为独立停采测试，`simulated` 为模拟演示。切换前逐版归档并隔离旧产物。新应用要求显式选版，§6.9 的无参数命令仅适用于当时的 D2 源码。
 
+### 6.12 D4.1 真实载荷与 OLED 联动选版（待构建）
+
+[048](experiments/048_seat_oled_host/EXPERIMENT.md) 已在主机检查 real_oled 选版。取得副本切换和构建授权后按以下步骤执行。
+
+1. 在 D3 工作树复核 §6.11 的 043 私有清单 80 项与公开产物 9 项。按 §6.10 归档配置、应用和三处输出，保留 043 整套回退材料。
+2. 从 D4 工作树同步 §6.11 的九件及 seat_display.h、seat_display.c、seat_oled.c 至副本同名目录，核对 12 件哈希。确认产品 GN、config.py、ohos.cmake 三处均只选 starflash_seat。
+3. 按 §3.1 选产品，副本根执行 hb build --gn-args starflash_seat_mode=real_oled。按 §6.9 第 4 步复核，预期六个 C 单元、SF_SEAT_REAL、SF_SEAT_OLED、CONFIG_I2C_SUPPORT_MASTER=1、I2C V150、唯一 starflash_seat_entry、SeatFSR、SeatDisplay 和 SF-D4-OLED-01。检查独立 OLED 入口、旧版标识和故障宏误入，核实 MAP、栈和内存余量、两处包及九项产物。新下载需当次授权。
+
 ### 失败排查顺序
 
 1. 确认 `hb build` 位于工作副本的 OpenHarmony 根目录，`out/ohos_config.json` 的根目录、产品和输出均正确。

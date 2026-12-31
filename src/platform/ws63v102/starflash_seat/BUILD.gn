@@ -2,9 +2,10 @@ declare_args() {
   starflash_seat_mode = ""
 }
 
-assert(starflash_seat_mode == "real" || starflash_seat_mode == "fsr_fault" ||
+assert(starflash_seat_mode == "real" || starflash_seat_mode == "real_oled" ||
+           starflash_seat_mode == "fsr_fault" ||
            starflash_seat_mode == "simulated",
-       "Select starflash_seat_mode: real, fsr_fault or simulated")
+       "Select starflash_seat_mode: real, real_oled, fsr_fault or simulated")
 
 static_library("starflash_seat") {
   sources = [
@@ -33,6 +34,21 @@ static_library("starflash_seat") {
     "$sdk_root/kernel/osal/include",
     "$sdk_root/middleware/utils/app_init",
   ]
+
+  if (starflash_seat_mode == "real_oled") {
+    sources += [
+      "seat_display.c",
+      "seat_oled.c",
+    ]
+    defines += [
+      "SF_SEAT_OLED",
+      "CONFIG_I2C_SUPPORT_MASTER=1",
+    ]
+    include_dirs += [
+      "$sdk_root/drivers/chips/ws63/porting/i2c",
+      "$sdk_root/drivers/drivers/hal/i2c",
+    ]
+  }
 
   cflags = [
     "-Wall",

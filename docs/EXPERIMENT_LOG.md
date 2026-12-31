@@ -53,3 +53,4 @@
 | 045 | 2026-12-31 | 真实业务版空引脚启动 | 2 次 RST，四任务正常初始化，均在 447 ms 从 OFFLINE 进入 FREE | [045](experiments/045_seat_real_serial/EXPERIMENT.md) | Q-013 仍在，高电平与开路无法区分 |
 | 046 | 2026-12-31 | 单片 FSR 与 USER 六态实板闭环 | 9 次按键业务动作全接受，暂离返回、两种异常及解除、预约与暂离空载到期均通过，分别耗时 30001、20001 ms | [046](experiments/046_seat_real_press/EXPERIMENT.md) | 真实数字手按，未注入停采 |
 | 047 | 2026-12-31 | 真实业务版边界补测 | 分段验证按住复位、短触过滤、恢复原预约和有载暂离 20011 ms 转异常，最终确认至 FREE | [047](experiments/047_seat_real_edges/EXPERIMENT.md) | 前三段提示流程中止，第四段完成，非连续录制 |
+| 048 | 2026-12-31 | D4.1 OLED 实时业务显示集成 | 三配置通过六态、计时、新鲜度、046 的 110 条管理摘要回放和 1409 个写故障位置测试。GN 四模式与 RISC-V 对象检查通过 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) | 主机模拟，产品构建、刷新耗时和实屏联调待验 |
