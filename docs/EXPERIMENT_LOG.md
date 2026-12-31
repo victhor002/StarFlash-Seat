@@ -82,3 +82,5 @@
 | 074 | 2026-12-31 | 三板整插四轮业务联调 | 87 帧与 36 条灯色通过，预约 30001 ms、暂离 20001 ms | [074](experiments/074_seat_slot_live/EXPERIMENT.md) | Q-013 持续 |
 | 075 | 2026-12-31 | 整插版快点过期与恢复 | 两次样本满 1000 ms 熄灯，均恢复 FREE 和绿灯 | [075](experiments/075_seat_slot_offline/EXPERIMENT.md) | OFFLINE 文字有写屏记录，用户未看见 |
 | 076 | 2026-12-31 | BearPi RevA01 出厂串口只读采集 | COM7 一次 RST，744 B，SSB、Flashboot 初始化成功，flashboot 1.10.102 | [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) | 早期 0x80001341，应用、实物 Flash 和恢复镜像待核 |
+| 077 | 2026-12-31 | BearPi 路线 A 原生独立构建 | Flashboot、Loader 成功，应用因 LFS 开关残留缺 littlefs_adapt.h，退出 1 | [077](experiments/077_bearpi_build/EXPERIMENT.md) | 未生成应用包，保留失败现场 |
+| 078 | 2026-12-31 | BearPi 最小应用独立重建与核包 | 新副本关闭 LFS，退出 0，SF-D5-BEARPI-01 唯一入口，两项包 1310740 B，头 CRC 与载荷摘要通过 | [078](experiments/078_bearpi_rebuild/EXPERIMENT.md) | 镜像签名字段为摘要加零，实物、NV 和恢复待核，未下载或启动 |

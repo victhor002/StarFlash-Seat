@@ -1,6 +1,6 @@
-# D5.1 · 双板适配、恢复与载荷协议
+# D5.1–D5.2 · 双板适配、恢复与载荷协议
 
-2026-12-31。依据 [D-039 至 D-047](DECISIONS_AND_OPEN_QUESTIONS.md)、[076 出厂启动](experiments/076_bearpi_factory_serial/EXPERIMENT.md)及下列文件核查。建议继续路线 A 的独立构建准备。小熊派首次写入仍缺实物 Flash、启动兼容性及恢复依据。针位和协议为待验提案。阶段入口见[实施计划](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序)。
+2026-12-31。依据 [D-039 至 D-047](DECISIONS_AND_OPEN_QUESTIONS.md)、[076 出厂启动](experiments/076_bearpi_factory_serial/EXPERIMENT.md)及下列文件核查。路线 A 已完成独立构建与核包。小熊派[首次写入核验](#首次写入核验)仍缺实物 Flash、启动兼容性及恢复依据。针位和协议为待验提案。阶段入口见[实施计划](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序)。
 
 ## 单板恢复
 
@@ -42,17 +42,36 @@ HH 依据本地 HH-D01 规格说明书 V03 第 5–9 页、原理图第 1–2 �
 | 构建工具链 | 两份 T/target_config.py 的应用模板均为 `riscv32_musl_105_fp`、evb、1.10.102，ROM 符号指向 acore.sym。现有编译器可优先试用。两份模板全文及 T/config.py 不同，小熊派应用库列表与 OHOS 产品适配层有差异。须验证 ABI、启动对象、链接脚本、库及实际生成命令 |
 | SDK 源码 | `application/ws63/ws63_liteos_application/` 的 main.c、clock_init.c，pinctrl_porting_ws63.c、uart_porting.c、SFC 驱动及 rom_data.lds 逐字节相同。main 初始化 pin、GPIO、调试 UART 和 NV。soc_porting.c 取 REFCLK 状态，clock_init.c 分 24/40 MHz。不能由文件相同推出实物 ROM、补丁库、RF 校准匹配 |
 | 应用与协议 | `sle_common.h` 的 SLE_VERSION=0x10，sle_ssap_client.h、sle_ssap_server.h、sle_ssap_stru.h、sle_device_discovery.h 逐字节相同。sle_connection_manager.h 分行文本相同。可共用纯 C 编解码、数字判定与回放向量。各板保留启动、引脚、串口、SDK 绑定、角色和存储配置 |
-| 角色固件 | 分开构建、核验、留存。官方 `ws63_liteos_app.config` 启用 BLINKY、PIN=2、500 ms，UART0 115200。本地 DEBUG/AT UART0 115200、LOG UART1 921600、WVT UART2 115200，需查各分支实际使能。小熊派独立构建与两端角色验证待 D5.2、D5.3 |
+| 角色固件 | 官方 `ws63_liteos_app.config` 启用 BLINKY、PIN=2、500 ms。078 关闭示例，DEBUG/AT UART0 115200、LOG UART1 921600。小熊派实板启动待验，两端角色验证待 D5.3 |
 
 - T/param_sector/param_sector.json 逐字节相同，SHA-256 `aab25a26f0a01759b5a933ad3b42ffefc41b964d526778593c7cb2dd30b58b03`。T/sign_config/params_and_bin_sign.py 默认分支引用该表。相对 Flash 偏移为根参数 0、SSB 0x2000、客户区 0x8000、NV 备份 0xC000、备份/主 Flashboot 0x10000/0x20000、应用 [0x30000,0x270000) 大小 0x240000、FOTA 0x270000、NV [0x3FC000,0x400000)。映射基址 0x200000。`tools/pkg/chip_packet/ws63/packet.py` 同哈希 `61708ae7d5715780cfba0de29ec2dc1384ca63e339069562bd3da32d7aef6e18`，第 278–282 行仅组 Loader 与应用。另一个 packet_allinone.py 输出名含 `_only`，须以实际打包调用及解包清单判定。
 - `drivers/chips/ws63/porting/sfc/flash_config/flash_config_info.c` 同哈希 `81bdcc5a14e5579c8d1e49be7789b9376adfa7ad42171bb37e6a8111829a545a`。第 102 行起匹配表仅列 GD25Q32（0x1640C8、4 MB），未知配置给 512 KB 缺省值（只代表驱动配置）。`driver/sfc.c:85–93,156` 有未知器件分支。076 启动初期 0x80001341 后续成功与 HH 010 现象相近，不能据此判定芯片型号、容量或启动 ROM 使用了这份表。
 - NV 的 `middleware/chips/ws63/nv/nv_config/cfg/acore/app.json` 相同，T/nv_bin_cfg/mk_nv_bin_cfg.json 分行一致。厂商默认配置不能恢复单板个体 NV。实际 Loader、签名镜像、在板分区、ROM/补丁、校准区与天线开关仍须对照匹配版资料。069 link.txt 选入 `libbt_host.a`、`libbgtp.a`、`libbgtp_rom_data.a` 和 `libsle_lite.a` 等，MAP 有 `enable_sle`、`ssapc_read_req`、`ssapc_write_req`、`ssaps_notify_indicate`、`ssaps_send_response` 地址。BT 样例关闭，跨板 SLE 待验，见[样例与开关](SLE_DUAL_BOARD_TEST_PLAN.md#2-官方样例和构建目标)。
 
-**D5.2 取证顺序**
+## 首次写入核验
 
-1. 先从厂商 RevA01 资料或供货批次记录取得器件 ID、ROM/Loader 兼容说明、出厂分区和匹配原包及哈希。若资料不足，另核官方工具有无明确只读识别、分区读取或备份能力、进入条件和影响，再按授权操作。核清能否恢复出厂应用、保留个体 NV/校准及失败救援入口。官网提供 BurnTool_H3863 与示例下载教程，尚未确认该板原包或可用的无写入备份流程。示例点灯工程只能作为后续功能验证候选。
-2. 推荐 D5.2 用隔离副本或独立输出、专用板级配置和唯一目标入口，先只输出标识及递增计数。HH 沿用 `hb build`，小熊派优先评估现有源码的原生目标与库依赖。核对 MAP、依赖、ROM 符号、包头、镜像、地址、扇区边界和保留区。原生目标若携带 HiHope 库或旧应用，先消除污染。写入以板型证据、恢复可行和用户操作为前提。官网 Auto burn 教程不直接用作本项目参数。
-3. 路线 B 保留 HH 当前产品，小熊派独立使用官方 SDK 和官网 `./build.py -c ws63-liteos-app`，优点是厂商示例与工具路径完整，代价是另管依赖、版本和构建清单。它也需要实物和恢复证据。仅当路线 A 板级依赖无法收敛或有不兼容证据，再由用户决定切换。两端同一空口协议，产物按板型、角色和实验号隔离。
+**D5.2，2026-12-31**　[077](experiments/077_bearpi_build/EXPERIMENT.md) 发现 HiHope 配置残留 LittleFS，[078](experiments/078_bearpi_rebuild/EXPERIMENT.md) 在新副本按官方开关关闭后，完成路线 A 独立原生构建。`SF-D5-BEARPI-01` 是离线核验件。当前缺少该批次可恢复依据，维持 RevA01 出厂现场。
+
+### 路线 A 的适用范围
+
+- 069 的 `hb build` 经过产品 GN、hm_build.sh，使用三处选择器及 OHOS 中间库。直接在该副本执行 build.py 会沿用这些库。078 从开发副本只复制 sdkv102，排除 output 和 OHOS 库，在全新目录运行[应用准备脚本](../src/platform/ws63v102/starflash_bearpi/prepare.py)和原生构建。路径、命令、ELF 到包的比对见[078](experiments/078_bearpi_rebuild/EXPERIMENT.md)。本次未安装工具或切换路线。
+- 选取[官方源码](https://gitee.com/bearpi/bearpi-pico_h3863) master 的 31 份文本与本地开发副本同路径文件比对，24 份逐字节相同，4 份仅分行相同（应用及 Loader 封装配置、mac_addr.c、nv_update.c）。余下三份为 T 下 config.py、target_config.py、应用 menuconfig。078 的应用、Flashboot、Loader 三个目标字典与官方一致。本地重复定义的两个 `target_ws63_app_rom_template` 与官方同名模板 AST 一致。应用开关还存在 PM、AT、调试、算法支持及样例差异，078 保留本地依赖并固定 UART0。未锁定远端提交。完整路径与指纹见 078 私有 official-check.txt。
+- ROM 符号 `acore.sym`（SHA-256 `2396644dfe1b17372da381ca9319d012179838796bc98fe84cc69a2f20fd4a67`）与 `T/patch_config/ws63-liteos-app.cfg`（`a412b820329bcf5725cd0327c5cc6776956dcde2950d6ead53c4443399856d82`）相同。补丁配置 ROM 地址 0x109000，范围长 0x43000，跳转表运行地址 0x14C000。链接使用本地 libplat_patch.a，未比对官方二进制、在板 ROM 版次或补丁执行。路线 B 需要用户决定是否另取完整官方 SDK，仍需下面的板型与恢复证据。
+
+### RevA01 的启动与存储证据
+
+1. **Flash 型号**　[076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 第 2 行 0x80001341，第 14–17 行初始化成功、`No need to fix SR!`、版本 1.10.102。官方与本地 `bootloader/flashboot_ws63/startup/main.c:352` 均调用 `sfc_port_fix_sr`。`drivers/chips/ws63/porting/sfc/porting/sfc_protect.c:291` 只在 ID 0x1640C8 时进入 GD25Q32 分支，`sfc_protect_gd25q32.c:117` 在首轮状态寄存器检查通过时打印该句。078 Flashboot 与 Loader 反汇编均有该 ID 比较。若出厂实现相同，支持 GD25Q32、4 MiB 的判断。实际 JEDEC ID、容量、首阶段失败原因仍需厂商批次证明或设备识别。8 MiB 总线窗口、Loader 4 MiB 上限和官网标称值各有不同含义。
+2. **启动链**　《WS63V100 Boot移植应用 开发指南》01 PDF 第 5、7、9–10 页说明 RomBoot 下载时加载 LoaderBoot 至 RAM，正常启动有主备 Flashboot。076 另见 SSB 输出。078 SSB 来自预置镜像。`flashboot_ws63/startup/main.c:453` 查升级与应用分区、验证并跳转；备份启动时有修复主区的分支。078 应用入口 0x230300，Loader 入口 0xA20380。主备 Flashboot 仅用于引导恢复。076 未证明应用名、可用下载模式、启动区版本组合或出厂分区内容。
+3. **分区与镜像**　[078 实际解包](experiments/078_bearpi_rebuild/EXPERIMENT.md#产物与包边界)确认 SDK 默认 16 项表。两项包只有 RAM Loader 和映射 [0x230000,0x369000) 的应用扇区预估。全包还包含根参数、SSB、主备引导和运行 NV，排除。`SignSuite=4` 镜像头实测为摘要加零填充，Loader 的 ECDSA 校验失败。076 所示 `secure verify disable!`、`flash_encrypt disable.` 只作启动记录。需核对该批次实际允许的镜像类型和签发来源。
+4. **NV 和射频**　`main.c:419` 启动 `uapi_nv_init`。`middleware/utils/nv/nv_storage_app/soc_nv_storage_handle.c:445` 及 078 反汇编证实调用 `kv_update_init`、`kv_update_backup_init` 和 `kv_restore_all_keys`。`nv_storage_lib/nv_update.c:1718,1841` 显示缺页可建页、无效备份页头可写回。应用未主动写 NV，仍须先核实分区、页格式、恢复标记、升级状态及对原有校准数据的影响。默认 NV 与备份各 4 页，每页 4096 B。
+5. **板级适配**　参考图 40 MHz、PCB/IPX 选路见[硬件对照](#硬件对照)。两份 clock_init.c 与 xo_trim_porting.c 一致。078 main 调用 `open_rf_power`、`init_dev_addr`、`cmu_xo_trim_init` 与温补初始化，读取个体配置。还会配置 P11/P12 上拉并启动平台任务。按《WS63V100 NV存储 用户指南》01 PDF 第 14–15、19–20 页，恢复以 region 为单位，涉及射频插损 0x2050、校准开关 0x2051、校准数据 0x205C、BSLE 最大功率档 0x20A0。《产线工装 用户指南》01 PDF 第 20、23 页涉及功率档与频偏/温度校准。默认 NV 无法复原单板特性。未测射频，需 RevA01 选路、时钟、配置及校准保留说明。
+
+### 恢复方案与下一步
+
+- **优先向厂商核实**　按 RevA01、2024/05/04 丝印及供货批次索取 Flash 型号与 ID、SoC/ROM 版本、适用 Loader 与工具版本、启动及分区表、兼容镜像说明、原厂应用包与 SHA-256。请厂商确认保留引导和两处 NV 的应用恢复流程，以及应用不可启动时的救援入口。官网固件中心可见 H3863 通用 AT、SLE 串口和 SPI 透传等用途，网盘列有 BurnTool_H3863.zip（7036657）。在已查资料中未找到绑定本板的原厂包、原包哈希或可验证的恢复清单。[固件中心](https://www.bearpi.cn/core_board/bearpi/firmware/) · [网盘](https://www.bearpi.cn/core_board/bearpi/pico/h3863/filebrowser/) · [下载教程](https://www.bearpi.cn/core_board/bearpi/pico/h3863/software/下载烧录.html)
+- **备份可行性待用户决定**　《WS63V100 BurnTool工具 使用指南》01 PDF 第 16–17 页说明 Export 需加载 Loader，关闭 Auto burn，Force Read Time 是串口读取方式。官网示例下载速率 921600、日志 115200，HH 的 BurnTool 5.0.39 不能据此认定为同版本。078 生成 `CONFIG_LOADERBOOT_SUPPORT_UPLOAD_DATA=1`，未开启 READ_VERSION。`bootloader/commonboot/src/boot_cmd_loop.c:129` 检查 4 字节对齐和范围，`boot_transfer.c:327` 对相对偏移加 FLASH_START，上传上限来自 boot_init.h 的 0x400000。上传数据本身不提供 JEDEC 身份或可恢复包。工具界面地址换算、导出权限、完整性及原应用重封装须先核实。
+- **载入影响**　`bootloader/provision_ws63/startup/main.c:101` 初始化 Flash 并调用 `sfc_port_fix_sr`。GD25Q32 检查异常时 `sfc_port_gd25q32_write_sr` 调用 `sfc_port_write_sr(false, …)`，走 WREN 非易失性状态寄存器写入路径。进入下载会中断原应用，单独加载也可能改变 SR。优先取得厂商确认的无写识别/导出方式及异常退出说明，再由用户决定是否进入模式与读取。若获准，先核实板型和可读范围，双份独立导出比对长度与 SHA-256，解析在板分区、启动镜像和 NV，核实恢复工具、包格式及覆盖边界。备份只存私有目录。未执行这些操作。
+- **实板验收待做**　核清以上条件后再对 COM7、工具、跨系统哈希、normal 单次覆盖和同板恢复材料做下载前复核，由用户执行所有写入。禁止全片擦除、额外 NV、eFuse，失败即停。成功确认并释放串口后立即按 076 参数采集至少两次 RST，逐轮记录唯一 `SF-D5-BEARPI-01 start sdk=1.10.102 boot=…`、seq 从 1 递增、uptime_s 与主机时间、boot 保留情况、告警、断流和异常复位。每轮建议至少连续观察 60 s。下载和启动各用当时新编号。通过且用户确认范围后才进入 D5.3。
 
 ## 数字载荷与面包板
 
