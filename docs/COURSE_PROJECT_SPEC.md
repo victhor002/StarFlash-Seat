@@ -75,7 +75,7 @@ flowchart LR
 | OLED 信息显示 | 必须完成 | [052](experiments/052_seat_oled_live/EXPERIMENT.md) 已确认五种在线画面和两种倒计时，[065](experiments/065_seat_led_stale/EXPERIMENT.md) 有 OFFLINE 写屏记录，待目视 | 复核六态画面、倒计时与操作提示 |
 | SSL 三色静默指示 | 必须完成 | [063](experiments/063_seat_led_live/EXPERIMENT.md) 联调和 [065](experiments/065_seat_led_stale/EXPERIMENT.md) 过期熄灯通过 | 按[六态映射](#74-图书馆静默反馈)核对灯色、异常慢闪、失效熄灯和全程静默 |
 | LED 亮度调节 | 可选 | 待核实各路 PWM 通道及复用 | 如采用，记录占空比、观感及对采样和显示的影响 |
-| SLE 双端通信 | 后续扩展 | sdkv102 提供 UUID Client/Server 样例及 SSAP API，第二块板暂缺 | 两块兼容 WS63 完成发现、配对、收发、断开、重连和快照恢复 |
+| SLE 双端通信 | 后续扩展 | HH-D01 和 BearPi-Pico H3863 RevA01 已到手，跨板型互通待验证 | 两块兼容 WS63 完成发现、配对、收发、断开、重连和快照恢复 |
 | 座位预约与状态管理 | 必须完成 | [031 六态主机验证](experiments/031_seat_host/EXPERIMENT.md) 通过，[035 单板模拟载荷](experiments/035_seat_serial/EXPERIMENT.md) 验证六态及串口反馈 | 管理端能处理预约、签到、暂离、异常和离线事件并显示结果 |
 | 定时器、信号量、消息队列、互斥锁 | 按需采用 | [D2 四任务](TECHNICAL_PLAN.md#d2-单板任务与事件流)已采用四种机制，[033](experiments/033_seat_build/EXPERIMENT.md) 核验链接，[035](experiments/035_seat_serial/EXPERIMENT.md) 记录运行结果 | 记录实际采用的机制、业务理由、代码位置和运行日志或测试证据 |
 | PIR 活动辅助 | 可选 | 套件含 PIR 说明，接口和安装条件未确认 | 只有完成接口、电压和时间窗口验证后才能加入，不作为真人判断依据 |

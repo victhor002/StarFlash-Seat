@@ -2,6 +2,8 @@
 
 ## 当前交接
 
+- **已确认器材 · D-014** · HH-D01、BearPi-Pico H3863 RevA01 均已到手。现有一片 FSR402B 长尾裸片、面包板和杜邦线，**没有独立固定电阻、万用表或调理模块**。除非用户更新库存，后续直接沿用。双板 SLE 固定帧验证可与 ADC 通道核查、滤波回放并行。FSR 分压接入须先具备合适电阻、核实输入限制并实测电压。
+- **双板进度** · 跨板型 SLE 尚未实测。主工作树 `docs/task-context` 的 `docs/SLE_DUAL_BOARD_TEST_PLAN.md` 和 `references/INDEX.md` 有小熊派资料和两条 SDK 路线，接续时一并核对本地改动。069 为单板回归基线。
 - **当前实板与 SDK 副本** · feat/seat-led-feedback，基线 67bfc30。按 [D-041](DECISIONS_AND_OPEN_QUESTIONS.md) 选 real_slot，SF-D4-SLOT-01 FSR。[067](experiments/067_seat_slot_host/EXPERIMENT.md) 六模式通过，[068](experiments/068_seat_slot_build/EXPERIMENT.md) 产品层 Python 段错误，[069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) 同源全量重建成功。[070 核包](experiments/070_seat_slot_preflight/EXPERIMENT.md)、[071 用户写入](experiments/071_seat_slot_flash/EXPERIMENT.md)、[072 空槽复位](experiments/072_seat_slot_serial/EXPERIMENT.md) 均通过。
 - **当前接线** · [EXB_3863_V0](HARDWARE_BUDGET.md#d42-静默三色指示) 左 HH-D01、中 OLED、右 SSL 整插，FSR 两线 P02 和 GND。红 11 黄 07 绿 08，P10 下拉静默，USER 13，OLED 15/16。[073](experiments/073_seat_slot_lights/EXPERIMENT.md) 逐灯互斥、上电和复位无蜂鸣，复位红灯短亮。
 - **D4.2 验收** · [074](experiments/074_seat_slot_live/EXPERIMENT.md) 四轮联调，87 帧、36 条 LED 记录，两种倒计时和五态实屏通过。[075](experiments/075_seat_slot_offline/EXPERIMENT.md) 两次样本满 1000 ms 后离线全灭并恢复。OFFLINE 文字有写屏记录，用户未看到。Q-013 持续，复位波形及长时稳定性未测。最终 FREE / EMPTY 绿灯，COM6 已释放。
@@ -39,7 +41,7 @@
 | 1 月 7–8 日 | 按[课程规格](COURSE_PROJECT_SPEC.md)复查源码、构建、烧录和实测记录。留出 1 月 8 日做断电重启、完整演示彩排和材料核对。 |
 | 1 月 9 日 | 提交并答辩，按证据说明已验证功能与限制。 |
 
-课程以按键为预约与签到入口。NFC 后续核实子板角色、可用对端与驱动。双端 SLE 非课程必需，取得第二块独立兼容板后另测发现、读写、通知、断连与重连。
+课程以按键为预约与签到入口。NFC 后续核实子板角色、可用对端与驱动。双端 SLE 非课程必需，两板分别核对固件后另测发现、读写、通知、断连与重连。
 
 ## V2.0：竞赛强化
 
