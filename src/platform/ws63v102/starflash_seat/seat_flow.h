@@ -14,7 +14,10 @@
 #endif
 
 #if defined(SF_SEAT_OLED) && (!defined(SF_SEAT_REAL) || defined(SF_SEAT_FAULT))
-#error "OLED requires real_oled mode"
+#error "OLED requires a real FSR without fault injection"
+#endif
+#if defined(SF_SEAT_LED) && !defined(SF_SEAT_OLED)
+#error "LED requires real_led mode"
 #endif
 
 #define SEAT_QUEUE_DEPTH 16U

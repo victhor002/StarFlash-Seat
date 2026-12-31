@@ -1,7 +1,7 @@
 # 星闪联座课程作业 V1.0 技术规格
 
 更新时间：2026-12-31
-规格状态：D4.1 已完成四轮实屏联调，D4.2 静默指示待集成
+规格状态：D4.1 已完成四轮实屏联调，D4.2 六态灯色实板通过
 适用范围：先用一块 WS63 实现一个逻辑座位，取得第二块板后验证分布式部署
 
 ## 1. 目标与边界
@@ -72,8 +72,8 @@ flowchart LR
 | 传感器滤波和时间窗口 | 必须完成 | D1 已验证分类后的连续样本窗口与过期处理，FSR 滤波、迟滞与标定待测 | 连续样本、迟滞和超时事件可以从日志复核 |
 | NFC 签到或座位绑定 | 后续扩展 | 参考图 U1 为 FM11NC08I 通道芯片，主动读卡能力和驱动待核实 | 明确对端，实测匿名交互、签到事件和显示 |
 | 按键预约与签到 | 必须完成 | [019 板载 USER](experiments/019_button_confirm/EXPERIMENT.md) 独立验证通过，[032 事件流](experiments/032_seat_flow/EXPERIMENT.md) 主机模拟通过，[035](experiments/035_seat_serial/EXPERIMENT.md) 实板预约、签到与暂离已验证 | 按键完成预约、签到和暂离流程，记录消抖与事件处理 |
-| OLED 信息显示 | 必须完成 | [052](experiments/052_seat_oled_live/EXPERIMENT.md) 已确认五种在线画面和两种倒计时，OFFLINE 仅见串口 | 复核六态画面、倒计时与操作提示 |
-| SSL 三色静默指示 | 必须完成 | [027](experiments/027_led_serial/EXPERIMENT.md) 验证了单路红灯，三路联动待测 | 按[六态映射](#74-图书馆静默反馈)核对灯色、异常慢闪、失效熄灯和全程静默 |
+| OLED 信息显示 | 必须完成 | [052](experiments/052_seat_oled_live/EXPERIMENT.md) 已确认五种在线画面和两种倒计时，[065](experiments/065_seat_led_stale/EXPERIMENT.md) 有 OFFLINE 写屏记录，待目视 | 复核六态画面、倒计时与操作提示 |
+| SSL 三色静默指示 | 必须完成 | [063](experiments/063_seat_led_live/EXPERIMENT.md) 联调和 [065](experiments/065_seat_led_stale/EXPERIMENT.md) 过期熄灯通过 | 按[六态映射](#74-图书馆静默反馈)核对灯色、异常慢闪、失效熄灯和全程静默 |
 | LED 亮度调节 | 可选 | 待核实各路 PWM 通道及复用 | 如采用，记录占空比、观感及对采样和显示的影响 |
 | SLE 双端通信 | 后续扩展 | sdkv102 提供 UUID Client/Server 样例及 SSAP API，第二块板暂缺 | 两块兼容 WS63 完成发现、配对、收发、断开、重连和快照恢复 |
 | 座位预约与状态管理 | 必须完成 | [031 六态主机验证](experiments/031_seat_host/EXPERIMENT.md) 通过，[035 单板模拟载荷](experiments/035_seat_serial/EXPERIMENT.md) 验证六态及串口反馈 | 管理端能处理预约、签到、暂离、异常和离线事件并显示结果 |
@@ -90,7 +90,7 @@ flowchart LR
 | FSR402B | 检测侧 | [数字手按](experiments/046_seat_real_press/EXPERIMENT.md)独占 GPIO10，普通上拉，另一脚接 GND | ADC3 分压预案需[独立电测](D3_FSR_HARDWARE.md) |
 | OLED SSD1306 | 管理网关 | I2C1，GPIO15/16，7-bit `0x3C` | [四线设计](HARDWARE_BUDGET.md#oled-独立显示)已实测刷新，实装选阻和上拉未测 |
 | NFC 参考板 FM11NC08I | 管理侧 | I²C 从机默认 7 位地址 `0x57`，可配置 | 核对实际地址、CSN、IRQ、总线和对端，见[资料指南](REFERENCE_GUIDE.md) |
-| SSL LED/GPIO | 管理网关 | [三路候选与复用检查](HARDWARE_BUDGET.md#d42-静默三色指示) | 红灯高有效已实测，黄绿灯待逐路确认。BEEP 留空 |
+| SSL LED/GPIO | 管理网关 | [三路候选与复用检查](HARDWARE_BUDGET.md#d42-静默三色指示) | [062](experiments/062_seat_led_polarity/EXPERIMENT.md) 三色高有效与互斥通过。BEEP 留空 |
 | PIR | 座位检测节点，可选 | 未指定 | 只有接口、电压、输出类型和安装位置确认后再规划 |
 | 调试串口 | 两端 | 目标配置 console 为 115200 | 以实际板卡串口和烧录工具为准，保存完整日志 |
 
@@ -179,7 +179,7 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 | `ABNORMAL` | 红灯慢闪 | 显示异常原因和确认提示 |
 | `OFFLINE` | 三灯全灭 | 等待有效数据 |
 
-仅当快照新鲜、状态为 `FREE` 且载荷为 `EMPTY` 时亮绿灯。启动等待数据、快照过期、离线或 `FREE` 等待载荷稳定时熄灭三灯，恢复后按新快照判定。切换时先灭旧灯再点亮目标灯。异常慢闪的实际周期在 D4.2 联调时记录。
+仅当快照新鲜、状态为 `FREE` 且载荷为 `EMPTY` 时亮绿灯。启动等待数据、快照过期、离线或 `FREE` 等待载荷稳定时熄灭三灯，恢复后按新快照判定。切换时先灭旧灯再点亮目标灯。异常慢闪目标周期 1000 ms，[062](experiments/062_seat_led_polarity/EXPERIMENT.md) 的板端红灯记录间隔为 990–1000 ms。
 
 ## 8. RTOS 任务与课程知识点
 
@@ -194,7 +194,7 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 | 按键输入任务 | 消抖，按操作提交预约、签到或暂离事件 | 消息队列 |
 | `NfcTask`（后续扩展） | 接收匿名交互并提交签到事件 | 消息队列 |
 | `Seat_Manager_Task` | 消费所有业务事件并唯一写入状态 | 消息队列、定时器 |
-| `DisplayTask` | 读取状态快照并刷新 OLED/LED | 互斥锁 |
+| `SeatDisplay`、`SeatLed` | 分别复制快照，独立刷新 OLED 和灯色 | 互斥锁，LED 使用 trylock |
 | 软件定时器回调与计时任务 | 回调释放信号量，任务复核截止时间并发送超时事件 | 定时器、信号量、消息队列 |
 
 五项课程知识点按实际需求采用。当前数字手按使用 GPIO，ADC 分压采样单独验证。

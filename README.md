@@ -20,7 +20,7 @@
 | 阶段 D1 · 单座位业务 | [SeatEvent 与六态状态机](src/common/sf_seat_state.c) 已通过 [031 WSL 模拟测试](docs/experiments/031_seat_host/EXPERIMENT.md) 11 组。[D-024 演示规则](docs/COURSE_PROJECT_SPEC.md#73-d1-课程演示规则) 已确认，D2 复用同一份状态机。 |
 | 阶段 D2 · 单板事件队列 | [任务与模拟载荷](src/platform/ws63v102/starflash_seat/seat_app.c) 已完成源码和[032 主机验证](docs/experiments/032_seat_flow/EXPERIMENT.md)。已确认[单键方案 A](docs/DECISIONS_AND_OPEN_QUESTIONS.md)，[033 正式构建](docs/experiments/033_seat_build/EXPERIMENT.md)通过。[034 下载](docs/experiments/034_seat_flash/EXPERIMENT.md)成功，[035 实板](docs/experiments/035_seat_serial/EXPERIMENT.md)用 SIMULATED 载荷验证六态、到期和离线恢复。 |
 | 阶段 D3 · 数字载荷 | [046](docs/experiments/046_seat_real_press/EXPERIMENT.md) 通过 GPIO10 的 FSR 手按和 USER 六态联调。 |
-| 阶段 D4 · 图书馆静默反馈 | [052](docs/experiments/052_seat_oled_live/EXPERIMENT.md) 实屏确认五种在线状态和两种倒计时。D4.2 计划接入 SSL 红黄绿灯，[状态映射与验收](docs/COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)已确定。 |
+| 阶段 D4 · 图书馆静默反馈 | [SSL 五线](docs/HARDWARE_BUDGET.md#d42-静默三色指示)配合大底板上的主控和 OLED。[063](docs/experiments/063_seat_led_live/EXPERIMENT.md) 四轮联调与[065](docs/experiments/065_seat_led_stale/EXPERIMENT.md) 过期熄灯和恢复通过。OLED 五种在线画面及两种倒计时目视确认，离线文字待目视。 |
 
 实物主控为 HiHope HH-D01，规格书标称 4 MB Flash。CH340K（COM6）下载用 921600，启动日志用 115200、8N1、无流控。005 的初始化读异常、007 首次下载超时及后续成功分别留档。启动日志仍有早期 Flash、IRQ、LittleFS 和任务参数报错，持久化与外设功能待验证。[实验总表](docs/EXPERIMENT_LOG.md)
 
@@ -33,7 +33,7 @@
 
 ## 工程与资料
 
-仓库保留[007 基线](src/platform/ws63v102/starflash_baseline/baseline.c)、[011 LDR 应用](src/platform/ws63v102/starflash_ldr/ldr.c)、[014 USER 应用](src/platform/ws63v102/starflash_button/button.c)和[020 OLED 应用](src/platform/ws63v102/starflash_oled/oled.c)。[025 LED 应用](src/platform/ws63v102/starflash_led/led.c) 已备份。[028 蜂鸣器应用](src/platform/ws63v102/starflash_buzzer/buzzer.c) 已归档。实板和 WSL2 副本 `~/near_link_sdk_starflash` 最近验证的是 [SF-D4-OLED-01 FSR](docs/experiments/049_seat_oled_build/EXPERIMENT.md)。构建前将应用与 `BUILD.gn` 同步到副本 `applications/sample/wifi-iot/app/` 下的同名目录，核对产品 GN 和两份 SDK 库清单，在副本根运行 `hb build`。产品 `nearlink_dk_3863` 调用 sdkv102 的 `ws63-liteos-app` 目标，宏 `SDK_VERSION="1.10.102"`。原树 `~/near_link_sdk` 仍选中 `01_oled_demo`。[应用切换与基线归档](docs/BASELINE_BUILD_PLAN.md)
+仓库保留[007 基线](src/platform/ws63v102/starflash_baseline/baseline.c)、[011 LDR 应用](src/platform/ws63v102/starflash_ldr/ldr.c)、[014 USER 应用](src/platform/ws63v102/starflash_button/button.c)和[020 OLED 应用](src/platform/ws63v102/starflash_oled/oled.c)。[025 LED 应用](src/platform/ws63v102/starflash_led/led.c) 已备份。[028 蜂鸣器应用](src/platform/ws63v102/starflash_buzzer/buzzer.c) 已归档。实板和 WSL2 副本 `~/near_link_sdk_starflash` 最近验证的是 [SF-D4-LED-01 FSR](docs/experiments/055_seat_led_build/EXPERIMENT.md)。构建前将应用与 `BUILD.gn` 同步到副本 `applications/sample/wifi-iot/app/` 下的同名目录，核对产品 GN 和两份 SDK 库清单，在副本根运行 `hb build --gn-args starflash_seat_mode=real_led`。产品 `nearlink_dk_3863` 调用 sdkv102 的 `ws63-liteos-app` 目标，宏 `SDK_VERSION="1.10.102"`。原树 `~/near_link_sdk` 仍选中 `01_oled_demo`。[应用切换与基线归档](docs/BASELINE_BUILD_PLAN.md)
 
 - [路线图](docs/ROADMAP.md)记录阶段和验收条件，[决策表](docs/DECISIONS_AND_OPEN_QUESTIONS.md)记录已确认事项与待核实问题。
 - [项目背景](docs/PROJECT_CONTEXT.md)和[技术方案](docs/TECHNICAL_PLAN.md)说明课程目标及后续研究方向。

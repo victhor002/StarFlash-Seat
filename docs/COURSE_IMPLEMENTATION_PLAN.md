@@ -140,12 +140,11 @@ D3 按 D-028 优先用 GPIO10 普通内部上拉验证裸片手按。[036](exper
 
 D4.1 已用 [049](experiments/049_seat_oled_build/EXPERIMENT.md) 的 `real_oled` 固件完成 [052](experiments/052_seat_oled_live/EXPERIMENT.md) 四轮实屏联调。保留该版用于演示与回退。
 
-**D4.2 · 三色静默指示（待执行）**
+**D4.2 · 三色静默指示（实板六态灯色通过）**
 
-1. 沿用 049，按 052 的接线复测三次复位启动，记录首帧、实屏和 [051](experiments/051_seat_oled_serial/EXPERIMENT.md) 的 I²C 无应答是否复现。失败时保留日志并排查。
-2. 按[候选引脚](HARDWARE_BUDGET.md#d42-静默三色指示)核对供电、复用和实际板型。保留 049 的 `real_oled` 配置，另行集成三路 LED。按[静默反馈设计](TECHNICAL_PLAN.md#d42-静默反馈设计)隔离显示和灯路故障。
-3. 主机测试覆盖[六态](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)、快照过期、恢复、慢闪退出与输出故障。正式构建前归档 049。由用户操作烧录。上板先验证逐灯极性和互斥，再复演 052 四轮，分别核对实灯、实屏和串口。离线与恢复须另取实板证据。
-4. 业务版全程静默，028–030 作为独立外设实验保留。后续开展整机稳定性和故障验证，LED 调光按需另议。
+1. [053](experiments/053_seat_oled_reset/EXPERIMENT.md) 复测 049 三次 RST，首帧与实屏均正常。051 的 ACK 错误未复现。
+2. [054](experiments/054_seat_led_host/EXPERIMENT.md) 完成主机、输出故障隔离与目标检查。[055](experiments/055_seat_led_build/EXPERIMENT.md) 保留 real_oled，归档 049 并构建 real_led。[058](experiments/058_seat_led_flash/EXPERIMENT.md) 用户下载，[059](experiments/059_seat_led_serial/EXPERIMENT.md) 启动成功。
+3. [060](experiments/060_seat_led_lights/EXPERIMENT.md) 三板整插发生干扰，[061](experiments/061_seat_led_isolate/EXPERIMENT.md) 只拔 SSL 恢复。按[五线接法](HARDWARE_BUDGET.md#d42-静默三色指示)通过 [062 逐灯](experiments/062_seat_led_polarity/EXPERIMENT.md)、[063 四轮](experiments/063_seat_led_live/EXPERIMENT.md)、[064 带载复位](experiments/064_seat_led_offline/EXPERIMENT.md)和 [065 过期与恢复](experiments/065_seat_led_stale/EXPERIMENT.md)。[066](experiments/066_seat_led_recovery/EXPERIMENT.md) 补测待定熄灯。OFFLINE 文字待目视，长时稳定性另验。
 
 ### 阶段 E：课程验收
 

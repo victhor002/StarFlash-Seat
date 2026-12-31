@@ -125,6 +125,10 @@ OFFLINE --恢复新鲜采样或重连并同步完整快照--> 按载荷、预约
 - 复用 [seat_display_view](../src/platform/ws63v102/starflash_seat/seat_display.c) 的离线和快照过期判断。锁内只复制快照，锁外计算灯色和慢闪相位。绿灯还要求载荷为 `EMPTY`。用单调时钟推进异常慢闪，状态切换时立即结束旧相位。
 - [051](experiments/051_seat_oled_serial/EXPERIMENT.md) 曾因 OLED 无应答退出显示任务。设计中隔离两个输出路径，OLED 失败后继续更新灯色，LED 故障时尽力关闭已接管的灯路、记录错误，保留 OLED 和业务处理。两路均只读业务状态。
 
+[055](experiments/055_seat_led_build/EXPERIMENT.md) 的 real_led 新增可独立启动的 SeatLed（优先级 26，栈申请 4096 B）。每轮用 LiteOS 的 osal_mutex_trylock 尝试复制快照，锁忙时继续给旧副本计龄。两路均调用 seat_display_view，样本达到 1000 ms 或时钟回退时进入离线视图。LED 循环请求休眠 20 ms，按 reason_time_ms 起算 1000 ms 周期、前 500 ms 点亮。采样更新不会重启相位，退出异常即按当前视图选择灯色。
+
+[驱动](../src/platform/ws63v102/starflash_seat/seat_led.c) 在接管前检查三脚模式和输入方向。V150 要求先输出再写值，每脚切输出后立即写低并回读。运行中核对模式、方向、上下拉和输出锁存，先关旧灯并核对再开新灯。异常时尝试拉低仍为 GPIO 输出的已接管引脚，记录故障后结束灯任务。串口 verified 表示输出锁存核对，实际亮灭和复位瞬态需目视或仪器核验。[054](experiments/054_seat_led_host/EXPERIMENT.md) 已模拟锁竞争、复用变化和两路输出故障。
+
 ## 5. 五项课程知识的设计用途
 
 用户确认五项知识点按实际需要尽量采用。ADC 用于项目核心的载荷采集，其余机制根据任务间事件、计时和共享资源的实际需要实现。
@@ -239,7 +243,7 @@ uptime_ms
 
 ### 当前路径：一块独立 WS63
 
-- 单板已验证手按、预约、签到、暂离和 OLED 联动。接下来集成三色静默指示，按实际实现展示采集与任务协同。
+- 单板已验证手按、预约、签到、暂离、OLED 和三色静默指示。[065](experiments/065_seat_led_stale/EXPERIMENT.md) 的灯任务在样本年龄达 1010、1000 ms 时独立判离线，分别比管理任务早 30、40 ms。
 - 不得把单板内部模块通信说成 SLE 多节点通信。
 - 双端 SLE 验证前，不把星闪网络作为已实现功能写入总结。
 

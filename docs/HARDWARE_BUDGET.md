@@ -10,7 +10,7 @@
 | 通用底板 | 1 | 接口扩展 | 照片可见 `HiSpark_WiFi_IoT_EXB_3863_V0`，引脚标注见下文，电气连通待测 |
 | 0.96 英寸 OLED 显示板 | 1 | 显示座位状态 | [SSD1306 参考设计](#oled-独立显示)，I²C1，0x3C 已点亮 |
 | NFC 板 | 1 | 后续签到扩展 | 参考图 U1 标注 FM11NC08I，实际角色、对端与驱动待核实 |
-| 智能红绿灯板 | 1 | [SSL 静默三色指示](#d42-静默三色指示) | D1 红灯单路亮灭通过，D2 黄灯和 D3 绿灯待测 |
+| 智能红绿灯板 | 1 | [SSL 静默三色指示](#d42-静默三色指示) | [062](experiments/062_seat_led_polarity/EXPERIMENT.md) 三路亮灭和互斥通过 |
 | 智能炫彩灯板 | 1 | R12 光敏电阻 | DCL VER.A 遮挡响应已测，绝对电压未独立验证 |
 | 环境监测板 | 1 | 温湿度等扩展 | 用户确认有 AHT20，尚未上板验证 |
 | Type-C 数据线 | 1 | 供电/下载/调试 | 按板卡说明使用 |
@@ -124,17 +124,24 @@ HH-D01 背面近照中，橙线在 GPIO06 和 GPIO13 之间的 GPIO07。全景�
 
 ### D4.2 静默三色指示
 
-2026-12-31 按 [D-040](DECISIONS_AND_OPEN_QUESTIONS.md) 核对 HH-D01 V03 表 2-1、主控原理图第 1 页、SSL VER.A 图纸和 WS63 硬件指南表 1-11。候选方案采用独立主控与 SSL 直连。表中 J7 编号按 SSL 原理图，实物用丝印和缺针位复核，注意上文 HH-K01 的反向编号。
+2026-12-31 按 [D-040](DECISIONS_AND_OPEN_QUESTIONS.md) 核对 HH-D01 V03 表 2-1、主控原理图第 1 页、SSL VER.A 图纸和 WS63 硬件指南表 1-11。下表是 [055](experiments/055_seat_led_build/EXPERIMENT.md) 的信号分配，适用于选择性接线。表中 J7 编号按 SSL 原理图，实物用丝印和缺针位复核，注意上文 HH-K01 的反向编号。
 
 | SSL 信号 | 图纸位置 | HH-D01 候选 | 证据及复用检查 |
 | --- | --- | --- | --- |
 | RED / D1 红 | J7-7 | GPIO07，J5-7 | [027](experiments/027_led_serial/EXPERIMENT.md) 单路高有效。复核 UART2_RXD、SPI0_SCK、I2S_MCLK、ADC0 |
-| YELLOW / D2 黄 | J7-4 | GPIO02，J5-10 | 待实测。复核 SPI1_IO3、PWM2 和 blinky 示例 |
-| GREEN / D3 绿 | J7-5 | GPIO08，J6-10 | 待实测。复核 UART2_TXD、SPI0_CS1_N、PWM0 和 ADC1 |
+| YELLOW / D2 黄 | J7-4 | GPIO02，J5-10 | [062](experiments/062_seat_led_polarity/EXPERIMENT.md) 高有效。复核 SPI1_IO3、PWM2 和 blinky 示例 |
+| GREEN / D3 绿 | J7-5 | GPIO08，J6-10 | [062](experiments/062_seat_led_polarity/EXPERIMENT.md) 高有效。复核 UART2_TXD、SPI0_CS1_N、PWM0 和 ADC1 |
 
-sdkv102 的 `pinctrl_porting_ws63.c` 支持三脚模式 0。实验 049 的 `mconfig.h` 选 DEBUG/AT UART0、WVT UART2 并启用动态绑定。ASIC 的 `uart_port_config_pinmux` 使用 UART2 时会同时改写 GPIO07 和 GPIO08。D4.2 需复核实际选版、启动及运行回读，发现占用时停止配置该路并记录。
+[055](experiments/055_seat_led_build/EXPERIMENT.md) 的 sdkv102 选 BOARD_ASIC、GPIO V150，pinctrl_porting_ws63.c 允许三脚模式 0。DEBUG/AT UART0、LOG UART1、WVT UART2，启用动态绑定。main.c 的 DEVICE_ONLY 分支未选，MAP 无 wvt_uart_init。uart_porting.c 第 155–157 行使用 UART2 会同时把 07/08 改成模式 2。[059](experiments/059_seat_led_serial/EXPERIMENT.md) 启动三脚均为模式 0，[063](experiments/063_seat_led_live/EXPERIMENT.md) 未见抢占。动态绑定值未读取，驱动遇到占用退出。未选 blinky。FSR 独占 GPIO10，USER 为 GPIO13，OLED 为 GPIO15/16，BEEP 留空。
 
-保留 [052](experiments/052_seat_oled_live/EXPERIMENT.md) 的 FSR GPIO10、USER GPIO13 和 OLED GPIO15/16。接入 SSL 前确认共地、3V3 分配和供电余量，断电改线，BEEP 留空。先逐灯核对颜色、有效电平、启动及关断，再验证[六态互斥与静默](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)。
+**EXB_3863_V0 底板优先。** HH-K01 使用说明书 V1.1 第 8–9 页区分主板座、① 显示槽和 ② 红绿灯等配件槽。按同版规格书表 2-3、2-5、2-6、2-8、2-12、2-14 交叉检查下列共享关系。EXB VER.A 图纸含 3861 标注，以下槽位网络仍需以实物连通核实。
+
+- ② J4-17、14、15、18 分别预期接 RED→07、YELLOW→10、GREEN→11、BEEP→09。按此表整插会使黄灯支路占用 FSR 输入，蜂鸣器也接入底板。实物颜色与此表存在差异。GPIO11 是启动采样脚，SDK 启动代码还设置上拉。055 选择逐线连接 SSL。
+- ① J3-13/14 预期是 RXD1/SCL 和 TXD1/SDA。J3-12 可能把 OLED 的 SWITCH 及 R2 4.7 kΩ 上拉并到绿灯 GPIO08，另有 SPI 和 GPIO10 对应触点。先核实接触关系，避免复位误亮或输入受扰。OLED 四线引出可隔离按键和备用接口。
+- [060](experiments/060_seat_led_lights/EXPERIMENT.md) 三板整插、FSR 松开时，GPIO10 持续读低，OLED 显示 ABNORMAL，用户看到红常亮、黄闪。GPIO07 输出锁存翻转与实灯反馈不符。第二次启动由用户按 RST。[061](experiments/061_seat_led_isolate/EXPERIMENT.md) 只移除右槽 SSL 后，GPIO10 恢复高、OLED 显示 FREE。以上对照支持绕开右槽固定连线，无法单凭颜色确定每条网络。主控和 OLED 可留在原槽。SSL 按板上 P 标号逐线连接，避免照旧表盲数底板孔位。
+- 断开 USB 和电池，核对主板长短排、缺针、供电及标记。优先从大板引出同源 3V3、GND 和各信号，按实物核对 P02、P07、P08、P10、P15、P16。仅 HH-D01 Type-C 供电，VIN、5V、BEEP 留空。单路亮时按图纸标称值估计，1 kΩ 灯路加 4.7 kΩ 基极支路的电流上界约 4.0 mA。HH-D01 图纸为 AMS1117-3.3，实际电压、整机余量与复位瞬态未测。
+
+**[062 实测接法](experiments/062_seat_led_polarity/EXPERIMENT.md)**。EXB_3863_V0 左座 HH-D01、中槽 OLED，FSR 接 P10 和 GND。右槽空置，SSL 五根线单独接底板。只用板上明确的同名丝印。SSL 背面排针朝自己，J7 左上、J1 右上，左排倒数第 3 格缺针。从顶部按格数，左 4 RED → P07、左 6 GREEN → P08、左 7 YELLOW → P02，右 3 → 3V3、右 4 → GND。左 3 BEEP 及 SWITCH 留空。演示只按主控 USER，OLED 按键未测。以上按操作者就绪反馈、实灯和串口对照记录。
 
 ### GPIO10 与 SSL 蜂鸣器
 

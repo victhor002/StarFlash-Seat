@@ -40,14 +40,14 @@
 | B | GPIO08/ADC_CHANNEL_1，BEEP 保留 GPIO10/PWM2 | 两针相邻可直连，保留 030 接法。新增通道电压、IRQ、复位验证，需排除 UART2 主动输出 |
 | C | GPIO12/ADC_CHANNEL_5，BEEP 保留 GPIO10/PWM2 | 需验证新通道、启动上拉、ANT1 及 I2S，占用风险比 B 多启动偏置一项 |
 
-**当前业务引脚与 D4.2 候选**（SSL 三路未联调）
+**当前业务引脚与 D4.2 实测接线**
 
 | 功能 | HH-D01 | 对端及条件 |
 | --- | --- | --- |
 | FSR | J6-9 GPIO10 | 当前数字手按接 GND，普通内部上拉。下文 ADC3 分压点 Y 仅用于待电测预案 |
 | USER | J5-6 GPIO13 | 板载 S2，R18 47 kΩ 上拉，按下低，沿用 [019](experiments/019_button_confirm/EXPERIMENT.md) |
-| OLED | J6-15 GPIO15 SDA、J6-14 GPIO16 SCL | I2C1，0x3C，模块上拉，SWITCH 悬空。检查 UART1/HSO 日志路由 |
-| SSL 红黄绿灯 | [候选引脚与复用](HARDWARE_BUDGET.md#d42-静默三色指示) | 红灯单路已验，黄绿灯及三路联调待测，BEEP 留空 |
+| OLED | J6-15 GPIO15 SDA、J6-14 GPIO16 SCL | I2C1，0x3C，模块上拉。[052](experiments/052_seat_oled_live/EXPERIMENT.md) 四线接法下 SWITCH 悬空。D4.2 整插中槽，SWITCH 走线未实测，操作使用主控 USER |
+| SSL 红黄绿灯 | [红 GPIO07、黄 GPIO02、绿 GPIO08](HARDWARE_BUDGET.md#d42-静默三色指示) | [063](experiments/063_seat_led_live/EXPERIMENT.md) 三路联调通过。SSL 五线引出，整插右槽曾使空载读低，BEEP 和 SSL 的 SWITCH 留空 |
 | 调试 | UART0 经 R16/R17 至 CH340K | 保留 USB 调试。多板共用 3V3 和地时复核电源余量和地回流 |
 
 ## 3. ADC 边界

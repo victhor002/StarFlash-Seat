@@ -202,6 +202,12 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 2. 从 D4 工作树同步 §6.11 的九件及 seat_display.h、seat_display.c、seat_oled.c 至副本同名目录，核对 12 件哈希。确认产品 GN、config.py、ohos.cmake 三处均只选 starflash_seat。
 3. 按 §3.1 选产品，副本根执行 `hb build --gn-args starflash_seat_mode=real_oled`。按 §6.9 第 4 步复核，预期六个 C 单元、SF_SEAT_REAL、SF_SEAT_OLED、CONFIG_I2C_SUPPORT_MASTER=1、I2C V150、唯一 starflash_seat_entry、SeatFSR、SeatDisplay 和 SF-D4-OLED-01。检查独立 OLED 入口、旧版标识和故障宏误入，核实 MAP、栈和内存余量、两处包及九项产物。按 [D-039](DECISIONS_AND_OPEN_QUESTIONS.md) 提供核对后的下载候选，由用户操作烧录。成功且端口释放后直接开始对应测试。
 
+### 6.13 D4.2 真实载荷、OLED 和静默三色指示
+
+[054](experiments/054_seat_led_host/EXPERIMENT.md) 验证五种选版。[055](experiments/055_seat_led_build/EXPERIMENT.md) 复核 049 私有 92 项和公开 9 项，在 previous-049/ 保存 14 份配置、八版应用及三处旧输出。产品 GN、config.py 和 ohos.cmake 均唯一选择 starflash_seat。
+
+在 §6.12 的 12 件基础上同步 seat_led.c，实测共 13 件。按 §3.1 选产品，副本根执行 `hb build --gn-args starflash_seat_mode=real_led`。核对 §6.9 第 4 步、七个单元、SF_SEAT_REAL、SF_SEAT_OLED、SF_SEAT_LED 三个宏、SeatDisplay、SeatLed、GPIO 和 I2C V150、唯一 SF-D4-LED-01 及两项包。下次切换先复核 055 私有 96 项与[九项产物](experiments/055_seat_led_build/artifacts.sha256)，隔离旧输出。恢复 049 用其归档和 real_oled，板端写入按 D-039。
+
 ### 失败排查顺序
 
 1. 确认 `hb build` 位于工作副本的 OpenHarmony 根目录，`out/ohos_config.json` 的根目录、产品和输出均正确。

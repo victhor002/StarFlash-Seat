@@ -58,3 +58,17 @@
 | 050 | 2026-12-31 | SF-D4-OLED-01 FSR 单次 normal 下载 | BurnTool CLI、COM6、921600，加载 Loader 并写入应用 0x14C080。控制台、操作日志和主日志均报告成功 | [050](experiments/050_seat_oled_flash/EXPERIMENT.md) | 未回读 Flash。CLI 改写的工具默认芯片已恢复为 WS63，启动与实屏验证另记 |
 | 051 | 2026-12-31 | SF-D4-OLED-01 FSR 单次复位串口核验 | 五任务创建成功，456 ms 转 FREE。OLED 命令写入返回 0x80001314，显示退出后业务继续 | [051](experiments/051_seat_oled_serial/EXPERIMENT.md) | 0 帧，Q-013 持续。同版复测见 052 |
 | 052 | 2026-12-31 | D4.1 OLED 与 USER、FSR 四轮联调 | 用户确认五种在线画面和两种倒计时。86 帧均与业务摘要吻合，预约 30011 ms、暂离 20011 ms 到期回 FREE | [052](experiments/052_seat_oled_live/EXPERIMENT.md) | OFFLINE 仅见串口，051 应答错误未复现，Q-013 持续 |
+| 053 | 2026-12-31 | 049 固件三次 RST 与 OLED 实屏 | 3/3 均在 456 ms 进入 FREE，470 ms 首帧，逐轮实屏确认 | [053](experiments/053_seat_oled_reset/EXPERIMENT.md) | 051 ACK 错误 0/3，根因未定，Q-013 持续 |
+| 054 | 2026-12-31 | D4.2 三色反馈主机与目标编译 | 三组十套回归、每组 11 项联合场景、OLED 故障回放、五模式目标检查通过 | [054](experiments/054_seat_led_host/EXPERIMENT.md) | GPIO 和故障均用桩模拟 |
+| 055 | 2026-12-31 | D4.2 SF-D4-LED-01 FSR 正式构建 | real_led 553/553，七单元、六任务、唯一入口、包与 049 归档通过 | [055](experiments/055_seat_led_build/EXPERIMENT.md) · [九项清单](experiments/055_seat_led_build/artifacts.sha256) | 未独立验签，实板另验 |
+| 056 | 2026-12-31 | D4.2 下载前核对 | 055、049 回退、WS63 配置、Windows 包和端口核对通过 | [056](experiments/056_seat_led_preflight/EXPERIMENT.md) | 只读，未写板 |
+| 057 | 2026-12-31 | 下载前串口版本核验 | 复位仍为 SF-D4-OLED-01，采集按版本检查中止 | [057](experiments/057_seat_led_serial/EXPERIMENT.md) | 未验证 LED |
+| 058 | 2026-12-31 | 用户手动写入 SF-D4-LED-01 | COM6、921600、normal、两项包，窗口和操作日志成功 | [058](experiments/058_seat_led_flash/EXPERIMENT.md) | 未回读，Auto burn 勾选值未独立取证 |
+| 059 | 2026-12-31 | 055 启动与三路复用 | 六任务，07/02/08 均模式 0，284 ms OFF、473 ms GREEN、497 ms OLED 首帧 | [059](experiments/059_seat_led_serial/EXPERIMENT.md) | 目视 Cancel，Q-013 持续 |
+| 060 | 2026-12-31 | EXB 左中右三板整插 | 空载 GPIO10 持续低，ABNORMAL，实物红常亮黄闪 | [060](experiments/060_seat_led_lights/EXPERIMENT.md) | 第二次手动 RST 后停止，逐灯未通过 |
+| 061 | 2026-12-31 | 只移除右槽 SSL 对照 | GPIO10 恢复高，464 ms FREE，OLED 实屏确认 | [061](experiments/061_seat_led_isolate/EXPERIMENT.md) | 干扰与右槽相关，具体网络待测 |
+| 062 | 2026-12-31 | SSL 五线逐灯确认 | 三色高有效，用户确认五项亮灭、互斥和静默，异常红路记录间隔 990–1000 ms | [062](experiments/062_seat_led_polarity/EXPERIMENT.md) | 无仪器波形 |
+| 063 | 2026-12-31 | 五线四轮联调 | 90 帧、41 条灯色回读，预约 30011 ms、暂离 20011 ms，实屏与灯色均确认 | [063](experiments/063_seat_led_live/EXPERIMENT.md) | Q-013 持续，启动离线另验 |
+| 064 | 2026-12-31 | 带载复位与恢复 | 启动全灭、异常红慢闪、确认恢复绿灯，均目视通过 | [064](experiments/064_seat_led_offline/EXPERIMENT.md) | OFFLINE 有写屏记录，未目视看到 |
+| 065 | 2026-12-31 | 运行期样本过期 | 两次 DATA_STALE，LED 样本年龄 1010/1000 ms 离线，恢复 FREE 绿灯 | [065](experiments/065_seat_led_stale/EXPERIMENT.md) | 全灭目视确认，OFFLINE 文字未看见 |
+| 066 | 2026-12-31 | 载荷待定熄灯补测 | 8 次待定均回读 OFF，恢复 FREE 绿灯 | [066](experiments/066_seat_led_recovery/EXPERIMENT.md) | 本轮未再次触发运行期离线 |

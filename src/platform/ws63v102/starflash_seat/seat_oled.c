@@ -9,7 +9,7 @@
 #include "pinctrl.h"
 #include "soc_osal.h"
 
-#define OLED_TAG "[StarFlash-Seat] SF-D4-OLED-01 OLED"
+#define OLED_TAG "[StarFlash-Seat] " SEAT_DISPLAY_ID " OLED"
 #define OLED_ADDR 0x3CU
 #define OLED_BAUD 100000U
 #define OLED_COMMAND 0x00U

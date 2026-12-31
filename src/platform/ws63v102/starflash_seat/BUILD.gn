@@ -2,10 +2,12 @@ declare_args() {
   starflash_seat_mode = ""
 }
 
-assert(starflash_seat_mode == "real" || starflash_seat_mode == "real_oled" ||
-           starflash_seat_mode == "fsr_fault" ||
-           starflash_seat_mode == "simulated",
-       "Select starflash_seat_mode: real, real_oled, fsr_fault or simulated")
+assert(
+    starflash_seat_mode == "real" || starflash_seat_mode == "real_oled" ||
+        starflash_seat_mode == "real_led" ||
+        starflash_seat_mode == "fsr_fault" ||
+        starflash_seat_mode == "simulated",
+    "Select starflash_seat_mode: real, real_oled, real_led, fsr_fault or simulated")
 
 static_library("starflash_seat") {
   sources = [
@@ -35,7 +37,12 @@ static_library("starflash_seat") {
     "$sdk_root/middleware/utils/app_init",
   ]
 
-  if (starflash_seat_mode == "real_oled") {
+  if (starflash_seat_mode == "real_led") {
+    sources += [ "seat_led.c" ]
+    defines += [ "SF_SEAT_LED" ]
+  }
+
+  if (starflash_seat_mode == "real_oled" || starflash_seat_mode == "real_led") {
     sources += [
       "seat_display.c",
       "seat_oled.c",

@@ -3,6 +3,12 @@
 
 #include "seat_flow.h"
 
+#ifdef SF_SEAT_LED
+#define SEAT_DISPLAY_ID "SF-D4-LED-01"
+#else
+#define SEAT_DISPLAY_ID "SF-D4-OLED-01"
+#endif
+
 #define SEAT_OLED_WIDTH 128U
 #define SEAT_OLED_PAGES 8U
 
@@ -16,6 +22,14 @@ typedef struct {
 
 SeatDisplay seat_display_view(const SeatSnapshot *snapshot, uint64_t now);
 void seat_display_page(const SeatDisplay *view, unsigned int page, uint8_t pixels[SEAT_OLED_WIDTH]);
+
+#ifdef SF_SEAT_LED
+typedef enum { LED_OFF, LED_RED, LED_YELLOW, LED_GREEN } SeatLed;
+
+SeatLed seat_led_color(const SeatDisplay *view, uint64_t reason_ms, uint64_t now);
+bool seat_led_init(void);
+bool seat_led_apply(SeatLed color);
+#endif
 
 /* Only SeatDisplay accesses the panel. A write failure invalidates the entire frame. */
 bool seat_oled_init(void);

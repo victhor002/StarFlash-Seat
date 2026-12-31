@@ -53,6 +53,26 @@ SeatDisplay seat_display_view(const SeatSnapshot *snapshot, uint64_t now)
     return view;
 }
 
+#ifdef SF_SEAT_LED
+SeatLed seat_led_color(const SeatDisplay *view, uint64_t reason_ms, uint64_t now)
+{
+    switch (view->state) {
+        case SF_FREE:
+            return view->load == SF_LOAD_EMPTY ? LED_GREEN : LED_OFF;
+        case SF_RESERVED:
+        case SF_TEMP_LEAVE:
+            return LED_YELLOW;
+        case SF_OCCUPIED:
+            return LED_RED;
+        case SF_ABNORMAL:
+            /* Anchor the 1 Hz blink to the transition, independent of sample updates. */
+            return now >= reason_ms && (now - reason_ms) % 1000U < 500U ? LED_RED : LED_OFF;
+        default:
+            return LED_OFF;
+    }
+}
+#endif
+
 /* Vertical 5x7 columns, bit 0 at the top. Space is blank. */
 static const uint8_t glyphs['_' - ' ' + 1][5] = {
     ['-' - ' '] = {0x08, 0x08, 0x08, 0x08, 0x08},

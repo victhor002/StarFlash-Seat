@@ -92,10 +92,58 @@ static void boundaries(void)
     check(30400, SF_FREE, SF_LOAD_EMPTY, SF_RESERVATION_EXPIRED, "-- ", "USER  RESERVE");
 }
 
+#ifdef SF_SEAT_LED
+static SeatLed color(uint64_t now)
+{
+    SeatDisplay view = seat_display_view(snapshot, now);
+    return seat_led_color(&view, snapshot->reason_time_ms, now);
+}
+
+static void feedback(void)
+{
+    assert(sf_seat_init(&machine, &seat_demo_config));
+    assert(color(0) == LED_OFF);
+    stable(SF_LOAD_EMPTY, 100);
+    assert(color(99) == LED_OFF && color(100) == LED_GREEN);
+    assert(color(1099) == LED_GREEN && color(1100) == LED_OFF);
+    stable(SF_LOAD_EMPTY, 1300);
+    assert(color(1300) == LED_GREEN);
+    apply(SF_EVENT_LOAD_PENDING, SF_LOAD_UNKNOWN, 1400);
+    assert(color(1400) == LED_OFF);
+    stable(SF_LOAD_EMPTY, 1600);
+    apply(SF_EVENT_RESERVE, SF_LOAD_UNKNOWN, 1700);
+    assert(color(1700) == LED_YELLOW);
+    apply(SF_EVENT_CHECK_IN, SF_LOAD_UNKNOWN, 1800);
+    stable(SF_LOAD_PRESENT, 2300);
+    assert(color(2300) == LED_RED);
+    apply(SF_EVENT_LEAVE, SF_LOAD_UNKNOWN, 2400);
+    assert(color(2400) == LED_YELLOW);
+    stable(SF_LOAD_EMPTY, 2600);
+    stable(SF_LOAD_PRESENT, 3100);
+    assert(color(3100) == LED_RED);
+    stable(SF_LOAD_EMPTY, 3300);
+    assert(color(3300) == LED_RED && color(3799) == LED_RED);
+    stable(SF_LOAD_EMPTY, 3800);
+    assert(color(3800) == LED_OFF && color(4299) == LED_OFF && color(4300) == LED_RED);
+    apply(SF_EVENT_ACKNOWLEDGE, SF_LOAD_UNKNOWN, 4400);
+    assert(color(4400) == LED_GREEN);
+    stable(SF_LOAD_PRESENT, 4900);
+    assert(color(4900) == LED_RED);
+    apply(SF_EVENT_DATA_LOST, SF_LOAD_UNKNOWN, 5000);
+    assert(color(5000) == LED_OFF);
+    stable(SF_LOAD_EMPTY, 5600);
+    assert(color(5600) == LED_RED && color(6600) == LED_OFF);
+    puts("PASS LED: six states, stale, pending, phase, exit, loss and recovery");
+}
+#endif
+
 int main(void)
 {
     workflow();
     boundaries();
+#ifdef SF_SEAT_LED
+    feedback();
+#endif
     puts("PASS seat display: six states, prompts, countdown, pending, stale and recovery");
     return 0;
 }

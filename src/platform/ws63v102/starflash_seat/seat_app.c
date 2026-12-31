@@ -12,7 +12,7 @@
 
 #if defined(SF_SEAT_OLED)
 #include "seat_display.h"
-#define TAG "[StarFlash-Seat] SF-D4-OLED-01 FSR "
+#define TAG "[StarFlash-Seat] " SEAT_DISPLAY_ID " FSR "
 #elif defined(SF_SEAT_FAULT)
 #define TAG "[StarFlash-Seat] SF-D3-REAL-01 FSR FAULT "
 #elif defined(SF_SEAT_REAL)
@@ -343,7 +343,7 @@ static int display_task(void *arg)
     }
     osal_msleep(200);
     if (!seat_oled_init()) {
-        osal_printk(TAG "OLED unavailable, serial only\r\n");
+        osal_printk(TAG "OLED unavailable\r\n");
         return -1;
     }
     unsigned int frame = 0;
@@ -369,8 +369,48 @@ static int display_task(void *arg)
         osal_msleep(100);
     }
     seat_oled_stop();
-    osal_printk(TAG "OLED stopped, serial only\r\n");
+    osal_printk(TAG "OLED stopped\r\n");
     return -1;
+}
+#endif
+
+#ifdef SF_SEAT_LED
+#define LED_PRIORITY 26U
+static bool led_started;
+
+static int led_task(void *arg)
+{
+    (void)arg;
+    if (!led_started || !seat_led_init()) {
+        return -1;
+    }
+    static const char *const colors[] = {"OFF", "RED", "YELLOW", "GREEN"};
+    SeatSnapshot snapshot = {0};
+    SeatLed previous = LED_OFF;
+    SeatState state = SF_OFFLINE;
+    bool first = true;
+    for (;;) {
+        /* LiteOS trylock returns TRUE on success. Age the last copy even during contention. */
+        if (osal_mutex_trylock(&shared_lock)) {
+            snapshot = published;
+            osal_mutex_unlock(&shared_lock);
+        }
+        uint64_t now = uapi_tcxo_get_ms();
+        SeatDisplay view = seat_display_view(&snapshot, now);
+        SeatLed color = seat_led_color(&view, snapshot.reason_time_ms, now);
+        if (!seat_led_apply(color)) {
+            return -1;
+        }
+        if (first || state != view.state || previous != color) {
+            osal_printk(TAG "LED ms=%llu seq=%llu state=%s load=%s verified=%s\r\n",
+                        (unsigned long long)now, (unsigned long long)snapshot.last_sequence,
+                        seat_states[view.state], seat_loads[view.load], colors[color]);
+            first = false;
+            previous = color;
+            state = view.state;
+        }
+        osal_msleep(20);
+    }
 }
 #endif
 
@@ -416,6 +456,15 @@ static void create_tasks(void)
         }
     }
 #endif
+#ifdef SF_SEAT_LED
+    if (started) {
+        osal_task *led = osal_kthread_create(led_task, NULL, "SeatLed", STACK_BYTES);
+        if (led != NULL) {
+            led_started = osal_kthread_set_priority(led, LED_PRIORITY) == OSAL_SUCCESS;
+            osal_kfree(led);
+        }
+    }
+#endif
     osal_kthread_unlock();
     if (!started) {
         osal_printk(TAG "%s %s failed\r\n", tasks[i].name, failure);
@@ -429,7 +478,15 @@ static void create_tasks(void)
         osal_printk(TAG "SeatDisplay OK stack=%u prio=%u i2c=1 sda=15 scl=16 addr=0x3c hz=100000\r\n",
                     STACK_BYTES, DISPLAY_PRIORITY);
     } else {
-        osal_printk(TAG "SeatDisplay start failed, serial only\r\n");
+        osal_printk(TAG "SeatDisplay start failed\r\n");
+    }
+#endif
+#ifdef SF_SEAT_LED
+    if (led_started) {
+        osal_printk(TAG "SeatLed OK stack=%u prio=%u R=7 Y=2 G=8 high=1 blink_ms=1000\r\n",
+                    STACK_BYTES, LED_PRIORITY);
+    } else {
+        osal_printk(TAG "SeatLed start failed\r\n");
     }
 #endif
 }

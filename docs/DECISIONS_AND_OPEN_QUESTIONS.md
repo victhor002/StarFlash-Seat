@@ -67,13 +67,13 @@
 | Q-014 | DCL 脱离底板后，PHO_RES 能否安全接入 HH-D01 的 GPIO10 / ADC3？ | [实物针位](HARDWARE_BUDGET.md)已核对，原槽 GPIO09 与 R11 上拉有冲突。照片无法给出实测电压 | VDDIO 与 DCL 上拉按图同源。三张接线照片中六个针位相符，未见其他供电或负载。013 已观察到两轮遮挡升高与恢复回落，其余状态低于量程下限。通断与电压极值未独立测量 |
 | Q-015 | 已解决（授权）· 011 的一次应用包下载和原厂 ADC 校准项内部只读 | 见 D-019，单次下载以 Q-014 电气核验通过为前提 | 012 已执行。任何重试或恢复写入均需另行授权 |
 | Q-016 | 已验证（逻辑响应）· 板载 USER 输入、消抖和重复性 | S2 接 GPIO13，R18 外部上拉。GPIO04 启动高电平可能使 JTAG 占用 GPIO13。[014](experiments/014_button_build/EXPERIMENT.md) 通过 7 组主机模拟 | [016–019 汇总](experiments/019_button_confirm/EXPERIMENT.md) 记录 40 对事件，确认间隔 39–41 ms。最后两轮各 5 短 1 长，按下低、释放高，长按单报。016 首轮一窗口无 RAW 原因未定，机械抖动波形未测 |
-| Q-017 | OLED 子板能否按 0x3C 稳定刷新？ | [022](experiments/022_oled_serial/EXPERIMENT.md) 两轮串口各通过 6 帧，独立视频显示 A 左、B 右、A 左。短时功能通过，过渡帧可见局部新旧内容 | 缺同框逐帧对照。[051](experiments/051_seat_oled_serial/EXPERIMENT.md) 指令写入无应答，[052](experiments/052_seat_oled_live/EXPERIMENT.md) 同版复测连续 86 帧成功，用户确认五种在线状态及两种倒计时。上拉、地址选阻、波形与长时稳定性未测。底板及 UART1 日志共用问题另核 |
+| Q-017 | OLED 子板能否按 0x3C 稳定刷新？ | [022](experiments/022_oled_serial/EXPERIMENT.md) 两轮串口各通过 6 帧，独立视频显示 A 左、B 右、A 左。短时功能通过，过渡帧可见局部新旧内容 | 缺同框逐帧对照。[051](experiments/051_seat_oled_serial/EXPERIMENT.md) 指令写入无应答，[052](experiments/052_seat_oled_live/EXPERIMENT.md) 同版复测连续 86 帧成功，用户确认五种在线状态及两种倒计时。[053](experiments/053_seat_oled_reset/EXPERIMENT.md) 三次 RST 首帧均在 470 ms，实屏均确认 FREE。上拉、地址选阻、波形与长时稳定性未测。底板及 UART1 日志共用问题另核 |
 | Q-018 | GPIO07 能否控制独立 SSL 红灯？ | [设计核对](HARDWARE_BUDGET.md#gpio07-与红绿灯板)预期高有效。SSL 图纸和套件表针号方向不同，UART2 可占用 GPIO07 | [025](experiments/025_led_build/EXPERIMENT.md) 构建通过。已核 SSL VER.A 正反面与三线照片，用户已确认接线。[027](experiments/027_led_serial/EXPERIMENT.md) 两轮未见复用变化。补采时用户确认低灭高亮，单路验证通过，集成时避开 UART2_RXD |
 | Q-019 | GPIO10 / PWM2 能否让独立 SSL B1 短响后停止？ | [028](experiments/028_buzzer_build/EXPERIMENT.md) 按 80 MHz PLL 推算约 2700 Hz，API 固定返回 40 MHz | [030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮均一声短响后安静，停组、GPIO 低回读和延时复查通过。实际波形、频率和电平待仪器验证 |
 | Q-020 | 已确定 · REAL 模式 USER 交互 | 035 时长操作易混淆 | D-027 选 C，见[演示脚本](D3_FSR_PLAN.md) |
 | Q-021 | V154 窗口活性、手按分离度与延迟能否支撑演示？ | 两槽可能夹旧值，断线可似空载 | 松手、按压、保持和释放，按独立采集、回放和实板业务取证 |
 | Q-022 | 已验证常规手按 · GPIO10 普通内部上拉能否分辨手按和释放？ | 梳形外观、双公针，具体料号待核。轻压有短暂释放，开路也可读高 | [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 空引脚稳定为高。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验完整，轻压与复位准备阶段出现 60–80 ms 短暂释放。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 主机回放过滤已知短脉冲。[046](experiments/046_seat_real_press/EXPERIMENT.md) 四次按住确认 420–640 ms，松开 180 ms。[047](experiments/047_seat_real_edges/EXPERIMENT.md) 记录短触过滤及按压未保持的情形 |
-| Q-023 | SSL 三路灯能否和 FSR、USER、OLED 共用 HH-D01？ | [候选引脚](HARDWARE_BUDGET.md#d42-静默三色指示)中只有 GPIO07 红灯有单路实测，UART2 可接管 GPIO07/08 | 复核直连接线、供电和启动复用，逐色核对亮灭和互斥，再按六态检查实灯、OLED、串口和异常降级 |
+| Q-023 | 已验证 · SSL 三路灯和 FSR、USER、OLED 共用 HH-D01 | EXB 三板整插出现空载异常。保留主控和 OLED 整插，SSL [五线接底板](HARDWARE_BUDGET.md#d42-静默三色指示)，BEEP 留空 | [062](experiments/062_seat_led_polarity/EXPERIMENT.md) 逐色、[063](experiments/063_seat_led_live/EXPERIMENT.md) 四轮、[065](experiments/065_seat_led_stale/EXPERIMENT.md) 过期熄灯与恢复通过。未见 UART2 抢占，其他动态绑定未测 |
 
 ## C. 需要谨慎对待的说法
 
