@@ -55,3 +55,6 @@
 | 047 | 2026-12-31 | 真实业务版边界补测 | 分段验证按住复位、短触过滤、恢复原预约和有载暂离 20011 ms 转异常，最终确认至 FREE | [047](experiments/047_seat_real_edges/EXPERIMENT.md) | 前三段提示流程中止，第四段完成，非连续录制 |
 | 048 | 2026-12-31 | D4.1 OLED 实时业务显示集成 | 三配置通过六态、计时、新鲜度、046 的 110 条管理摘要回放和 1409 个写故障位置测试。GN 四模式与 RISC-V 对象检查通过 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) | 主机模拟，产品构建、刷新耗时和实屏联调待验 |
 | 049 | 2026-12-31 | D4.1 SF-D4-OLED-01 FSR 正式构建 | real_oled 模式 hb build 552/552，唯一入口、五任务、I2C1 V150、静态内存与两处封包核验通过 | [049](experiments/049_seat_oled_build/EXPERIMENT.md) · [九项清单](experiments/049_seat_oled_build/artifacts.sha256) | 043 已归档。未独立验签，实板下载、运行栈和实屏联调待验 |
+| 050 | 2026-12-31 | SF-D4-OLED-01 FSR 单次 normal 下载 | BurnTool CLI、COM6、921600，加载 Loader 并写入应用 0x14C080。控制台、操作日志和主日志均报告成功 | [050](experiments/050_seat_oled_flash/EXPERIMENT.md) | 未回读 Flash。CLI 改写的工具默认芯片已恢复为 WS63，启动与实屏验证另记 |
+| 051 | 2026-12-31 | SF-D4-OLED-01 FSR 单次复位串口核验 | 五任务创建成功，456 ms 转 FREE。OLED 命令写入返回 0x80001314，显示退出后业务继续 | [051](experiments/051_seat_oled_serial/EXPERIMENT.md) | 0 帧，Q-013 持续。同版复测见 052 |
+| 052 | 2026-12-31 | D4.1 OLED 与 USER、FSR 四轮联调 | 用户确认五种在线画面和两种倒计时。86 帧均与业务摘要吻合，预约 30011 ms、暂离 20011 ms 到期回 FREE | [052](experiments/052_seat_oled_live/EXPERIMENT.md) | OFFLINE 仅见串口，051 应答错误未复现，Q-013 持续 |

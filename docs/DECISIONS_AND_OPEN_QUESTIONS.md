@@ -43,6 +43,8 @@
 | D-035 | 2026-12-31 用户同意 D3.4 真实业务版烧录、串口及手按闭环验证 | [043](experiments/043_seat_real_build/artifacts.sha256) 产品 load_only 两项包，HH-D01、WS63、COM6、921600，手动 normal 单次，仅加载 Loader 和覆盖应用，估计映射 [0x230000, 0x37B000)。Auto burn 关，禁止全片擦除、额外 NV 写入和 eFuse 操作，失败即停。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。单次写入授权已使用 |
 | D-036 | 2026-12-31 用户要求开展 D4.1 OLED 实时业务显示集成 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) 接入真实 FSR 的 real_oled 选版，独立显示任务读快照。主机验证通过。SDK 副本切换与正式构建待确认，下载须另行授权 |
 | D-037 | 2026-12-31 用户授权实验 049 备份并修改 SDK 副本、同步 D4.1 源码及正式 hb build | [049](experiments/049_seat_oled_build/EXPERIMENT.md) 归档 043、同步 12 件文件、构建 real_oled 并完成静态与封包核验。新下载须另行授权 |
+| D-038 | 2026-12-31 已由 D-039 取代。用户曾授权本项目常规烧录，完成核对后直接执行，免逐次确认 | 用于实验 050。当前 HH-D01 只用核对过的产品 load_only 两项包，normal 单次，关闭 Auto burn。需要复位时提示按 RST。禁止全片擦除、额外 NV 写入和 eFuse 操作。失败即停，重试或恢复另行授权。Git 暂存、提交、推送仍分别授权 |
+| D-039 | 2026-12-31 用户撤销 D-038，今后亲自操作烧录、重试与恢复写入 | Codex 负责构建核验和提供下载候选。用户告知完成或工具记录确认成功后，端口释放即直接开始对应测试实验。[052](experiments/052_seat_oled_live/EXPERIMENT.md) 使用 050 已写入的 049 固件完成四轮联调 |
 
 ## B. 待核实事项
 
@@ -64,7 +66,7 @@
 | Q-014 | DCL 脱离底板后，PHO_RES 能否安全接入 HH-D01 的 GPIO10 / ADC3？ | [实物针位](HARDWARE_BUDGET.md)已核对，原槽 GPIO09 与 R11 上拉有冲突。照片无法给出实测电压 | VDDIO 与 DCL 上拉按图同源。三张接线照片中六个针位相符，未见其他供电或负载。013 已观察到两轮遮挡升高与恢复回落，其余状态低于量程下限。通断与电压极值未独立测量 |
 | Q-015 | 已解决（授权）· 011 的一次应用包下载和原厂 ADC 校准项内部只读 | 见 D-019，单次下载以 Q-014 电气核验通过为前提 | 012 已执行。任何重试或恢复写入均需另行授权 |
 | Q-016 | 已验证（逻辑响应）· 板载 USER 输入、消抖和重复性 | S2 接 GPIO13，R18 外部上拉。GPIO04 启动高电平可能使 JTAG 占用 GPIO13。[014](experiments/014_button_build/EXPERIMENT.md) 通过 7 组主机模拟 | [016–019 汇总](experiments/019_button_confirm/EXPERIMENT.md) 记录 40 对事件，确认间隔 39–41 ms。最后两轮各 5 短 1 长，按下低、释放高，长按单报。016 首轮一窗口无 RAW 原因未定，机械抖动波形未测 |
-| Q-017 | OLED 子板能否按 0x3C 稳定刷新？ | [022](experiments/022_oled_serial/EXPERIMENT.md) 两轮串口各通过 6 帧，独立视频显示 A 左、B 右、A 左。短时功能通过，过渡帧可见局部新旧内容 | 缺同框逐帧对照。上拉、地址选阻、波形与长时稳定性未测。底板及 UART1 日志共用问题另核 |
+| Q-017 | OLED 子板能否按 0x3C 稳定刷新？ | [022](experiments/022_oled_serial/EXPERIMENT.md) 两轮串口各通过 6 帧，独立视频显示 A 左、B 右、A 左。短时功能通过，过渡帧可见局部新旧内容 | 缺同框逐帧对照。[051](experiments/051_seat_oled_serial/EXPERIMENT.md) 指令写入无应答，[052](experiments/052_seat_oled_live/EXPERIMENT.md) 同版复测连续 86 帧成功，用户确认五种在线状态及两种倒计时。上拉、地址选阻、波形与长时稳定性未测。底板及 UART1 日志共用问题另核 |
 | Q-018 | GPIO07 能否控制独立 SSL 红灯？ | [设计核对](HARDWARE_BUDGET.md#gpio07-与红绿灯板)预期高有效。SSL 图纸和套件表针号方向不同，UART2 可占用 GPIO07 | [025](experiments/025_led_build/EXPERIMENT.md) 构建通过。已核 SSL VER.A 正反面与三线照片，用户已确认接线。[027](experiments/027_led_serial/EXPERIMENT.md) 两轮未见复用变化。补采时用户确认低灭高亮，单路验证通过，集成时避开 UART2_RXD |
 | Q-019 | GPIO10 / PWM2 能否让独立 SSL B1 短响后停止？ | [028](experiments/028_buzzer_build/EXPERIMENT.md) 按 80 MHz PLL 推算约 2700 Hz，API 固定返回 40 MHz | [030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮均一声短响后安静，停组、GPIO 低回读和延时复查通过。实际波形、频率和电平待仪器验证 |
 | Q-020 | 已确定 · REAL 模式 USER 交互 | 035 时长操作易混淆 | D-027 选 C，见[演示脚本](D3_FSR_PLAN.md) |

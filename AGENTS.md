@@ -29,7 +29,7 @@
 - 一块 HH-D01 主控，新增预算目标 100 元内，采购先确认。按键预约、签到和暂离优先。NFC 扩展先核实角色、对端和驱动，使用匿名演示数据。手机、云、复杂 Web、AI 和自动化均为可选。
 - 双端 SLE 待第二块独立兼容板实测。区分星形多连接与 Mesh。默认最多 4 条、可选 8 条且与 BLE 共享连接数，须核对实际 SDK 配置。
 - 构建前按 `docs/BASELINE_BUILD_PLAN.md` 核对选中的应用、工具链与备份。维护 `src/platform/ws63v102/` 下的项目源码，同步到副本 `applications/sample/wifi-iot/app/` 同名目录，在 `~/near_link_sdk_starflash` 根运行 `hb build`。原树 `~/near_link_sdk` 仅作对照。使用 `device/soc/hisilicon/ws63v100/sdkv102`、`1.10.102`、`ws63-liteos-app`。切换应用时同步产品 GN 和 SDK 两份库清单，隔离旧输出，核查头文件、库来源、MAP、应用标识和包哈希。
-- 烧录前按 `docs/experiments/002_baseline_flash/FLASH_PREPARATION.md` 核对流程，以本次构建清单和决策为准。核实板型、Flash、端口、哈希、镜像、擦除与覆盖范围、启动区、NV 和恢复方案，取得本次具体授权再写入。禁止全片擦除、独立 eFuse 操作及 eFuse 写入。失败停下，重试或恢复另行授权。
+- 烧录、重试和恢复写入均由用户亲自操作。Codex 按 `docs/experiments/002_baseline_flash/FLASH_PREPARATION.md` 与当次清单核对板型、Flash、端口、哈希、镜像、擦除与覆盖范围、启动区、NV 和恢复方案，提供下载候选。用户告知烧录完成或工具记录确认成功后，串口释放即直接开始相应测试实验，无需再问。当前 HH-D01 使用 normal 单次写入产品 load_only 两项包，关闭 Auto burn。失败即停，禁止全片擦除、额外 NV 写入及 eFuse 操作。
 - 分离采集、处理、状态机、通信和显示。仅 `Seat_Manager_Task` 写业务状态。中断和软件定时器回调禁止读写 OSAL 队列，先安全唤醒任务，由任务投递。ADC、定时器、信号量、队列、互斥锁按实际需求选用并留证，课程不强制集齐。
 - FSR402B 分压接入前核实输入限制并实测电压。V154 手动采样固定返回 0，使用自动扫描核查单位与新鲜度。压力只反映载荷，PIR 只辅助判断活动，结合时间窗口和不确定状态。过期或失联标记 `OFFLINE` 或过期，禁止直接判空闲。
 
