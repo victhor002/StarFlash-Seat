@@ -56,8 +56,9 @@
 | D-043 | 角色 A，HH-D01 为 SLE Central/Client，BearPi-Pico H3863 RevA01 为 SLE Server | 小熊派采集唯一一片 FSR402B 并上报。HH-D01 负责 USER、六态、OLED 和 SSL。远端失联或采样过期进入 `OFFLINE`，恢复需新鲜样本，断链重连还需新会话快照 |
 | D-044 | SDK 路线 A，优先核实现有 `sdkv102` 对小熊派的适配，兼容性确认后尽量共用开发环境 | 两板分别核包。若证据不足，列出缺口，再由用户决定是否采用小熊派 SDK。适配与实测结果归 Q-004 |
 | D-045 | 用户确认当前 HH-D01 为 COM6，BearPi 为 COM7，两根 Type-C 数据线可同时使用 | [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 两端枚举 OK，每次实验重新核对角色与端口 |
-| D-046 | 小熊派原固件保留方案 A，先记录出厂启动并核实恢复途径，后续可用于项目 | 原厂恢复依据待补。D5.1 只读。D-039 适用于两板，用户操作所有写入 |
+| D-046 | 小熊派原固件保留方案 A，先记录出厂启动并核实恢复途径，后续可用于项目 | 076 已记录出厂启动。恢复范围由 D-048 更新，D-039 适用于两板 |
 | D-047 | 小熊派优先用普通 GPIO 内部上拉验证 FSR 数字手按 | [候选与面包板](D5_SLE_COMPATIBILITY.md#数字载荷与面包板)待确认，ADC 独立电测和取证 |
+| D-048 | 用户确认课设推进优先，恢复小熊派出厂固件改为可选 | 保留 076 出厂记录，以通过 [086 两轮 RST](experiments/086_bearpi_fix_serial/EXPERIMENT.md) 的 082 作为同板应用回退基线。排除 [081](experiments/081_bearpi_serial/EXPERIMENT.md) 启动失败的 078。HH-D01 保留 069。用户亲自决定并执行下载、重试和恢复 |
 
 ## B. 待核实事项
 
@@ -66,7 +67,7 @@
 | Q-001 | 已识别 HH-D01，实板还有哪些信息待确认？ | 规格书列出 HH-SPARK_WS63E、4 MB Flash、CH340K。用户插拔确认 COM6，010 已验证应用启动 | PCB 修订、Flash ID 和实际容量按实物或工具结果登记。[硬件清单](HARDWARE_BUDGET.md) |
 | Q-002 | 答辩是否需要现场编译？ | 影响演示时间及环境准备 | 如有书面要求再核对。产品构建已使用 `hb build`，见[基线计划](BASELINE_BUILD_PLAN.md) |
 | Q-003 | 已解决（构建层）· 旧适配路径与 OLED 演示如何隔离？ | 单改产品应用仍会遇到 SDK 固定库清单 | 见 D-015。复查 005 的 GN、库来源、链接命令、MAP 和包内容，运行验证归入 Phase 3.2 |
-| Q-004 | 两种板型能否独立启动、完成 SLE 联动并恢复？ | [D5.1 核验](D5_SLE_COMPATIBILITY.md)已有出厂串口与源码比对 | 先核小熊派实物 Flash、ROM、板级配置与恢复路径，再分阶段验证角色固件、固定帧和业务 |
+| Q-004 | 两种板型能否独立启动、完成 SLE 联动并恢复？ | HH 069 和小熊派 082 已独立运行，两份回退材料见 [086](experiments/086_bearpi_fix_serial/EXPERIMENT.md) | 跨 RST 的 boot 未累计，恢复写入未演练。确认 D5.3 后再验证双端角色和固定帧 |
 | Q-005 | 已关闭 · FSR 与 BEEP 共用 GPIO10 | 旧版 028 将该脚设为 PWM 输出 | 055 五线版 GPIO10 由 FSR 独占，SSL BEEP 留空。D-041 整插版 FSR 独占 GPIO02。独立实验接线见 [028](experiments/028_buzzer_build/EXPERIMENT.md) |
 | Q-006 | 同款额定及分压能否满足 ADC 条件？ | 三电阻方案已选，缺独立电阻和万用表 | [RP-C18.3-LT 尺寸接近](D3_FSR_HARDWARE.md)，核实梳形、端子与激励条件，实测分压后再接 ADC |
 | Q-007 | 后续 NFC 选何种对端和交互方向？ | 参考图 U1 为 FM11NC08I，手册描述通道/标签角色，主动读卡能力缺少依据 | 扩展时核实实物、对端、CSN/IRQ、实际 I²C 地址和驱动 |

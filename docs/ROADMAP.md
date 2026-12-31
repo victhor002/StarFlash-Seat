@@ -2,10 +2,10 @@
 
 ## 当前交接
 
-- **D5.2 · 2026-12-31** · `feat/seat-sle-dual-board`，构建基线 `63784be`。按 [D-042 至 D-047](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 推进 2027-01-09 双板答辩目标。路线 A 原生构建已通过，首次写入暂缓。小熊派仍为出厂状态，独立 USB，HH-D01 运行单板。
-- **证据** · [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) COM6/COM7，早期 0x80001341，Flashboot 1.10.102。[077](experiments/077_bearpi_build/EXPERIMENT.md) 遗留 LFS 导致失败。[078](experiments/078_bearpi_rebuild/EXPERIMENT.md) `.local/bearpi-078/sdkv102/` 独立重建，`SF-D5-BEARPI-01` 唯一入口，两项包静态核验，主机桩及五套回归通过。私有证据在本树 .local/experiments 和主树 .local/backups/20261231-seat-sle 下同编号目录。
+- **D5.2 完成 · 2026-12-31** · `feat/seat-sle-dual-board`，078 构建基线 `63784be`，079–086 基线 `0e3f327`。[D-048](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 确认 2027-01-09 课设优先，小熊派恢复出厂固件改为可选。路线 A 独立原生构建和两次 RST 实测通过。小熊派独立 USB，COM7 已释放。
+- **证据** · [076 出厂启动](experiments/076_bearpi_factory_serial/EXPERIMENT.md)。077 残留 LFS，078 在 [081](experiments/081_bearpi_serial/EXPERIMENT.md) 读 0x5702C014 循环异常复位，排除使用。[082](experiments/082_bearpi_boot_fix/EXPERIMENT.md) `SF-D5-BEARPI-02` 在 `.local/bearpi-082/sdkv102/` 独立重建。[083、084](EXPERIMENT_LOG.md) 工具错误码 17、4，随后 [085](experiments/085_bearpi_fix_flash/EXPERIMENT.md) 下载成功。[086](experiments/086_bearpi_fix_serial/EXPERIMENT.md) 两轮各一条标识，seq 和 uptime_s 连续 1–84、1–66。两轮 boot=1，平台告警继续跟踪。小熊派回退用 082 两项包，证据在本树 .local/experiments 和主树 .local/backups/20261231-seat-sle 下同编号目录。
 - **单板保底** · [069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) `real_slot` / SF-D4-SLOT-01 FSR，[071](experiments/071_seat_slot_flash/EXPERIMENT.md) 用户写入，[073–075](EXPERIMENT_LOG.md) 验证。EXB 已满，左 HH-D01、中 OLED、右 SSL，FSR P02/GND。Q-013、复位红灯短亮、OFFLINE 文字目视待跟踪。唯一裸片留在大板，面包板预留给小熊派，缺独立电阻、万用表及调理模块。
-- **下一步** · 停在 [D5.2 首次写入核验](D5_SLE_COMPATIBILITY.md#首次写入核验)。先补 RevA01 批次 Flash、ROM/Loader、在板分区、镜像类型、NV/射频及可恢复原包。Export 需 Loader，初始化可能写 SR。设备操作、进入下载模式、回读 Flash、完整 SDK、改工具链或切换路线须用户决定。核清后再列下载候选，用户下载和 COM7 两次 RST 分别留证。通过且另行确认后进入 D5.3。
+- **下一步** · D5.2 到此停止。待用户确认 [D5.3 固定帧范围](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序) 和断电隔离外设、FSR 的操作后，按 D-043 分别验证 HH-D01 Central/Client、小熊派 Server。双板 SLE 未实测。Flash ID、分区与 NV 页未读回，082 仅用于同板项目应用回退。额外设备操作、回读 Flash、完整 SDK、改工具链或切换路线须用户决定。
 - **操作** · D-039 用户亲自写入、重试和恢复，确认成功释放串口即开始对应测试。两板分别核包，失败即停。Git 暂存、提交、推送分别授权。
 
 ## 课程 V1.0 进度（2026-12-31）
@@ -29,7 +29,7 @@
 | 阶段 D4.1 · OLED | 五种在线画面实测通过 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) 六态、倒计时、过期、046 摘要回放、写失败隔离和目标对象检查通过。[049](experiments/049_seat_oled_build/EXPERIMENT.md) real_oled 构建 552/552，[050](experiments/050_seat_oled_flash/EXPERIMENT.md) 下载成功。[051](experiments/051_seat_oled_serial/EXPERIMENT.md) 启动后 OLED 无应答。[052](experiments/052_seat_oled_live/EXPERIMENT.md) 同版复测通过，预约和暂离分别在 30011 ms、20011 ms 后释放。 |
 | 阶段 D4.2 · 静默三色指示 | 实板六态灯色通过 | [074](experiments/074_seat_slot_live/EXPERIMENT.md) 整插五态与静默，[075](experiments/075_seat_slot_offline/EXPERIMENT.md) 离线与恢复。输出故障隔离见 [054](experiments/054_seat_led_host/EXPERIMENT.md) 主机模拟。 |
 | D5.1 · 双板核验 | 只读采集与设计完成 | [076 出厂串口](experiments/076_bearpi_factory_serial/EXPERIMENT.md)、[双板计划](SLE_DUAL_BOARD_TEST_PLAN.md)。小熊派自定义固件及互通待验。 |
-| D5.2 · 独立应用 | 主机构建与核包完成，实板待验 | [077 失败](experiments/077_bearpi_build/EXPERIMENT.md)、[078 重建](experiments/078_bearpi_rebuild/EXPERIMENT.md)、[恢复条件](D5_SLE_COMPATIBILITY.md#首次写入核验)。069 两份归档与现用产物复核通过。 |
+| D5.2 · 独立应用 | 已完成 | [082 构建](experiments/082_bearpi_boot_fix/EXPERIMENT.md)、[085 下载](experiments/085_bearpi_fix_flash/EXPERIMENT.md)、[086 启动](experiments/086_bearpi_fix_serial/EXPERIMENT.md)。069 和 082 双份归档已核验。 |
 
 ## 课程倒排建议
 

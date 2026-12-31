@@ -54,7 +54,7 @@ Kconfig 层级已经确认以下开关名称：
 
 用户已确认小熊派刚到货、从未自行烧录，有两根支持数据传输的 Type-C 线，电脑可同时连接两板。两板仅通过 SLE 交换业务数据，USB 各自供电、调试和记录。
 
-1. [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 已枚举 COM6 与 COM7，D-046 选择保留出厂记录并核实恢复。逐板重新枚举和复位，按第 7 节做双串口采集。
+1. [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 已保留出厂启动记录。D-048 将小熊派原厂应用恢复改为可选。078 在 [081](experiments/081_bearpi_serial/EXPERIMENT.md) 循环异常复位，[082](experiments/082_bearpi_boot_fix/EXPERIMENT.md) 已通过 [086 两轮 RST](experiments/086_bearpi_fix_serial/EXPERIMENT.md)，两轮 boot 均为 1，不能据此区分启动轮次。进入双板测试后逐板重新枚举和复位，按第 7 节做双串口采集。
 2. 按[下载核对流程](experiments/002_baseline_flash/FLASH_PREPARATION.md)与当次清单逐板复核工具版本、板型、Flash、端口、哈希、镜像、擦除与覆盖范围、启动区、NV 和恢复方案。HH-D01 使用产品 `load_only` 两项包、normal 单次、关闭 Auto burn。小熊派另核工具、包格式及下载参数，禁止跨板套包。
 3. Codex 核对并提供下载候选，用户亲自操作烧录、重试和恢复。失败即停，禁止全片擦除、额外 NV 写入及 eFuse 操作。用户告知烧录完成或工具确认成功后，串口释放即开始相应测试。
 

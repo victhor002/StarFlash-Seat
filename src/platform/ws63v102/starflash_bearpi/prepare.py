@@ -48,7 +48,8 @@ def prepare(sdk):
 
     with tempfile.TemporaryDirectory(dir=sdk) as temp:
         staging = Path(temp)
-        for name in ("bearpi_boot.c", "CMakeLists.txt"):
+        app_files = ("bearpi_boot.c", "bearpi_boot.ld", "CMakeLists.txt")
+        for name in app_files:
             shutil.copyfile(Path(__file__).with_name(name), staging / name)
         changes = {config: targets, ohos: libraries, menu: options}
         for path, text in changes.items():
@@ -62,7 +63,7 @@ def prepare(sdk):
                 shutil.copy2(path, staging / (path.name + ".original"))
                 (staging / path.name).replace(path)
                 replaced.append(path)
-            for name in ("bearpi_boot.c", "CMakeLists.txt"):
+            for name in app_files:
                 (staging / name).replace(custom / name)
         except OSError:
             for path in replaced:

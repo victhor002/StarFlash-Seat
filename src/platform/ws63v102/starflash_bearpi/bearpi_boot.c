@@ -3,9 +3,8 @@
 
 #include "app_init.h"
 #include "soc_osal.h"
-#include "preserve.h"
 
-#define BOOT_TAG "SF-D5-BEARPI-01"
+#define BOOT_TAG "SF-D5-BEARPI-02"
 #define REPORT_MS 1000U
 #define TASK_STACK_SIZE 4096U
 #define TASK_PRIORITY 24U
@@ -14,15 +13,31 @@
 #error "BearPi boot probe requires fixed debug UART0 at 115200"
 #endif
 
+/* Count only while SRAM survives reset. The SDK's AON probe faults on RevA01. */
+static volatile struct {
+    uint32_t count;
+    uint32_t inverse;
+} boot_record __attribute__((section(".bearpi_boot")));
+
+static unsigned int next_boot_count(void)
+{
+    uint32_t count = boot_record.count;
+    if (boot_record.inverse != ~count || count == UINT32_MAX) {
+        count = 0;
+    }
+    ++count;
+    boot_record.count = count;
+    boot_record.inverse = ~count;
+    return count;
+}
+
 static int bearpi_task(void *arg)
 {
     (void)arg;
     unsigned int sequence = 0;
     const unsigned long ticks_per_second = osal_msecs_to_jiffies(1000U);
 
-    /* This native target does not call show_reboot_info(). Count from the last cold boot. */
-    system_boot_status_init();
-    osal_printk(BOOT_TAG " start sdk=%s boot=%u\r\n", SDK_VERSION, get_cpu_utils_reset_count() + 1U);
+    osal_printk(BOOT_TAG " start sdk=%s boot=%u\r\n", SDK_VERSION, next_boot_count());
     for (;;) {
         osal_msleep(REPORT_MS);
         unsigned int uptime = (unsigned int)(osal_get_jiffies() / ticks_per_second);

@@ -84,3 +84,11 @@
 | 076 | 2026-12-31 | BearPi RevA01 出厂串口只读采集 | COM7 一次 RST，744 B，SSB、Flashboot 初始化成功，flashboot 1.10.102 | [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) | 早期 0x80001341，应用、实物 Flash 和恢复镜像待核 |
 | 077 | 2026-12-31 | BearPi 路线 A 原生独立构建 | Flashboot、Loader 成功，应用因 LFS 开关残留缺 littlefs_adapt.h，退出 1 | [077](experiments/077_bearpi_build/EXPERIMENT.md) | 未生成应用包，保留失败现场 |
 | 078 | 2026-12-31 | BearPi 最小应用独立重建与核包 | 新副本关闭 LFS，退出 0，SF-D5-BEARPI-01 唯一入口，两项包 1310740 B，头 CRC 与载荷摘要通过 | [078](experiments/078_bearpi_rebuild/EXPERIMENT.md) | 镜像签名字段为摘要加零，实物、NV 和恢复待核，未下载或启动 |
+| 079 | 2026-12-31 | BearPi 首次应用下载前核对 | D-048 课设优先，078 两项包 WSL 与 Windows 哈希一致，CH340 COM7 枚举 OK | [079](experiments/079_bearpi_preflight/EXPERIMENT.md) | 实物分区和 NV 状态未读回，下载和启动见 080、081 |
+| 080 | 2026-12-31 | BearPi 用户首次写入 078 | COM7、921600、normal、两项包，工具确认单次成功 | [080](experiments/080_bearpi_flash/EXPERIMENT.md) | 未回读 Flash，Auto burn 勾选值未独立取证 |
+| 081 | 2026-12-31 | BearPi 078 启动失败 | COM7 捕获 36 组一致异常，BearPiBoot 读 0x5702C014 后循环复位，标识 0 次 | [081](experiments/081_bearpi_serial/EXPERIMENT.md) | 首轮提前停止，排除 078 |
+| 082 | 2026-12-31 | BearPi 改用独立 SRAM 计数 | SF-D5-BEARPI-02，正式重建退出 0，独立两项包 1310164 B，主机和两端核包通过 | [082](experiments/082_bearpi_boot_fix/EXPERIMENT.md) | 下载和启动见 083–086 |
+| 083 | 2026-12-31 | BearPi 082 下载记录一 | COM7，工具报告失败，错误码 17 | [083](experiments/083_bearpi_flash_error17/EXPERIMENT.md) | 起点同 080，结束时有串口未打开警告，写入范围未知 |
+| 084 | 2026-12-31 | BearPi 082 下载记录二 | COM7、921600，工具报告失败，错误码 4 | [084](experiments/084_bearpi_flash_error4/EXPERIMENT.md) | 未取得当时窗口，失败阶段待查 |
+| 085 | 2026-12-31 | BearPi 082 用户下载成功 | COM7、921600、normal、两项包，工具和用户确认成功 | [085](experiments/085_bearpi_fix_flash/EXPERIMENT.md) | Auto burn 勾选值和实际擦除范围未独立核实 |
+| 086 | 2026-12-31 | BearPi 082 两轮 RST | 每轮唯一 SF-D5-BEARPI-02，复位后 84 + 66 条连续心跳，未见额外复位 | [086](experiments/086_bearpi_fix_serial/EXPERIMENT.md) | 两轮 boot=1，平台告警保留，SLE 未测 |
