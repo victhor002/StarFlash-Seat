@@ -54,3 +54,4 @@
 | 046 | 2026-12-31 | 单片 FSR 与 USER 六态实板闭环 | 9 次按键业务动作全接受，暂离返回、两种异常及解除、预约与暂离空载到期均通过，分别耗时 30001、20001 ms | [046](experiments/046_seat_real_press/EXPERIMENT.md) | 真实数字手按，未注入停采 |
 | 047 | 2026-12-31 | 真实业务版边界补测 | 分段验证按住复位、短触过滤、恢复原预约和有载暂离 20011 ms 转异常，最终确认至 FREE | [047](experiments/047_seat_real_edges/EXPERIMENT.md) | 前三段提示流程中止，第四段完成，非连续录制 |
 | 048 | 2026-12-31 | D4.1 OLED 实时业务显示集成 | 三配置通过六态、计时、新鲜度、046 的 110 条管理摘要回放和 1409 个写故障位置测试。GN 四模式与 RISC-V 对象检查通过 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) | 主机模拟，产品构建、刷新耗时和实屏联调待验 |
+| 049 | 2026-12-31 | D4.1 SF-D4-OLED-01 FSR 正式构建 | real_oled 模式 hb build 552/552，唯一入口、五任务、I2C1 V150、静态内存与两处封包核验通过 | [049](experiments/049_seat_oled_build/EXPERIMENT.md) · [九项清单](experiments/049_seat_oled_build/artifacts.sha256) | 043 已归档。未独立验签，实板下载、运行栈和实屏联调待验 |

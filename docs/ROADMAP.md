@@ -2,12 +2,12 @@
 
 ## 当前交接
 
-- **D4.1 OLED 主机验证通过** · feat/seat-oled-display 基于 D3.4 的 1dd7905。[048](experiments/048_seat_oled_host/EXPERIMENT.md) 新增 real_oled 模式 SF-D4-OLED-01 FSR，SeatDisplay 读快照显示六态、载荷、原因、倒计时和操作提示。三配置回放 046 的 110 条管理摘要，逐一注入 1409 个写故障，GN 和目标对象检查通过。
-- **D3.4 真实手按六态闭环通过** · `feat/fsr-load-sensing` 从 D2 `9091033` 新建。硬件 `1efd4b7` → D1 `6505018` → D2 构建 `5d98d9e` → 034、035 已提交。2027-01-09 提交并答辩。SDK 副本和实板均为 `SF-D3-REAL-01 FSR`（源码 `c2a5bfd`），D2 备用版为 `SF-D2-01 SIMULATED`。
+- **D4.1 OLED 正式构建通过** · feat/seat-oled-display 基于 D3.4 的 1dd7905。[048](experiments/048_seat_oled_host/EXPERIMENT.md) 新增 real_oled 模式 SF-D4-OLED-01 FSR，SeatDisplay 读快照显示六态、载荷、原因、倒计时和操作提示。三配置回放 046 的 110 条管理摘要，逐一注入 1409 个写故障，GN 和目标对象检查通过。[049](experiments/049_seat_oled_build/EXPERIMENT.md) 由 57c0473 构建，552/552，SDK 副本现为 real_oled，五任务、唯一入口和[九项清单](experiments/049_seat_oled_build/artifacts.sha256)已核对。
+- **D3.4 真实手按六态闭环通过** · `feat/fsr-load-sensing` 从 D2 `9091033` 新建。硬件 `1efd4b7` → D1 `6505018` → D2 构建 `5d98d9e` → 034、035 已提交。2027-01-09 提交并答辩。实板最近验证版本为 `SF-D3-REAL-01 FSR`（源码 `c2a5bfd`），D2 备用版为 `SF-D2-01 SIMULATED`。
 - **证据** · [035](experiments/035_seat_serial/EXPERIMENT.md) D2 模拟版备用。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验通过，最长 10.421 s，按住复位首报 PRESSED。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 三套主机配置通过数字判定、040 报告回放和回归，目标 GCC 语法通过。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已接入 GPIO10 与六态业务。三配置各 8 套测试通过，目标语法及独立 GN 三模式选择通过，复核 037 和 033 清单。[043](experiments/043_seat_real_build/EXPERIMENT.md) real 模式 550/550，核对四任务、GPIO10 普通上拉、唯一入口及[九项产物](experiments/043_seat_real_build/artifacts.sha256)。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。Q-013 既有启动告警仍在。
 - **器材与范围** · 用户确认只有一片长尾 FSR 裸片，无调理模块、独立电阻和万用表，HH-D01 由 USB 供电，FSR 两脚接 J6-9 GPIO10 和 J6-4 GND。课设优先手按演示，免座垫安装和预算。D-027 确认 GPIO10/ADC3、未来 GPIO02/PWM2、三电阻 ADC 设计、REAL 按键 C。D2 演示沿用 D-024、025。
-- **下一步** · 确认 SDK 副本归档、同步与 real_oled 正式构建范围，见[构建计划 §6.12](BASELINE_BUILD_PLAN.md)。随后按当次清单确认下载及实屏联调，重点观察帧序号、I2C1 复用、采样断档和队列丢失。真实模式通过串口观察，USER 短按执行业务。暂离后先空再加载会返回在座。故障注入配置尚未上板，ADC 电测另议。037 恢复归档在 D3 工作树 `.local/experiments/043_seat_real_build/previous-037/`，033 在 037 的 previous-033/，028 在 D2 的 033 归档中。
-- **授权** · D-036 的集成与主机验证完成。D-019 至 D-023、D-026、D-030 单次下载均已使用。D-028 独立应用开发与 D-029 副本切换和构建已完成。D-030 空引脚启动验证已完成。D-031 断电接线、上电与手按测试已执行。D-032、D-033 主机开发与测试已完成。D-034 已完成构建，D-035 单次下载已使用，串口和手按测试已结束，COM6 已释放。后续 BurnTool 界面由用户自行核对，无需发送截图，优先读取工具回显与日志。新下载、重试、恢复、Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
+- **下一步** · 按 049 产品 load_only 两项包核对板型、Flash、端口、哈希、覆盖范围与恢复方案，另取当次下载授权并安排实屏联调，重点观察帧序号、I2C1 复用、采样断档和队列丢失。真实模式通过串口观察，USER 短按执行业务。暂离后先空再加载会返回在座。故障注入配置尚未上板，ADC 电测另议。043 恢复归档在 D4 工作树 .local/experiments/049_seat_oled_build/previous-043/，037 恢复归档在 D3 工作树 `.local/experiments/043_seat_real_build/previous-037/`，033 在 037 的 previous-033/，028 在 D2 的 033 归档中。
+- **授权** · D-036 集成和 D-037 正式构建已完成，049 尚未下载。D-019 至 D-023、D-026、D-030 单次下载均已使用。D-028 独立应用开发与 D-029 副本切换和构建已完成。D-030 空引脚启动验证已完成。D-031 断电接线、上电与手按测试已执行。D-032、D-033 主机开发与测试已完成。D-034 已完成构建，D-035 单次下载已使用，串口和手按测试已结束，COM6 已释放。后续 BurnTool 界面由用户自行核对，无需发送截图，优先读取工具回显与日志。新下载、重试、恢复、Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
 
 ## 课程 V1.0 进度（2026-12-31）
 
@@ -27,7 +27,7 @@
 | 阶段 D1 · 业务逻辑 | WSL2 模拟通过 | [031 事件与六态](experiments/031_seat_host/EXPERIMENT.md) 覆盖预约、签到、暂离、异常、过期和恢复。D2 复用该状态机。 |
 | 阶段 D2 · 单板 RTOS | 实板模拟载荷六态验证完成 | [032 事件流](experiments/032_seat_flow/EXPERIMENT.md)、[033 构建](experiments/033_seat_build/EXPERIMENT.md)、[034 下载](experiments/034_seat_flash/EXPERIMENT.md)、[035 串口](experiments/035_seat_serial/EXPERIMENT.md)。队列饱和与同刻冲突仅有主机证据。 |
 | 阶段 D3 · 真实载荷 | 手按六态实板闭环通过 | [039 空引脚](experiments/039_fsr_gpio_serial/EXPERIMENT.md)、[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 手按已实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 数字判定已在主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已接入业务，[043](experiments/043_seat_real_build/EXPERIMENT.md) 正式构建通过。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。独立 ADC 另议。 |
-| 阶段 D4.1 · OLED | 业务显示主机验证通过 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) 六态、倒计时、过期、046 摘要回放、写失败隔离和目标对象检查通过。实屏联调待验。 |
+| 阶段 D4.1 · OLED | 业务显示正式构建通过 | [048](experiments/048_seat_oled_host/EXPERIMENT.md) 六态、倒计时、过期、046 摘要回放、写失败隔离和目标对象检查通过。[049](experiments/049_seat_oled_build/EXPERIMENT.md) real_oled 构建 552/552，实屏联调待验。 |
 
 ## 课程倒排建议（待实施）
 

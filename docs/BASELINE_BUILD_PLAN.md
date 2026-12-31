@@ -1,6 +1,6 @@
 # 星闪联座基线构建计划
 
-2026-12-31 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-D3-REAL-01 FSR`，见第 6.11 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
+2026-12-31 更新。Phase 3.1 已完成[原生构建复核](BASELINE_BUILD_RESULT.md)和[最小应用产品构建](experiments/005_clean_baseline/EXPERIMENT.md)。第 6 节记录实验 005 副本的配置。Phase 3.2 的[实验 007](experiments/007_baseline_scheduler_fix/EXPERIMENT.md)沿用该配置，实板通过了启动验证。副本现已切换至 `SF-D4-OLED-01 FSR`，见第 6.12 节。复现 005 时使用 005 存档中的 `baseline.c` 并先核对哈希。
 
 ## 1. 基线目标
 
@@ -187,20 +187,20 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 
 ### 6.11 D3.4 真实载荷业务选版
 
-[043](experiments/043_seat_real_build/EXPERIMENT.md) 已按以下流程完成切换和正式构建。当前副本为 `starflash_seat_mode=real`。下次切换前按 043 的 80 项记录和[九项清单](experiments/043_seat_real_build/artifacts.sha256)复核，归档 14 份配置、八版应用和三处输出。
+[043](experiments/043_seat_real_build/EXPERIMENT.md) 已按以下流程完成切换和正式构建。当时选用 `starflash_seat_mode=real`。049 切换前按 043 的 80 项记录和[九项清单](experiments/043_seat_real_build/artifacts.sha256)复核，归档 14 份配置、八版应用和三处输出。
 
 1. [042](experiments/042_seat_real_host/EXPERIMENT.md) 已只读核对 037 和 033。043 经 D-034 授权，先复核 §6.10 第 3 步，备份至新实验的 `previous-037/`，核验归档和三处输出隔离情况。回退时按对应清单成套恢复应用、配置与输出。D2 仍用 037 中的 previous-033。
 2. 按 §6.9 第 2 步同步当前应用四件及 common 三件，另加 `sf_fsr_load.c`、`sf_fsr_load.h` 到同一 common 目录，核对九件哈希。按 §6.9 第 3 步将三处选择从 `starflash_fsr_gpio` 改为 `starflash_seat`。
 3. 在副本根按 §3.1 选产品，执行 `hb build --gn-args starflash_seat_mode=real`。核对 args.gn、Ninja 中的 SF_SEAT_REAL、四个编译单元及 sdkv102 依赖。按 §6.9 第 4 步核对库、ELF、MAP、唯一入口和九项产物。真实演示版应含 `SF-D3-REAL-01 FSR` 与 SeatFSR，排查 FAULT、SeatSim、SIMULATED、FSR_DIGITAL 误入。下载候选另按当次清单核实。
 4. `fsr_fault` 为独立停采测试，`simulated` 为模拟演示。切换前逐版归档并隔离旧产物。新应用要求显式选版，§6.9 的无参数命令仅适用于当时的 D2 源码。
 
-### 6.12 D4.1 真实载荷与 OLED 联动选版（待构建）
+### 6.12 D4.1 真实载荷与 OLED 联动选版
 
-[048](experiments/048_seat_oled_host/EXPERIMENT.md) 已在主机检查 real_oled 选版。取得副本切换和构建授权后按以下步骤执行。
+[048](experiments/048_seat_oled_host/EXPERIMENT.md) 已在主机检查 real_oled 选版。[049](experiments/049_seat_oled_build/EXPERIMENT.md) 按 D-037 完成以下步骤。下次切换前按 049 私有清单 92 项和[九项清单](experiments/049_seat_oled_build/artifacts.sha256)复核，归档 14 份配置、八版应用与三处输出。
 
 1. 在 D3 工作树复核 §6.11 的 043 私有清单 80 项与公开产物 9 项。按 §6.10 归档配置、应用和三处输出，保留 043 整套回退材料。
 2. 从 D4 工作树同步 §6.11 的九件及 seat_display.h、seat_display.c、seat_oled.c 至副本同名目录，核对 12 件哈希。确认产品 GN、config.py、ohos.cmake 三处均只选 starflash_seat。
-3. 按 §3.1 选产品，副本根执行 hb build --gn-args starflash_seat_mode=real_oled。按 §6.9 第 4 步复核，预期六个 C 单元、SF_SEAT_REAL、SF_SEAT_OLED、CONFIG_I2C_SUPPORT_MASTER=1、I2C V150、唯一 starflash_seat_entry、SeatFSR、SeatDisplay 和 SF-D4-OLED-01。检查独立 OLED 入口、旧版标识和故障宏误入，核实 MAP、栈和内存余量、两处包及九项产物。新下载需当次授权。
+3. 按 §3.1 选产品，副本根执行 `hb build --gn-args starflash_seat_mode=real_oled`。按 §6.9 第 4 步复核，预期六个 C 单元、SF_SEAT_REAL、SF_SEAT_OLED、CONFIG_I2C_SUPPORT_MASTER=1、I2C V150、唯一 starflash_seat_entry、SeatFSR、SeatDisplay 和 SF-D4-OLED-01。检查独立 OLED 入口、旧版标识和故障宏误入，核实 MAP、栈和内存余量、两处包及九项产物。新下载需当次授权。
 
 ### 失败排查顺序
 
