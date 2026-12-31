@@ -1,6 +1,6 @@
 # 星闪联座本地技术资料索引
 
-2026-12-31 更新[开发板图片速查](#开发板图片速查)和资料数量。下文的阶段数字沿用[资料分类](../docs/REFERENCE_GUIDE.md)，开发进度见[路线图](../docs/ROADMAP.md)。本目录仅索引纳入 Git，原始资料保存在本地。
+2026-12-31 补入 [BearPi-Pico H3863 官方资料](#bearpi-pico-h3863-官方资料)和[正背面实物照](#开发板图片速查)。下文的阶段数字沿用[资料分类](../docs/REFERENCE_GUIDE.md)，开发进度见[路线图](../docs/ROADMAP.md)。本目录仅索引纳入 Git，原始资料保存在本地。
 
 ## 1. 资料盘点
 
@@ -10,29 +10,31 @@
 | --- | ---: | --- |
 | `ws63星闪智能家居套件` | 279 | WS63 芯片手册、板卡/模组资料、原理图、数据手册、实验手册、源码、固件和工具 |
 | `教材pdf` | 2 | OpenHarmony 轻量设备开发教材和下载标记 |
-| `开发板图片` | 20 | [按板型、接口和拍摄面查图](#开发板图片速查)，含 18 张 JPG 和 2 张说明书 WebP |
+| `开发板图片` | 22 | [按板型、接口和拍摄面查图](#开发板图片速查)，含 20 张 JPG 和 2 张说明书 WebP |
+| `BearPi-Pico-H3863` | 23 | 原理图、11 篇离线教程、10 份网盘原件、资料清单，图纸修订待核 |
 | `FSR薄膜压力传感器资料包v6.8` | 100 | 压力传感器规格书、曲线和配套资料，按目录计数，具体型号待核 |
 | `课件` | 42 | OpenHarmony 课程 PPTX 和样例源码 |
-| **合计** | **443** | 含同步元数据和工具文件，索引文件自身另计 |
+| **合计** | **468** | 含同步元数据和工具文件，索引文件自身另计 |
 
 | 类型 | 数量 |
 | --- | ---: |
-| `.pdf` | 150 |
+| `.pdf` | 155 |
 | `.PDF` | 7 |
 | `.pptx` | 26 |
 | `.doc` | 3 |
 | `.c` | 26 |
 | `.h` | 18 |
 | `BUILD.gn`/`.gn` | 17 |
-| `.json` | 2 |
+| `.json` | 3 |
+| `.html` | 11 |
 | `.xml` | 1 |
 | `.md` | 3 |
 | `.xlsx` | 1 |
-| `.rar` | 1 |
-| `.chm` | 1 |
-| `.fwpkg` | 5 |
+| `.rar` | 2 |
+| `.chm` | 2 |
+| `.fwpkg` | 8 |
 | `.ini` | 23 |
-| `.txt` | 9 |
+| `.txt` | 10 |
 | `.JLinkScript` | 4 |
 | `.dll` | 22 |
 | `.exe` | 5 |
@@ -44,7 +46,7 @@
 | `.cat` | 3 |
 | `.ino` | 2 |
 | `.apk` | 1 |
-| `.jpg` | 21 |
+| `.jpg` | 23 |
 | `.webp` | 2 |
 | `.DS_Store` | 13 |
 | `.WeDrive` | 57 |
@@ -67,6 +69,7 @@ references/
 │   └── 06-工具包/BurnTool_5.0.39/        # BurnTool、配置、动态库、日志
 ├── 教材pdf/
 ├── 开发板图片/                           # 实物照、局部特写和套件说明书
+├── BearPi-Pico-H3863/                   # 原理图、官方教程/、芯片手册/、硬件资料/、固件/、资料清单.json
 ├── FSR薄膜压力传感器资料包v6.8/
 └── 课件/
     └── 样例源码/                         # RTOS、PWM、EasyWiFi 样例
@@ -134,6 +137,34 @@ references/
 
 实际 C 示例位于外部 `sdkv102/application/samples/bt/sle/`，包括 UUID 和 speed 的 Client/Server。星形连接、Mesh 与 AT 案例需分别核实，连接数以配置和实测为准。
 
+#### BearPi-Pico H3863 官方资料
+
+2026-12-31 核对。下表为 B 级官网正文或图纸证据，照片按 C 级定位。仅 PDF 在本地留存，网页和源码库按链接访问。实物与图纸对应情况见[硬件清单](../docs/HARDWARE_BUDGET.md#bearpi-pico-h3863-reva01)，跨板验收见[双板计划](../docs/SLE_DUAL_BOARD_TEST_PLAN.md)。
+
+| 资料 | 本次核对范围 | 来源 |
+| --- | --- | --- |
+| 产品页 | WS63（H3863）、标称 4 MB Flash、SLE 1.0、Type-C 和蓝色用户灯 | [产品规格](https://www.bearpi.cn/core_board/bearpi/pico/h3863/) |
+| 原理图 PDF | [本地原图](BearPi-Pico-H3863/BearPi-H3863_Pico.pdf) 第 1 页，U2、U3、D4 和排针网络。图中未见 `RevA01` 修订标记 | [官网图纸页](https://www.bearpi.cn/core_board/bearpi/pico/h3863/hardware/原理图.html) · [PDF 原件](https://www.bearpi.cn/pdf/BearPi-H3863_Pico.pdf) |
+| 引脚表与点灯示例 | 40 个针位、启动前上拉限制、`BLINKY_PIN=2` 示例 | [Pinout](https://www.bearpi.cn/core_board/bearpi/pico/h3863/hardware/Pinout.html) · [GPIO 点灯](https://www.bearpi.cn/core_board/bearpi/pico/h3863/software/study/1.GPIO点亮LED灯测试.html) |
+| 双板示例 | 两块小熊派，`application/samples/products/sle_uart/sle_uart.c`，Server 接收写入，Client 接收通知。HH-D01 互通待测 | [SLE 串口透传](https://www.bearpi.cn/core_board/bearpi/pico/h3863/software/SLE串口透传测试.html) |
+| 开发与调试 | 官网指向的源码仓、`ws63-liteos-app` 目标、串口识别及示例日志速率。SDK 版本和镜像布局待核 | [官方仓库](https://gitee.com/bearpi/bearpi-pico_h3863) · [Ubuntu 教程](https://www.bearpi.cn/core_board/bearpi/pico/h3863/software/环境搭建ubuntu.html) · [下载与日志](https://www.bearpi.cn/core_board/bearpi/pico/h3863/software/下载烧录.html) |
+
+本地 `BearPi-H3863_Pico.pdf` 共 1 页，512463 字节，SHA-256 `3444c3e7927ad370e66f9561bd765b501b3deab1501794a1f40d0f235e3d2675`。
+
+2026-12-31 归档官网正文和 119 处配图。每页顶部可返回原文。[本地清单](BearPi-Pico-H3863/资料清单.json) 的 `offline` 记录来源、离线页字节数和 SHA-256，`listing_only` 记录待补指南，`archived` 记录 10 份网盘原件的相对路径、官网文件号、大小、ETag 和本地 SHA-256。逐件核对，字节数与官网一致，MD5 均与对应 ETag 相符。
+
+- 双板先读 [SLE 串口透传](BearPi-Pico-H3863/官方教程/SLE串口透传测试.html)。[一对八](BearPi-Pico-H3863/官方教程/SLE串口1对8透传测试.html) 和 [UDP 网关](BearPi-Pico-H3863/官方教程/SLE网关透传测试.html) 供扩展参考。
+- 板级核对用 [Pinout](BearPi-Pico-H3863/官方教程/Pinout.html)、[点灯](BearPi-Pico-H3863/官方教程/1.GPIO点亮LED灯测试.html)、[按键中断](BearPi-Pico-H3863/官方教程/2.GPIO按键中断测试.html) 和 [UART](BearPi-Pico-H3863/官方教程/5.UART数据传输测试.html)。
+- **[ADC 教程](BearPi-Pico-H3863/官方教程/4.ADC采样测试.html) 接线冲突**。配置段列 GPIO7–12 对应 ADC0–5，示例选 GPIO7，测试段却写 GPIO02 接 GND 或 V3.3。GPIO02 关联板载 LED，禁止照搬短接步骤。FSR 分压接入前须核对输入限制并实测电压。
+- 环境和工具查 [Ubuntu](BearPi-Pico-H3863/官方教程/环境搭建ubuntu.html)、[Windows IDE](BearPi-Pico-H3863/官方教程/环境搭建windows_IDE.html) 和 [下载烧录](BearPi-Pico-H3863/官方教程/下载烧录.html)。
+
+2026-12-31 网盘资料归档情况如下。
+
+- [芯片手册](BearPi-Pico-H3863/芯片手册/) 收录 H3863 DataSheet V1.0、特性开发说明书、API 手册及[参考手册目录](https://www.bearpi.cn/core_board/bearpi/pico/h3863/filebrowser/?path=7923654)中的 BOOT API 和 IO 复用表。FSR 选脚时结合 DataSheet、复用表与板级原理图核对。
+- [固件](BearPi-Pico-H3863/固件/) 收录 GFSK 拉距 Server、Client、[使用方法](BearPi-Pico-H3863/固件/使用方法.txt)和 ws63-liteos-app_load_only.fwpkg。按说明，拉距双端蓝灯闪烁表示已连接且各自收到对端数据，任一端停闪表示断连。该判据仅适用于这对拉距固件。跨板型互通及 load_only 出厂恢复用途待核实。[官网目录](https://www.bearpi.cn/core_board/bearpi/pico/h3863/filebrowser/?path=7907804)
+- [硬件资料](BearPi-Pico-H3863/硬件资料/) 收录 BearPi-Pico_H3863 封装 RAR，供 PCB 设计参考。[官网目录](https://www.bearpi.cn/core_board/bearpi/pico/h3863/filebrowser/?path=7036650)
+- [开发指南](https://www.bearpi.cn/core_board/bearpi/pico/h3863/filebrowser/?path=7923639) 的十份 PDF 待补。[套件目录](ws63星闪智能家居套件/00-芯片手册/01.software/board/) 有同主题 PDF，逐项比对字节数均不同，版本关系待核。
+
 ### 2.4 ADC 与传感器
 
 | 资料 | 原始路径 | 已确认内容 |
@@ -182,7 +213,7 @@ FSR、PIR、光敏电阻只能提供载荷、运动或光照信号。座位状�
 
 #### 开发板图片速查
 
-2026-12-31 逐张核对 `references/开发板图片/` 下的 20 张图。下表的原图链接在存有资料的主工作树中打开。其他工作树可用 `git worktree list` 定位主目录，在主目录的 `references/INDEX.md` 搜索板号或接口名。照片仅限本地识别，电气参数和复用关系查匹配的原理图及[硬件清单](../docs/HARDWARE_BUDGET.md)。
+2026-12-31 增补小熊派正背面后，`references/开发板图片/` 共 22 张图。下表的原图链接在存有资料的主工作树中打开。其他工作树可用 `git worktree list` 定位主目录，在主目录的 `references/INDEX.md` 搜索板号或接口名。照片仅限本地识别，电气参数和复用关系查匹配的原理图及[硬件清单](../docs/HARDWARE_BUDGET.md)。
 
 **选灯板时看元件**。座位红黄绿指示用 SSL 的三颗独立灯。文件名含“三色灯板”的是 DCL，板上有一颗 RGB 灯、光敏电阻和人体红外传感器。
 
@@ -190,6 +221,8 @@ FSR、PIR、光敏电阻只能提供载荷、运动或光照信号。座位状�
 | --- | --- | --- |
 | WS63 主控 · HiHope HH-D01 | [ws63正.jpg](开发板图片/ws63正.jpg) | 元件面，天线朝上、Type-C 朝下，左下 USER、右下 RST |
 | HH-D01 排针 | [ws63背.jpg](开发板图片/ws63背.jpg) | 背面，天线朝上。左排 TXD1、RXD1、GPIO08、GPIO10、VIN、3V3，右排 GPIO02、GPIO07、GPIO13 |
+| WS63 主控 · BearPi-Pico H3863 | [BearPi-Pico-H3863正.jpg](开发板图片/BearPi-Pico-H3863正.jpg) | 元件面，PCB 天线朝左、Type-C 朝右，可见 BEARPI、Pico H3863、RST、LED、POW 和两排焊点 |
+| 小熊派排针 · RevA01 | [BearPi-Pico-H3863背.jpg](开发板图片/BearPi-Pico-H3863背.jpg) | 排针面，天线朝上、Type-C 朝下，丝印 2024/05/04、No. RevA01。左侧 RXD、TXD、GP14、GP13，右侧 GP00–GP12 |
 | SSL 红绿灯板 · VER.A | [红绿灯板正.jpg](开发板图片/红绿灯板正.jpg) | 元件面，D1 红、D2 黄、D3 绿、S1、B1。沿板边查 RED、YELLOW、GREEN、BEEP、SWITCH |
 | SSL 红绿灯板排针 | [红绿灯板背.jpg](开发板图片/红绿灯板背.jpg) | 排针朝向观察者，左上 J7、右上 J1。按缺针位和正面丝印核对方向 |
 | OLED 显示板 · VER.A | [oled正.jpg](开发板图片/oled正.jpg) | 正面，I2C_OLED、屏模块焊点 GND / VCC / SCL / SDA、S1 和 S2 |
