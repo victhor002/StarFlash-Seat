@@ -1,10 +1,10 @@
-# D5.1–D5.2 · 双板适配、恢复与载荷协议
+# D5.1–D5.3 · 双板适配、恢复与载荷协议
 
-2026-12-31。按 [D-048](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 优先推进课设。路线 A 已完成独立构建、核包及[首次写入核验](#首次写入核验)，首次下载成功，078 启动失败，082 修正版通过 [086 两轮 RST](experiments/086_bearpi_fix_serial/EXPERIMENT.md)。针位和协议为待验提案。阶段入口见[实施计划](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序)。
+2026-12-31。按 [D-048](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策) 优先推进课设。路线 A 已完成独立构建、核包及[首次写入核验](#首次写入核验)，首次下载成功，078 启动失败，082 修正版通过 [086 两轮 RST](experiments/086_bearpi_fix_serial/EXPERIMENT.md)。[100](experiments/100_sle_server_first/EXPERIMENT.md) 和 [101](experiments/101_sle_frames/EXPERIMENT.md) 已完成跨板固定帧，远端 GPIO 针位和业务协议待验。阶段入口见[实施计划](COURSE_IMPLEMENTATION_PLAN.md#d5-双板实施顺序)。
 
 ## 单板恢复
 
-基线 `6fb1ee3` 仅在 `0658434` 上更新文档。D5 保留业务代码、测试、实验 001–075 和 D4 接线。核查日两份 069 私有归档各自 `sha256sum -c checksums.sha256` 通过 109/109，清单 SHA-256 均为 `b9a6cc4ca42e7ade86e082ce02fb247bd134bdfc950f66b62540c8dadf9a761a`。从业务树 `.local/experiments/069_seat_slot_rebuild/` 和主树 `.local/backups/20261231-seat-led/069_seat_slot_rebuild/` 取用，包为同一文件系统不同 inode。已有独立副本，仍共用存储介质。
+基线 `6fb1ee3` 仅在 `0658434` 上更新文档。D5 保留业务代码、测试、实验 001–075 和 D4 接线记录。实物在 D5.3 已断电拆离底板和外设。核查日两份 069 私有归档各自 `sha256sum -c checksums.sha256` 通过 109/109，清单 SHA-256 均为 `b9a6cc4ca42e7ade86e082ce02fb247bd134bdfc950f66b62540c8dadf9a761a`。从业务树 `.local/experiments/069_seat_slot_rebuild/` 和主树 `.local/backups/20261231-seat-led/069_seat_slot_rebuild/` 取用，包为同一文件系统不同 inode。已有独立副本，仍共用存储介质。
 
 - 当前副本逐项重算 `inputs-outputs.txt` 的大小与 SHA-256，96/96 相符。D5 的 `src/platform/ws63v102/starflash_seat/` 加 `src/common/` 与归档 `source/`、SDK 应用一致。`applications/sample/wifi-iot/app/BUILD.gn`、`sdkv102/build/config/target_config/ws63/config.py` 和 `sdkv102/libs_url/ws63/cmake/ohos.cmake` 均选 `starflash_seat`，产品 args.gn 选 `real_slot`。原始对照树的两份库清单与项目副本有差异，不用原树覆盖。
 - [069 产物](experiments/069_seat_slot_rebuild/artifacts.sha256) 9/9 重算一致，含静态库、ELF、MAP、BIN、签名 BIN 及两处全包和两项包。产品相对路径 `out/nearlink_dk_3863/nearlink_dk_3863/ws63-liteos-app/ws63-liteos-app_load_only.fwpkg`，归档内加 `artifacts/`。1393556 B，SHA-256 `58c4847b099dee7ca050b17022241c0e7c3ec67c967ca1aafe7f24be719ada2c`。据同哈希包的 [069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) 与私有 package-check.txt，Loader 长 0x7AC0、type 0，应用长 0x14C840、type 1，映射 0x230000，按 4 KiB 向上覆盖到 0x37D000（不含）。无独立 NV、根参数、SSB 或 Flashboot 写入项。
@@ -42,11 +42,28 @@ HH 依据本地 HH-D01 规格说明书 V03 第 5–9 页、原理图第 1–2 �
 | 构建工具链 | 两份 T/target_config.py 的应用模板均为 `riscv32_musl_105_fp`、evb、1.10.102，ROM 符号指向 acore.sym。078、082 已使用现有编译器。两份模板全文及 T/config.py 不同，小熊派应用库列表与 OHOS 产品适配层有差异。ABI、启动对象、链接脚本、库及实际命令见 082 |
 | SDK 源码 | `application/ws63/ws63_liteos_application/` 的 main.c、clock_init.c，pinctrl_porting_ws63.c、uart_porting.c、SFC 驱动及 rom_data.lds 逐字节相同。main 初始化 pin、GPIO、调试 UART 和 NV。soc_porting.c 取 REFCLK 状态，clock_init.c 分 24/40 MHz。不能由文件相同推出实物 ROM、补丁库、RF 校准匹配 |
 | 应用与协议 | `sle_common.h` 的 SLE_VERSION=0x10，sle_ssap_client.h、sle_ssap_server.h、sle_ssap_stru.h、sle_device_discovery.h 逐字节相同。sle_connection_manager.h 分行文本相同。可共用纯 C 编解码、数字判定与回放向量。各板保留启动、引脚、串口、SDK 绑定、角色和存储配置 |
-| 角色固件 | 官方 `ws63_liteos_app.config` 启用 BLINKY、PIN=2、500 ms。078、082 关闭示例，DEBUG/AT UART0 115200、LOG UART1 921600。小熊派 082 独立启动通过，两端角色验证待 D5.3 |
+| 角色固件 | 官方 `ws63_liteos_app.config` 启用 BLINKY、PIN=2、500 ms。078、082 关闭示例，DEBUG/AT UART0 115200、LOG UART1 921600。小熊派 082 独立启动通过，通信角色分别见 [094](experiments/094_sle_server_boot/EXPERIMENT.md)、[096](experiments/096_sle_client_boot/EXPERIMENT.md) |
 
 - T/param_sector/param_sector.json 逐字节相同，SHA-256 `aab25a26f0a01759b5a933ad3b42ffefc41b964d526778593c7cb2dd30b58b03`。T/sign_config/params_and_bin_sign.py 默认分支引用该表。相对 Flash 偏移为根参数 0、SSB 0x2000、客户区 0x8000、NV 备份 0xC000、备份/主 Flashboot 0x10000/0x20000、应用 [0x30000,0x270000) 大小 0x240000、FOTA 0x270000、NV [0x3FC000,0x400000)。映射基址 0x200000。`tools/pkg/chip_packet/ws63/packet.py` 同哈希 `61708ae7d5715780cfba0de29ec2dc1384ca63e339069562bd3da32d7aef6e18`，第 278–282 行仅组 Loader 与应用。另一个 packet_allinone.py 输出名含 `_only`，须以实际打包调用及解包清单判定。
 - `drivers/chips/ws63/porting/sfc/flash_config/flash_config_info.c` 同哈希 `81bdcc5a14e5579c8d1e49be7789b9376adfa7ad42171bb37e6a8111829a545a`。第 102 行起匹配表仅列 GD25Q32（0x1640C8、4 MB），未知配置给 512 KB 缺省值（只代表驱动配置）。`driver/sfc.c:85–93,156` 有未知器件分支。076 启动初期 0x80001341 后续成功与 HH 010 现象相近，不能据此判定芯片型号、容量或启动 ROM 使用了这份表。
 - NV 的 `middleware/chips/ws63/nv/nv_config/cfg/acore/app.json` 相同，T/nv_bin_cfg/mk_nv_bin_cfg.json 分行一致。厂商默认配置不能恢复单板个体 NV。实际 Loader、签名镜像、在板分区、ROM/补丁、校准区与天线开关仍须对照匹配版资料。069 link.txt 选入 `libbt_host.a`、`libbgtp.a`、`libbgtp_rom_data.a` 和 `libsle_lite.a` 等，MAP 有 `enable_sle`、`ssapc_read_req`、`ssapc_write_req`、`ssaps_notify_indicate`、`ssaps_send_response` 地址。BT 样例关闭，跨板 SLE 待验，见[样例与开关](SLE_DUAL_BOARD_TEST_PLAN.md#2-官方样例和构建目标)。
+
+## D5.3 双端构建核验
+
+[087 主机](experiments/087_sle_host/EXPERIMENT.md)、[088 原生 Server](experiments/088_sle_server/EXPERIMENT.md)、[089 产品 Client](experiments/089_sle_client/EXPERIMENT.md) 已通过。实板 [091](experiments/091_sle_server_boot/EXPERIMENT.md) 确认 088 的属性操作位 0x10D 被拒绝，check_property_info 上限为 0x100。数据值说明描述符写位与 CCCD 权限分开，[092](experiments/092_sle_server_ops/EXPERIMENT.md) 改为 0x0D。两端编译和链接接口相容，双串口已核对写入、读回和主动通知。新隔离副本分别沿用 082 和 069 的平台配置。Server 去掉启动探针及其 NOLOAD 片段，连接代次仅在本次开机内有效。Client 保留产品层动态串口绑定，Server 固定 DEBUG UART0，两端按 115200 8N1 采集。
+
+- 复核两端 UUID 样例、SLE Kconfig / CMake、GN、config.py、target_config.py、ohos.cmake、mconfig.h、链接命令、ELF 与 MAP。均保留 CONFIG_SAMPLE_ENABLE、AT GLE、BGLE_TASK_EXIST 和 BTH_TASK_EXIST，CONFIG_ENABLE_BT_SAMPLE、UUID 示例及 BLINKY 关闭。默认路径 protocol/bt/host/gle/ws63-liteos-app/libbth_gle.a 的 SHA-256 为 `fd588d8a7a5a5890e4e046445609ebd151275f3e3cc64923e20024f23507af47`。没有显式的 CONFIG_SLE_BLE_SUPPORT 或 CONFIG_SUPPORT_SLE_BLE_CENTRAL_DEFAULT 选版，两份实际 mconfig.h 未见连接数宏。默认 4、可选 8 且与 BLE 共享属于资料口径，本次应用只接一条链路，未测上限。
+- 088 可定位 enable_sle、ssaps_register_server、三项同步 add、ssaps_set_info、ssaps_start_service、sle_start_announce、ssaps_send_response 和 ssaps_notify_indicate。089 可定位 enable_sle、sle_start_seek、sle_stop_seek、连接、配对、ssapc_register_client、ssapc_exchange_info_req、ssapc_find_structure、ssapc_write_req、ssapc_read_req。两端均有 sle_disconnect_remote_device。预编译库保留 AT 内部 sample 符号，入口按 app_run 槽和目标对象核查。
+- 082 ELF 的 btsrv_handle_sle_ssap_client_msg 在回调跳转前把首参置 0，ssapc_register_client 独立分配 ID。089 请求使用返回 ID，回调兼容 0 并记录实际 ID。ssaps_read_req_handle / ssaps_write_req_handle 对权限位 0x10 分支，普通权限路径处理值并通知应用，授权路径置 need_rsp 与 need_authorize。088 选普通读写，按 need_rsp 决定是否发送一次响应。[097](experiments/097_sle_client_first/EXPERIMENT.md) 实测连接后配对成功，匹配属性带 CCCD，配置和值确认 type 分别为 2 和 0。Server 实测 rsp=0、auth=0。Client 读响应句柄为 0，首版未接收其字节。
+- 头文件标注 SLE service 线程。客户端分发和服务端写回调返回后可见释放路径。回调只保留值副本，任务以 10 ms 请求间隔轮询 24 槽环形缓冲，满时记录丢弃。使用静态回调表和收发存储。实际调度、在途数据复制时刻和重连后同 ID 的迟到事件仍需观察。
+
+### 双板实测与重连边界
+
+- [098](experiments/098_sle_client_read/EXPERIMENT.md) 起，读响应仅在当前连接、唯一在途读、尚未完成时兼容句柄 0，仍校验长度、序号及全帧。写确认和通知必须匹配发现句柄。两端重复使用 conn=0，应用每次断开清除在途数据，按连接代次和启动标识统计。[100](experiments/100_sle_server_first/EXPERIMENT.md) 双端 33 组通过，[101](experiments/101_sle_frames/EXPERIMENT.md) 独立观察 64 组。实测连接初始 pair=1，配对完成后查询 3。重复连接可能省略 auth_complete_cb。直接 PAIRED 分支仅有主机模拟覆盖，板上持久化方式未定。
+- [102](experiments/102_sle_server_rst/EXPERIMENT.md) 小熊派 RST 后，HH 连续 10 次配对拒绝。[103](experiments/103_sle_client_rst/EXPERIMENT.md) HH 人工 RST 后恢复。[104](experiments/104_sle_client_recover/EXPERIMENT.md) 收到明确拒绝且已断连后注销 Client、停启 SLE，每次故障最多一次，保留未完成序号。成功完整收发才重置失败预算。[107](experiments/107_sle_server_rst_retest/EXPERIMENT.md) 自动恢复配对后，Server 收到 MTU 请求，Client 等待回调超时。
+- 104 ELF 显示 gle_cleanup 清理传输回调，btsrv_sle_ssapc_init 有一次性标志，公开 ssapc_register_callbacks 只更新应用表。Client 04 在重新启用成功后调用当前 libbth_gle.a 导出的 ssapc_register_interbal_cbks，沿用库中七个处理函数。该符号拼写按实物库，公开头未声明，按当前 ELF 无入参调用并忽略返回寄存器。可用性依靠 MTU、发现与真实收发回调验证。替换库需复核 ABI。配对仍由 SDK 执行，应用未调用清配对接口。
+- [108](experiments/108_sle_client_callbacks/EXPERIMENT.md) 生成内存报告失败，[109](experiments/109_sle_client_rebuild/EXPERIMENT.md) 同一应用源码在干净副本构建成功。[112](experiments/112_sle_client_first/EXPERIMENT.md) Client 先运行通过，[114](experiments/114_sle_client_recovery/EXPERIMENT.md) Server 持续运行时 HH 复位通过。[113](experiments/113_sle_server_recovery/EXPERIMENT.md)、[115](experiments/115_sle_server_repeat/EXPERIMENT.md) 两次小熊派复位后，HH 均自行完成重配对、MTU、发现、订阅和首组读写通知，断开回调至完成 3785、4125 ms。两次停启都看到 IRQ 46 重复创建提示。重试限额耗尽或启停失败时仍需人工介入。未测同一 Client 开机内长期反复停启。
+- 固件对应源码分别以 092 和 109 的私有 source 快照为准。092 后公共 link.h 增加 DISABLED 事件及 pair_rejected 标志，link.c 增加置位和复位，Server 角色不使用该标志。最终主机回归覆盖当前两角色，实板 COM7 始终按 092 包识别。工程采用 0x5301 / 0x5302 注册 Server / Client，业务服务 0xABCD 和属性 0x1122 的有效字节在 uuid[14]、uuid[15]，分别为 CD AB 和 22 11。
 
 ## 首次写入核验
 

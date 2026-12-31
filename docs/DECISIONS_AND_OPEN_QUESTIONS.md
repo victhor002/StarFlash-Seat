@@ -67,7 +67,7 @@
 | Q-001 | 已识别 HH-D01，实板还有哪些信息待确认？ | 规格书列出 HH-SPARK_WS63E、4 MB Flash、CH340K。用户插拔确认 COM6，010 已验证应用启动 | PCB 修订、Flash ID 和实际容量按实物或工具结果登记。[硬件清单](HARDWARE_BUDGET.md) |
 | Q-002 | 答辩是否需要现场编译？ | 影响演示时间及环境准备 | 如有书面要求再核对。产品构建已使用 `hb build`，见[基线计划](BASELINE_BUILD_PLAN.md) |
 | Q-003 | 已解决（构建层）· 旧适配路径与 OLED 演示如何隔离？ | 单改产品应用仍会遇到 SDK 固定库清单 | 见 D-015。复查 005 的 GN、库来源、链接命令、MAP 和包内容，运行验证归入 Phase 3.2 |
-| Q-004 | 两种板型能否独立启动、完成 SLE 联动并恢复？ | HH 069 和小熊派 082 已独立运行，两份回退材料见 [086](experiments/086_bearpi_fix_serial/EXPERIMENT.md) | 跨 RST 的 boot 未累计，恢复写入未演练。确认 D5.3 后再验证双端角色和固定帧 |
+| Q-004 | 已验证两板独立启动、SLE 固定帧与复位恢复 | [094](experiments/094_sle_server_boot/EXPERIMENT.md)、[111](experiments/111_sle_client_only/EXPERIMENT.md)、[112–115](EXPERIMENT_LOG.md) 通过。小熊派 RST 后 Client 04 限次停启并重装回调 | 依赖当前库内部符号，跨 RST 的 boot 未累计，配对持久化与同板回退写入未验证。远端采集和业务另验，见[兼容性记录](D5_SLE_COMPATIBILITY.md#双板实测与重连边界) |
 | Q-005 | 已关闭 · FSR 与 BEEP 共用 GPIO10 | 旧版 028 将该脚设为 PWM 输出 | 055 五线版 GPIO10 由 FSR 独占，SSL BEEP 留空。D-041 整插版 FSR 独占 GPIO02。独立实验接线见 [028](experiments/028_buzzer_build/EXPERIMENT.md) |
 | Q-006 | 同款额定及分压能否满足 ADC 条件？ | 三电阻方案已选，缺独立电阻和万用表 | [RP-C18.3-LT 尺寸接近](D3_FSR_HARDWARE.md)，核实梳形、端子与激励条件，实测分压后再接 ADC |
 | Q-007 | 后续 NFC 选何种对端和交互方向？ | 参考图 U1 为 FM11NC08I，手册描述通道/标签角色，主动读卡能力缺少依据 | 扩展时核实实物、对端、CSN/IRQ、实际 I²C 地址和驱动 |

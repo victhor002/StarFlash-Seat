@@ -1,0 +1,20 @@
+static_library("starflash_sle") {
+  sources = [
+    "client.c",
+    "frame.c",
+    "link.c",
+  ]
+  sdk_root = "//device/soc/hisilicon/ws63v100/sdkv102"
+  include_dirs = [
+    "$sdk_root/include",
+    "$sdk_root/include/driver",
+    "$sdk_root/include/middleware/services/bts/sle",
+    "$sdk_root/kernel/osal/include",
+    "$sdk_root/middleware/utils/app_init",
+  ]
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+  ]
+}

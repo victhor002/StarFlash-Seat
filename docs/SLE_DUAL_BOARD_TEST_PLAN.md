@@ -1,6 +1,6 @@
 # HH-D01 与 BearPi-Pico H3863 双板 SLE 联动计划
 
-2026-12-31 更新。两块独立主控均有实物照片，第二块为 [BearPi-Pico H3863 RevA01](HARDWARE_BUDGET.md#bearpi-pico-h3863-reva01)。官网列出 SLE 1.0，HH-D01 所用 `sdkv102` 的 `sle_common.h` 定义 `SLE_VERSION=0x10`。小熊派的[透传教程](../references/INDEX.md#bearpi-pico-h3863-官方资料)使用两块同型号板。项目尚待验证两种板型的独立固件和空口互通。
+2026-12-31 更新。两块独立主控均有实物照片，第二块为 [BearPi-Pico H3863 RevA01](HARDWARE_BUDGET.md#bearpi-pico-h3863-reva01)。官网列出 SLE 1.0，HH-D01 所用 `sdkv102` 的 `sle_common.h` 定义 `SLE_VERSION=0x10`。小熊派的[透传教程](../references/INDEX.md#bearpi-pico-h3863-官方资料)使用两块同型号板。项目已在两块独立主控上验证固定帧，见[双串口记录](#7-日志观测和记录表)及[实验总表](EXPERIMENT_LOG.md)。
 
 用户已确认**方案 B · 分布式座位检测**为 1 月 9 日答辩重要目标。用一条 SLE 连接管理一个座位，HH-D01 保留独立单板交付版本。角色和 SDK 路线见 [D-042 至 D-044](DECISIONS_AND_OPEN_QUESTIONS.md#双板答辩决策)。
 
@@ -52,7 +52,7 @@ Kconfig 层级已经确认以下开关名称：
 | BearPi-Pico H3863 RevA01 | Server | UUID Server | SLE enable、服务注册、广播、连接、写入回调、notification 返回值 |
 | HiHope HH-D01 | Central/Client | UUID Client | 扫描、连接、配对、MTU、服务发现、property 发现、写入确认、notification 回调 |
 
-用户已确认小熊派刚到货、从未自行烧录，有两根支持数据传输的 Type-C 线，电脑可同时连接两板。两板仅通过 SLE 交换业务数据，USB 各自供电、调试和记录。
+用户已确认两根支持数据传输的 Type-C 线，电脑可同时连接两板。HH-D01 板载 Type-C 供电和 CH340K UART0 的依据见[硬件对照](D5_SLE_COMPATIBILITY.md#硬件对照)。先断开工具和两板 USB，确认底板无其他供电、灯灭，取下 P02/GND 的 FSR，扶住底板沿排针均匀拔出 HH-D01。OLED、SSL 可留在断电 EXB 上。两主控分别接自身 USB，隔离裸针和金属物。用户确认后重新枚举，板间无线通信。
 
 1. [076](experiments/076_bearpi_factory_serial/EXPERIMENT.md) 已保留出厂启动记录。D-048 将小熊派原厂应用恢复改为可选。078 在 [081](experiments/081_bearpi_serial/EXPERIMENT.md) 循环异常复位，[082](experiments/082_bearpi_boot_fix/EXPERIMENT.md) 已通过 [086 两轮 RST](experiments/086_bearpi_fix_serial/EXPERIMENT.md)，两轮 boot 均为 1，不能据此区分启动轮次。进入双板测试后逐板重新枚举和复位，按第 7 节做双串口采集。
 2. 按[下载核对流程](experiments/002_baseline_flash/FLASH_PREPARATION.md)与当次清单逐板复核工具版本、板型、Flash、端口、哈希、镜像、擦除与覆盖范围、启动区、NV 和恢复方案。HH-D01 使用产品 `load_only` 两项包、normal 单次、关闭 Auto burn。小熊派另核工具、包格式及下载参数，禁止跨板套包。
@@ -77,7 +77,7 @@ Kconfig 层级已经确认以下开关名称：
 
 ### D5.3 接口核对
 
-- **入口与筛选** · 参考 `sle_server_adv.c` 和 `sle_device_discovery.h`。先准备持久回调表，按 API 时序注册并检查每步返回值和异步状态。两端 `enable_sle` 就绪后，Server 等服务启动成功再 `sle_set_announce_param`、`sle_set_announce_data`、`sle_start_announce`。建议广播带完整名称 `SF-SEAT-D5-01`，记录地址类型和目标地址别名。Client `sle_set_seek_param`、`sle_start_seek`，校验广播字段长度及完整名称，结合本轮 Server 地址匹配。多目标歧义继续扫描。锁定一个目标后 `sle_stop_seek`，停扫成功再 `sle_connect_remote_device`。名称只用于筛选。
+- **入口与筛选** · 参考 `sle_server_adv.c` 和 `sle_device_discovery.h`。先准备持久回调表，按 API 时序注册并检查每步返回值和异步状态。两端 `enable_sle` 就绪后，Server 等服务启动成功再 `sle_set_announce_param`、`sle_set_announce_data`、`sle_start_announce`。实际广播带完整名称 `SF-SEAT-D5-01`，记录地址类型和目标地址别名。Client `sle_set_seek_param`、`sle_start_seek`，校验广播字段长度及完整名称，结合本轮 Server 地址匹配。多目标歧义继续扫描。锁定一个目标后 `sle_stop_seek`，停扫成功再 `sle_connect_remote_device`。名称只用于筛选。
 - **建链** · `sle_connection_manager.h` 的 `connect_state_changed_cb` 保存 conn_id、地址与连接代次。`SLE_PAIR_NONE` 先 `sle_pair_remote_device`，等 `pair_complete_cb` 成功。已配对且安全状态就绪时直接进入交换，两条路径仅启动一次。样例 Client 仅在配对完成回调交换，且交换用 client_id 1、发现与读写用 0，须核实并统一有效 ID。`ssapc_exchange_info_req` 成功后记录双方回调的 MTU 和版本。
 - **服务** · `sle_ssap_server.h` 的 `ssaps_register_callbacks`、`ssaps_register_server`、`ssaps_add_service_sync`、`ssaps_add_property_sync`、`ssaps_add_descriptor_sync`、`ssaps_start_service` 逐步核对。实验可沿用样例 16 位 service `0xABCD`、property `0x1122`，`sle_uuid_setu2` 设 len=2 并从 uuid[14] 写入小端值，按实际回调核对长度和有效字节。样例只设置读写权限，property 的 `operate_indication`、长度及 descriptor 类型等零初始化字段须补核。按 `sle_ssap_stru.h` 明确读、带响应写、通知操作位，读写权限和属性容量，显式设置 `SSAP_DESCRIPTOR_CLIENT_CONFIGURATION`、读写权限、长度 2。验证禁用 0000、允许通知 0001、指示 0002 的区别，按本次连接重新配置和确认通知。
 - **发现与收发** · `ssapc_find_structure` 查主服务，校验 UUID、状态和范围后在该范围按 `SSAP_FIND_TYPE_PROPERTY` 查属性。由 `ssapc_find_property_cbk` 检查 UUID、handle、操作位和描述符列表，完成回调后再发起操作。以属性 handle 和正确 type 区分配置与值。`ssapc_write_req` 带响应写值，等 `write_cfm_cb` 再 `ssapc_read_req`，由 `read_cfm_cb` 比较回显。Server 检查 `need_authorize`、`need_rsp` 及请求状态，应用应答模式下对需答请求用相同 request_id、状态与读值调用 `ssaps_send_response` 一次，避免与栈自动响应重复。写成功缓存限当前连接，读后由任务触发 `ssaps_notify_indicate`，Client 以 `notification_cb` 独立验收。
@@ -104,6 +104,14 @@ D5.3 约定写入成功后原样读回，通知另发。测试向量如下。
 - 重连后写入 `53 46 01 01 02 00 FF 5A A5`，读回同 9 B，通知 `53 46 01 02 02 00 FF 5A A5`
 
 收到的数据必须同时打印十六进制和长度。该格式只用于链路验证，不能直接作为最终座位协议。业务编码见[业务帧与恢复](D5_SLE_COMPATIBILITY.md#业务帧与恢复)。
+
+### Server 和 Client 实施约定
+
+[两端应用](../src/platform/ws63v102/starflash_sle/)共用 frame.c、link.c。Server 名称放在广播主数据的完整名称字段 0x0B，Client 被动扫描时逐段检查长度，匹配后收集 600 ms，同名异址放弃本轮。停扫成功才连接，重扫时重新选取。本轮无设备地址白名单，名称仅作筛选。配对完成或连接自报 PAIRED 后发起 MTU 300、version 1 请求。实际协商值按回调记录。
+
+发现后按 0x1122 属性句柄和 type 2 写 01 00，等确认后按 type 0 写值。0000 为默认禁用，0001 为本次通知，0002 表示指示，主流程只启用通知。服务端读取请求后提交对应通知，客户端独立等待读回和通知，可处理二者交换顺序。首组全部匹配后 Client 主动断开一次。序号从 1 开始，每次完整匹配后加一并按 8 位回绕，奇数用首轮载荷，偶数用第二轮载荷。后续完整匹配后等 1000 ms 发下一轮。Client RST 从 1 重新开始。
+
+采集先分别验证 092 广播和 089 单独扫描，再做两种启动顺序、主动断开、连续传输及两端分别 RST。统计按启动标识、连接代次、方向和序号分段，配对状态以日志为准。write_tx 为尝试，结合 rc、write_cfm、write_rx、read_rx、notify_tx、notify_rx 和 complete 判断结果。read_expected 只表示预期。按同板 ms 做差，记录实际间隔、写确认和完整往返时间。分开统计内容错误、超时、重复、乱序、缺失与截断窗口。UART 抓取缺口单独标注。发现与写读等待 8 s，连接和配对等待 15 s，扫描等待期间每 15 s 报状态。连续失败有重试上限，遇到停机标志保留现场。
 
 ## 6. 连接和收发流程
 
@@ -149,19 +157,22 @@ WSL2 本次未见 `/dev/ttyS5`、`/dev/ttyS6` 或 `/dev/ttyUSB*`。采用 [076](
 
 正式构建、下载、启动和通信测试分别编号，在 `docs/experiments/<编号>_<名称>/EXPERIMENT.md` 与[实验总表](EXPERIMENT_LOG.md)记录方法、版本、命令、结果和限制。原始串口、工具日志和清单存入 `.local/experiments/` 同编号目录。公开记录用板卡别名、相对路径和脱敏摘要。双端按会话、方向、序号和内容对照，连接 ID 与时钟按各端独立记录。
 
-建议记录表：
+### 2026-12-31 实板结果
 
-| 轮次 | Server 日志 | Client 日志 | 结果 |
+[092 Server 02](experiments/092_sle_server_ops/EXPERIMENT.md) 和 [109 Client 04](experiments/109_sle_client_rebuild/EXPERIMENT.md) 为验收组合。断电隔离 EXB、OLED、SSL 和 FSR，板间无线。原件及两份校验清单在本树 .local/experiments 和主树 .local/backups/20261231-seat-sle 的同编号目录。公开表只列脱敏结果，时长按同一板的 ms 差计算。
+
+| 场景 | 小熊派 COM7 | HH-D01 COM6 | 结果与证据 |
 | --- | --- | --- | --- |
-| 启动 |  |  |  |
-| 发现 |  |  |  |
-| 连接/配对 |  |  |  |
-| MTU/服务发现 |  |  |  |
-| Client 写入 |  |  |  |
-| Client 读回 |  |  |  |
-| Server 通知 |  |  |  |
-| 断开 |  |  |  |
-| 重连并复测双向收发 |  |  |  |
+| 独立启动 | 209 ms 广播成功 | 187 ms 扫描成功，目标断电时无匹配 | [094](experiments/094_sle_server_boot/EXPERIMENT.md)、[111](experiments/111_sle_client_only/EXPERIMENT.md) |
+| Client 先运行 | USB 复接后接受连接，首段启动输出未捕获 | 已扫描约 40 s，匹配名称后连接 | [112](experiments/112_sle_client_first/EXPERIMENT.md) 27/27，Server 有一次 0x1C 短断开 |
+| Server 先运行，HH 复位 | 断开 0x07 后 760 ms 重播，1500 ms 接受连接 | 认证、配对成功，查询为 3，6081 ms 完成首组 | [114](experiments/114_sle_client_recovery/EXPERIMENT.md) 22/22 |
+| 服务和属性 | Server ID 1，MTU 300、版本 1 | 注册 ID 1，回调 ID 0，主服务 ABCD 范围 1–2，属性 1122 句柄 2，UUID 长度均 2 | ops 0x0D，按发现结果每次重写 CCCD 01 00 |
+| 写、读、通知 | 普通权限回调 rsp=0、auth=0，栈应答，读请求后应用主动通知 | 值写确认 type 0，读回 h=0 限单一在途读，通知 h=2 独立验收 | [114 两个向量](experiments/114_sle_client_recovery/EXPERIMENT.md) 全字节匹配，含 00 和 FF |
+| 主动断开 | 收到 0x10，760 ms 后重播 | 本端 0x11 后 1680 ms 重连，2025 ms 完成第二组 | 114 重做 MTU、发现和订阅 |
+| 小熊派通信中 RST | 重新广播并接受新连接 | 断开 0x07 后各经历一次配对拒绝，自动停启 SLE、补注册、重新发现并订阅，重发未完成的 39 | [113](experiments/113_sle_server_recovery/EXPERIMENT.md) 3785 ms，恢复段 23/23。[115](experiments/115_sle_server_repeat/EXPERIMENT.md) 4125 ms，19/19 |
+| 连续通信 242 s | 217 次接收写、读请求与通知提交 | 217 次写确认、读回及通知，序号 73–255、0–33 | [116](experiments/116_sle_continuous/EXPERIMENT.md) 217/217，间隔均值 1112.403 ms，整组均值 70.452 ms |
+
+[091 属性拒绝](experiments/091_sle_server_boot/EXPERIMENT.md)、[097 读句柄](experiments/097_sle_client_first/EXPERIMENT.md)、[102 配对拒绝](experiments/102_sle_server_rst/EXPERIMENT.md)、[107 MTU 超时](experiments/107_sle_server_rst_retest/EXPERIMENT.md) 分别保留失败证据。[兼容性记录](D5_SLE_COMPATIBILITY.md#双板实测与重连边界)给出补注册的库版本依赖。实测起始 pair=1，未观察到重启后直接报告 PAIRED。多目标过滤、PAIRED 直入和畸形数据用主机桩验证。未实测指示模式、多节点或配对存储寿命。
 
 ## 8. 成功判据
 

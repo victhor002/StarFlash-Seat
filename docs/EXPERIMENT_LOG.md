@@ -92,3 +92,33 @@
 | 084 | 2026-12-31 | BearPi 082 下载记录二 | COM7、921600，工具报告失败，错误码 4 | [084](experiments/084_bearpi_flash_error4/EXPERIMENT.md) | 未取得当时窗口，失败阶段待查 |
 | 085 | 2026-12-31 | BearPi 082 用户下载成功 | COM7、921600、normal、两项包，工具和用户确认成功 | [085](experiments/085_bearpi_fix_flash/EXPERIMENT.md) | Auto burn 勾选值和实际擦除范围未独立核实 |
 | 086 | 2026-12-31 | BearPi 082 两轮 RST | 每轮唯一 SF-D5-BEARPI-02，复位后 84 + 66 条连续心跳，未见额外复位 | [086](experiments/086_bearpi_fix_serial/EXPERIMENT.md) | 两轮 boot=1，平台告警保留，SLE 未测 |
+| 087 | 2026-12-31 | D5.3 双角色固定帧主机模拟 | 优化与 ASan/UBSan 两配置各两角色通过，5 套单板回归通过 | [087](experiments/087_sle_host/EXPERIMENT.md) | SDK 头文件和主机桩，未上板 |
+| 088 | 2026-12-31 | BearPi Server 原生构建 | SF-D5-BEARPI-SERVER-01，唯一入口，两项包 1315156 B，Windows 与 WSL 哈希一致 | [088](experiments/088_sle_server/EXPERIMENT.md) | 广播与收发待测 |
+| 089 | 2026-12-31 | HH-D01 Client 产品构建 | SF-D5-HH-CLIENT-01，549/549，唯一入口，两项包 1386708 B，双端哈希复核 | [089](experiments/089_sle_client/EXPERIMENT.md) | 扫描、发现与通信待测 |
+| 090 | 2026-12-31 | 小熊派写入 088 | COM7、normal，用户操作，工具报告一次成功 | [090](experiments/090_sle_server_flash/EXPERIMENT.md) | 启动见 091 |
+| 091 | 2026-12-31 | 小熊派 088 独立启动 | 单次 RST，服务添加成功，属性注册 0x80006003，操作位 0x10D 超界 | [091](experiments/091_sle_server_boot/EXPERIMENT.md) | 未开始广播 |
+| 092 | 2026-12-31 | 小熊派 Server 02 修正构建 | 改用 0x0D，主机和原生重建通过，两项包 1315156 B | [092](experiments/092_sle_server_ops/EXPERIMENT.md) | 启动和广播另验 |
+| 093 | 2026-12-31 | 小熊派下载 092 | COM7、921600、normal，工具报告成功 | [093](experiments/093_sle_server_flash/EXPERIMENT.md) | 未回读 |
+| 094 | 2026-12-31 | Server 02 独立启动 | 属性和描述符注册通过，板时 209 ms 广播回调成功 | [094](experiments/094_sle_server_boot/EXPERIMENT.md) | 待 Client 扫描确认 |
+| 095 | 2026-12-31 | HH-D01 下载 089 | COM6、921600、normal，工具报告成功 | [095](experiments/095_sle_client_flash/EXPERIMENT.md) | 未回读 |
+| 096 | 2026-12-31 | Client 独立启动 | 注册 ID 1，187 ms 扫描回调成功，目标断电 | [096](experiments/096_sle_client_boot/EXPERIMENT.md) | Q-013 持续 |
+| 097 | 2026-12-31 | Client 先启动后复接 Server | 7 代配对、发现、写入和通知双端对应。读回句柄 0 被过滤，6 次超时后重连 | [097](experiments/097_sle_client_first/EXPERIMENT.md) | 完整通过 0，需改 Client |
+| 098 | 2026-12-31 | Client 02 修正读回 | 在途请求校验与主机回归通过，549/549，产品两项包 1386900 B | [098](experiments/098_sle_client_read/EXPERIMENT.md) | 收发待测 |
+| 099 | 2026-12-31 | HH-D01 下载 098 | COM6、921600、normal，工具成功 | [099](experiments/099_sle_client_flash/EXPERIMENT.md) | 未回读 |
+| 100 | 2026-12-31 | Server 先运行，Client 02 启动 | 33/33，主动断开至重连 1760 ms，至第二组完成 2125 ms | [100](experiments/100_sle_server_first/EXPERIMENT.md) | 初始 pair=1 |
+| 101 | 2026-12-31 | 固定帧连续验证 | 64/64，写间隔均值 1114.492 ms，整组均值 72.328 ms | [101](experiments/101_sle_frames/EXPERIMENT.md) | 72 s 窗口 |
+| 102 | 2026-12-31 | 通信中小熊派 RST | 重新连接后 10 次配对拒绝，Client 停止重试 | [102](experiments/102_sle_server_rst/EXPERIMENT.md) | 自动恢复失败 |
+| 103 | 2026-12-31 | 拒绝后 HH-D01 RST | 恢复配对，29/29 完整匹配 | [103](experiments/103_sle_client_rst/EXPERIMENT.md) | 人工干预 |
+| 104 | 2026-12-31 | Client 03 受限停启 | 主机和 549/549 通过，产品两项包 1387348 B | [104](experiments/104_sle_client_recover/EXPERIMENT.md) | 待实测 |
+| 105 | 2026-12-31 | HH-D01 下载 104 | COM6、921600、normal，工具成功 | [105](experiments/105_sle_client_flash/EXPERIMENT.md) | 未回读 |
+| 106 | 2026-12-31 | Client 03 通信中 RST | 小熊派 760 ms 后重播，复位后 17/17 | [106](experiments/106_sle_client_recover_boot/EXPERIMENT.md) | Server RST 另测 |
+| 107 | 2026-12-31 | 小熊派 RST 复验 | Client 自动停启后配对成功，3 次 MTU 等待超时 | [107](experiments/107_sle_server_rst_retest/EXPERIMENT.md) | 自动恢复失败 |
+| 108 | 2026-12-31 | Client 04 构建失败 | 主机通过，链接后生成 .du 报 139，hb 退出 255 | [108](experiments/108_sle_client_callbacks/EXPERIMENT.md) | 无候选 |
+| 109 | 2026-12-31 | Client 04 隔离重建 | 双角色、单板回归及 549/549 通过，产品两项包 1387412 B | [109](experiments/109_sle_client_rebuild/EXPERIMENT.md) | 回调补注册依赖当前 SDK 内部符号 |
+| 110 | 2026-12-31 | HH-D01 下载 109 | COM6、921600、normal，工具成功 | [110](experiments/110_sle_client_flash/EXPERIMENT.md) | 未回读 |
+| 111 | 2026-12-31 | Client 04 独立启动 | 187 ms 扫描回调成功，复位后无匹配 | [111](experiments/111_sle_client_only/EXPERIMENT.md) | 小熊派暂时断电 |
+| 112 | 2026-12-31 | Client 04 先运行，复接小熊派 | 首组、主动重连及后续共 27/27 | [112](experiments/112_sle_client_first/EXPERIMENT.md) | Server 短连接 0x1C，COM7 开头截断 |
+| 113 | 2026-12-31 | 通信中小熊派 RST | 自动停启、补注册和重新发现，断开后 3785 ms 完成首组，恢复段 23/23 | [113](experiments/113_sle_server_recovery/EXPERIMENT.md) | 一次配对拒绝，重发 39 |
+| 114 | 2026-12-31 | 通信中 HH-D01 RST | 小熊派先运行，断开后 760 ms 重播，1500 ms 接受连接，22/22 | [114](experiments/114_sle_client_recovery/EXPERIMENT.md) | 复位后序号从 1 开始 |
+| 115 | 2026-12-31 | 小熊派 RST 重复验证 | 断开后 4125 ms 完成首组，恢复段 19/19 | [115](experiments/115_sle_server_repeat/EXPERIMENT.md) | 一次配对拒绝，重发 39 |
+| 116 | 2026-12-31 | 最终组合连续传输 | 242 s，217/217，序号 255→0→1，整组均值 70.452 ms | [116](experiments/116_sle_continuous/EXPERIMENT.md) | 双端原始字节按窗口核对 |
