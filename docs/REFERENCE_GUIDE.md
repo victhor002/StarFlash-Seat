@@ -1,6 +1,6 @@
 # 星闪联座项目资料使用指南
 
-资料总索引见 [`references/INDEX.md`](../references/INDEX.md)。以下阶段编号用于资料分类，项目进度见[路线图](ROADMAP.md)。课件路径相对 `references/`，编号开头的套件目录相对 `references/ws63星闪智能家居套件/`，示例的 `app/` 和 `library/` 相对 `04-参考源代码/wifi-iot/`。
+任务入口和最小阅读路径见[文档入口](README.md)。资料总索引见 [`references/INDEX.md`](../references/INDEX.md)。以下阶段编号用于资料分类，项目进度见[路线图](ROADMAP.md)。课件路径相对 `references/`，编号开头的套件目录相对 `references/ws63星闪智能家居套件/`，示例的 `app/` 和 `library/` 相对 `04-参考源代码/wifi-iot/`。
 
 ## 使用原则
 
@@ -17,7 +17,7 @@
 阅读顺序建议如下：
 
 - `docs/PROJECT_CONTEXT.md`、`docs/TECHNICAL_PLAN.md`、`docs/HARDWARE_BUDGET.md`、`docs/DECISIONS_AND_OPEN_QUESTIONS.md`
-- `references/说明书/` 三张套件图片，用于确认套件组成和板卡外观
+- [开发板图片速查](../references/INDEX.md#开发板图片速查)按板型、正背面与接口定位 `references/开发板图片/` 中的实物照、装箱清单和板卡规格图
 - `references/ws63星闪智能家居套件/00-芯片手册/00.hardware/WS63V100系列 Wi-Fi、BLE和SLE Combo芯片 硬件用户指南_01.pdf`
 - `references/ws63星闪智能家居套件/00-芯片手册/00.hardware/WS63V100 开发板 使用指南_01.pdf`
 - `references/ws63星闪智能家居套件/00-芯片手册/00.hardware/WS63芯片硬件设计checklist_V1.4.xlsx`
