@@ -40,7 +40,9 @@
 | B | GPIO08/ADC_CHANNEL_1，BEEP 保留 GPIO10/PWM2 | 两针相邻可直连，保留 030 接法。新增通道电压、IRQ、复位验证，需排除 UART2 主动输出 |
 | C | GPIO12/ADC_CHANNEL_5，BEEP 保留 GPIO10/PWM2 | 需验证新通道、启动上拉、ANT1 及 I2S，占用风险比 B 多启动偏置一项 |
 
-**当前业务引脚与 D4.2 实测接线**
+**D4.2 整插版** · [073](experiments/073_seat_slot_lights/EXPERIMENT.md) 使用 SF-D4-SLOT-01，FSR 裸片接 GPIO02（J5-10）和 GND，普通内部上拉、按下读低。红 11、黄 07、绿 08，P10 留给 SSL 蜂鸣器输入。切换版本先断电移除 FSR 和 SSL，按[固件标识](HARDWARE_BUDGET.md#d42-静默三色指示)复核后接线。下文 ADC3 预案与整插版分开。
+
+**D4.2 五线版 SF-D4-LED-01 实测接线**
 
 | 功能 | HH-D01 | 对端及条件 |
 | --- | --- | --- |

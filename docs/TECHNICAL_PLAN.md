@@ -50,7 +50,7 @@ flowchart TB
 
 ### FSR 压力传感器
 
-- 课设手按演示采用一片裸片接 GPIO10 与 GND，普通内部上拉，低有效。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 验证独立数字输入。[042](experiments/042_seat_real_host/EXPERIMENT.md) 用 400/160 ms 按放门限、两次连续确认和 1000 ms 过期时间完成 RTOS 业务主机测试。开路与松手都可能读高。
+- 课设手按演示采用一片裸片接 GPIO 与 GND（五线版 P10，整插版 P02），普通内部上拉，低有效。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 验证独立数字输入。[042](experiments/042_seat_real_host/EXPERIMENT.md) 用 400/160 ms 按放门限、两次连续确认和 1000 ms 过期时间完成 RTOS 业务主机测试。开路与松手都可能读高。
 - 备选 ADC 方案中，FSR402B 与固定电阻构成分压电路。按同款参数和实测选阻，工具与接入顺序见[硬件清单](HARDWARE_BUDGET.md)。 详见 [D3.1 分压与测量](D3_FSR_HARDWARE.md)和[独立采样、回放与 RTOS 计划](D3_FSR_PLAN.md)。
 - 实测分压安全且确认无复用冲突后，将分压中点接入 WS63 ADC 输入。
 - 供电和 ADC 输入必须遵循 WS63 ADC 允许范围及开发板电气设计；先用万用表和低风险测试电路确认。
@@ -121,7 +121,7 @@ OFFLINE --恢复新鲜采样或重连并同步完整快照--> 按载荷、预约
 
 ### D4.2 静默反馈设计
 
-- 按 [D-040](DECISIONS_AND_OPEN_QUESTIONS.md) 和[六态映射](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)，SSL 只接三路灯，BEEP 留空。PWM 调光按需评估，后续可通过 SLE 上报状态。
+- 按 [D-040](DECISIONS_AND_OPEN_QUESTIONS.md) 和[六态映射](COURSE_PROJECT_SPEC.md#74-图书馆静默反馈)，五线版 SSL 只接三路灯和供电，BEEP 留空。按 [D-041](DECISIONS_AND_OPEN_QUESTIONS.md)，整插版 real_slot 在应用入口将 P10 保持为下拉输入，同时解除 SDK 对 P11 的上拉，灯任务循环核对 P10 模式、方向、下拉及低电平。复位到应用接管之间曾见红灯短亮，详见 [073](experiments/073_seat_slot_lights/EXPERIMENT.md)。PWM 调光按需评估，后续可通过 SLE 上报状态。
 - 复用 [seat_display_view](../src/platform/ws63v102/starflash_seat/seat_display.c) 的离线和快照过期判断。锁内只复制快照，锁外计算灯色和慢闪相位。绿灯还要求载荷为 `EMPTY`。用单调时钟推进异常慢闪，状态切换时立即结束旧相位。
 - [051](experiments/051_seat_oled_serial/EXPERIMENT.md) 曾因 OLED 无应答退出显示任务。设计中隔离两个输出路径，OLED 失败后继续更新灯色，LED 故障时尽力关闭已接管的灯路、记录错误，保留 OLED 和业务处理。两路均只读业务状态。
 

@@ -3,7 +3,9 @@
 
 #include "seat_flow.h"
 
-#ifdef SF_SEAT_LED
+#if defined(SF_SEAT_SLOT)
+#define SEAT_DISPLAY_ID "SF-D4-SLOT-01"
+#elif defined(SF_SEAT_LED)
 #define SEAT_DISPLAY_ID "SF-D4-LED-01"
 #else
 #define SEAT_DISPLAY_ID "SF-D4-OLED-01"
@@ -27,6 +29,9 @@ void seat_display_page(const SeatDisplay *view, unsigned int page, uint8_t pixel
 typedef enum { LED_OFF, LED_RED, LED_YELLOW, LED_GREEN } SeatLed;
 
 SeatLed seat_led_color(const SeatDisplay *view, uint64_t reason_ms, uint64_t now);
+#ifdef SF_SEAT_SLOT
+void seat_slot_prepare(void);
+#endif
 bool seat_led_init(void);
 bool seat_led_apply(SeatLed color);
 #endif

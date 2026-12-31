@@ -23,7 +23,7 @@ V1.0 不依赖云平台、手机 App、复杂 Web 前端、机器学习算法或
 
 ```mermaid
 flowchart LR
-    FSR[FSR 手按] --> GPIO[GPIO10 数字采集]
+    FSR[FSR 手按] --> GPIO[数字采集]
     GPIO --> DEC[滤波与时间窗口判别]
     ADC[分压与 ADC 待电测] -. 备选输入 .-> DEC
     DEC -->|当前单板| QG[管理端事件队列]
@@ -87,10 +87,10 @@ flowchart LR
 
 | 模块 | 计划位置 | 参考接口或引脚 | 确认状态与使用限制 |
 | --- | --- | --- | --- |
-| FSR402B | 检测侧 | [数字手按](experiments/046_seat_real_press/EXPERIMENT.md)独占 GPIO10，普通上拉，另一脚接 GND | ADC3 分压预案需[独立电测](D3_FSR_HARDWARE.md) |
+| FSR402B | 检测侧 | [数字手按](experiments/046_seat_real_press/EXPERIMENT.md)五线版用 GPIO10，整插版用 GPIO02，普通上拉，另一脚接 GND | ADC3 分压预案需[独立电测](D3_FSR_HARDWARE.md) |
 | OLED SSD1306 | 管理网关 | I2C1，GPIO15/16，7-bit `0x3C` | [四线设计](HARDWARE_BUDGET.md#oled-独立显示)已实测刷新，实装选阻和上拉未测 |
 | NFC 参考板 FM11NC08I | 管理侧 | I²C 从机默认 7 位地址 `0x57`，可配置 | 核对实际地址、CSN、IRQ、总线和对端，见[资料指南](REFERENCE_GUIDE.md) |
-| SSL LED/GPIO | 管理网关 | [三路候选与复用检查](HARDWARE_BUDGET.md#d42-静默三色指示) | [062](experiments/062_seat_led_polarity/EXPERIMENT.md) 三色高有效与互斥通过。BEEP 留空 |
+| SSL LED/GPIO | 管理网关 | [两版接线与复用检查](HARDWARE_BUDGET.md#d42-静默三色指示) | [062 五线](experiments/062_seat_led_polarity/EXPERIMENT.md) BEEP 留空，[073 整插](experiments/073_seat_slot_lights/EXPERIMENT.md) BEEP 下拉静默。三色高有效与互斥通过 |
 | PIR | 座位检测节点，可选 | 未指定 | 只有接口、电压、输出类型和安装位置确认后再规划 |
 | 调试串口 | 两端 | 目标配置 console 为 115200 | 以实际板卡串口和烧录工具为准，保存完整日志 |
 
@@ -181,6 +181,8 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 
 仅当快照新鲜、状态为 `FREE` 且载荷为 `EMPTY` 时亮绿灯。启动等待数据、快照过期、离线或 `FREE` 等待载荷稳定时熄灭三灯，恢复后按新快照判定。切换时先灭旧灯再点亮目标灯。异常慢闪目标周期 1000 ms，[062](experiments/062_seat_led_polarity/EXPERIMENT.md) 的板端红灯记录间隔为 990–1000 ms。
 
+[D-041](DECISIONS_AND_OPEN_QUESTIONS.md) 允许右槽整插时 BEEP 随板接入并保持静默。两版共用上表与业务状态机。[接线和切换](HARDWARE_BUDGET.md#d42-静默三色指示)按串口固件标识选择。
+
 ## 8. RTOS 任务与课程知识点
 
 首版以 sdkv102 样例正在使用的 OSAL API 作为主要抽象，避免同一资源混用 OSAL 和 CMSIS-RTOS2。实际 API 以 sdkv102 头文件为准。
@@ -210,7 +212,7 @@ OFFLINE --单板恢复新鲜采样或双板重连并同步完整快照--> 按当
 ## 9. 数据流和事件流
 
 ```text
-FSR -> GPIO10 数字采样 -> 时间窗口判定 -> SENSOR_UPDATE
+FSR -> GPIO 数字采样 -> 时间窗口判定 -> SENSOR_UPDATE
 按键 -> 消抖 -> 预约、签到或暂离事件 -> SeatEvent message queue
 SLE 回调（扩展） -> 拷贝事件 -> 任务转交 -> SeatEvent message queue
 Timer callback -> 信号量 -> 计时任务 -> TIMEOUT 或 HEARTBEAT_EXPIRED -> SeatEvent message queue

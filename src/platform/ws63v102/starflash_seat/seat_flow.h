@@ -17,7 +17,10 @@
 #error "OLED requires a real FSR without fault injection"
 #endif
 #if defined(SF_SEAT_LED) && !defined(SF_SEAT_OLED)
-#error "LED requires real_led mode"
+#error "LED requires the OLED task"
+#endif
+#if defined(SF_SEAT_SLOT) && !defined(SF_SEAT_LED)
+#error "EXB slot wiring requires LED support"
 #endif
 
 #define SEAT_QUEUE_DEPTH 16U

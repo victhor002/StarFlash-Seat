@@ -72,3 +72,12 @@
 | 064 | 2026-12-31 | 带载复位与恢复 | 启动全灭、异常红慢闪、确认恢复绿灯，均目视通过 | [064](experiments/064_seat_led_offline/EXPERIMENT.md) | OFFLINE 有写屏记录，未目视看到 |
 | 065 | 2026-12-31 | 运行期样本过期 | 两次 DATA_STALE，LED 样本年龄 1010/1000 ms 离线，恢复 FREE 绿灯 | [065](experiments/065_seat_led_stale/EXPERIMENT.md) | 全灭目视确认，OFFLINE 文字未看见 |
 | 066 | 2026-12-31 | 载荷待定熄灯补测 | 8 次待定均回读 OFF，恢复 FREE 绿灯 | [066](experiments/066_seat_led_recovery/EXPERIMENT.md) | 本轮未再次触发运行期离线 |
+| 067 | 2026-12-31 | 右槽选版与主机回归 | 六模式 GN 与目标编译，五线 33/33、整插 45/45 | [067](experiments/067_seat_slot_host/EXPERIMENT.md) | 引脚对应和静默待实板 |
+| 068 | 2026-12-31 | 右槽版首次产品构建 | SDK 打包后产品层 Python 段错误，退出 255 | [068](experiments/068_seat_slot_build/EXPERIMENT.md) | 排除产物，重建见 069 |
+| 069 | 2026-12-31 | 整插版全量重建 | 553/553，七单元、六任务、唯一入口及两项包核验通过 | [069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) | 上电和实物另验 |
+| 070 | 2026-12-31 | 整插版下载前核对 | 069 的 96 项、两项包和 055 恢复包通过，COM6 正常 | [070](experiments/070_seat_slot_preflight/EXPERIMENT.md) | 先移除 SSL 和 FSR |
+| 071 | 2026-12-31 | 用户单次下载整插版 | BurnTool 成功，COM6 断开，应用长度 0x14C840 | [071](experiments/071_seat_slot_flash/EXPERIMENT.md) | 启动另验 |
+| 072 | 2026-12-31 | 整插版空槽启动 | 六任务，P02 上拉、P10 和 P11 下拉读低，471 ms FREE | [072](experiments/072_seat_slot_serial/EXPERIMENT.md) | 灯路仅核对锁存 |
+| 073 | 2026-12-31 | SSL 整插逐灯与复位观察 | 三色单亮、红慢闪、互斥及静默通过，FSR 改 P02 | [073](experiments/073_seat_slot_lights/EXPERIMENT.md) | 用户复位时见红灯短亮 |
+| 074 | 2026-12-31 | 三板整插四轮业务联调 | 87 帧与 36 条灯色通过，预约 30001 ms、暂离 20001 ms | [074](experiments/074_seat_slot_live/EXPERIMENT.md) | Q-013 持续 |
+| 075 | 2026-12-31 | 整插版快点过期与恢复 | 两次样本满 1000 ms 熄灯，均恢复 FREE 和绿灯 | [075](experiments/075_seat_slot_offline/EXPERIMENT.md) | OFFLINE 文字有写屏记录，用户未看见 |

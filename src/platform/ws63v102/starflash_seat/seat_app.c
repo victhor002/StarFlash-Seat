@@ -36,7 +36,13 @@ static osal_timer clock_timer;
 static osal_mutex shared_lock;
 static SeatSnapshot published;
 #ifdef SF_SEAT_REAL
+#ifdef SF_SEAT_SLOT
+#define FSR_PIN GPIO_02
+#define FSR_LABEL "GPIO02"
+#else
 #define FSR_PIN GPIO_10
+#define FSR_LABEL "GPIO10"
+#endif
 static const char *const sources[SOURCE_COUNT] = {"USER", "INVALID", "TIMER", "IDLE", "FSR"};
 #else
 static SeatSimulation simulation;
@@ -212,10 +218,10 @@ static int fsr_task(void *arg)
         uapi_gpio_get_dir(FSR_PIN) != GPIO_DIRECTION_INPUT ||
         uapi_gpio_set_dir(FSR_PIN, GPIO_DIRECTION_INPUT) != ERRCODE_SUCC ||
         uapi_pin_set_pull(FSR_PIN, PIN_PULL_TYPE_UP) != ERRCODE_SUCC || !fsr_configured()) {
-        osal_printk(TAG "GPIO10 busy or setup failed, sampling stopped\r\n");
+        osal_printk(TAG FSR_LABEL " busy or setup failed, sampling stopped\r\n");
         return -1;
     }
-    osal_printk(TAG "GPIO10 pull=UP active=0 press_ms=%u release_ms=%u max_gap_ms=%u unsettled_ms=%u "
+    osal_printk(TAG FSR_LABEL " pull=UP active=0 press_ms=%u release_ms=%u max_gap_ms=%u unsettled_ms=%u "
                 "stale_ms=%u stable_samples=%u\r\n", SF_FSR_PRESS_MS, SF_FSR_RELEASE_MS,
                 SF_FSR_MAX_GAP_MS, SF_FSR_UNSETTLED_MS, (unsigned int)seat_demo_config.stale_ms,
                 (unsigned int)seat_demo_config.stable_samples);
@@ -260,7 +266,7 @@ static int fsr_task(void *arg)
             last_report = now;
         }
         if (!configured && !producer.sample_gap) {
-            osal_printk(TAG "GPIO10 configuration changed, sampling stopped\r\n");
+            osal_printk(TAG FSR_LABEL " configuration changed, sampling stopped\r\n");
             return -1;
         }
     }
@@ -483,7 +489,11 @@ static void create_tasks(void)
 #endif
 #ifdef SF_SEAT_LED
     if (led_started) {
+#ifdef SF_SEAT_SLOT
+        osal_printk(TAG "SeatLed OK stack=%u prio=%u R=11 Y=7 G=8 high=1 blink_ms=1000\r\n",
+#else
         osal_printk(TAG "SeatLed OK stack=%u prio=%u R=7 Y=2 G=8 high=1 blink_ms=1000\r\n",
+#endif
                     STACK_BYTES, LED_PRIORITY);
     } else {
         osal_printk(TAG "SeatLed start failed\r\n");
@@ -495,6 +505,9 @@ static void starflash_seat_entry(void)
 {
     /* SF-007-01: app_run precedes osKernelStart. No worker may see partial setup. */
     const char *step = "GPIO13";
+#ifdef SF_SEAT_SLOT
+    seat_slot_prepare();
+#endif
     if (uapi_gpio_set_dir(USER_PIN, GPIO_DIRECTION_INPUT) != ERRCODE_SUCC ||
         uapi_pin_set_pull(USER_PIN, PIN_PULL_TYPE_DISABLE) != ERRCODE_SUCC ||
         uapi_pin_set_mode(USER_PIN, HAL_PIO_FUNC_GPIO) != ERRCODE_SUCC || !user_configured()) {

@@ -208,6 +208,12 @@ rsync -a --safe-links --ignore-existing --exclude=/out/ \
 
 在 §6.12 的 12 件基础上同步 seat_led.c，实测共 13 件。按 §3.1 选产品，副本根执行 `hb build --gn-args starflash_seat_mode=real_led`。核对 §6.9 第 4 步、七个单元、SF_SEAT_REAL、SF_SEAT_OLED、SF_SEAT_LED 三个宏、SeatDisplay、SeatLed、GPIO 和 I2C V150、唯一 SF-D4-LED-01 及两项包。下次切换先复核 055 私有 96 项与[九项产物](experiments/055_seat_led_build/artifacts.sha256)，隔离旧输出。恢复 049 用其归档和 real_oled，板端写入按 D-039。
 
+### 6.14 D4.2 右槽整插选版
+
+沿用 §6.13 的 13 件源码、三处选择器和 §3.1 环境。独立选版 `hb build --gn-args starflash_seat_mode=real_slot` 增加 SF_SEAT_SLOT。核对 SF-D4-SLOT-01、P02 上拉输入、P10 下拉输入、红 11 黄 07 绿 08、唯一入口及六任务。先断电拔掉 FSR 与 SSL 再切换固件，核对串口标识后断电按对应接线恢复。055 会驱动 P02。
+
+[068](experiments/068_seat_slot_build/EXPERIMENT.md) 保留 previous-055/，首次构建失败。[069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) 隔离 previous-068/ 并同源重建通过。下次切换先复核 069 的 96 项清单和[九件产物](experiments/069_seat_slot_rebuild/artifacts.sha256)，成套保存配置、源码和三处输出。恢复五线版使用 068 中的 previous-055/ 或 055 原件，按 [070](experiments/070_seat_slot_preflight/EXPERIMENT.md) 核包并遵循 D-039。
+
 ### 失败排查顺序
 
 1. 确认 `hb build` 位于工作副本的 OpenHarmony 根目录，`out/ohos_config.json` 的根目录、产品和输出均正确。

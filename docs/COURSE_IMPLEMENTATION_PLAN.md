@@ -145,6 +145,7 @@ D4.1 已用 [049](experiments/049_seat_oled_build/EXPERIMENT.md) 的 `real_oled`
 1. [053](experiments/053_seat_oled_reset/EXPERIMENT.md) 复测 049 三次 RST，首帧与实屏均正常。051 的 ACK 错误未复现。
 2. [054](experiments/054_seat_led_host/EXPERIMENT.md) 完成主机、输出故障隔离与目标检查。[055](experiments/055_seat_led_build/EXPERIMENT.md) 保留 real_oled，归档 049 并构建 real_led。[058](experiments/058_seat_led_flash/EXPERIMENT.md) 用户下载，[059](experiments/059_seat_led_serial/EXPERIMENT.md) 启动成功。
 3. [060](experiments/060_seat_led_lights/EXPERIMENT.md) 三板整插发生干扰，[061](experiments/061_seat_led_isolate/EXPERIMENT.md) 只拔 SSL 恢复。按[五线接法](HARDWARE_BUDGET.md#d42-静默三色指示)通过 [062 逐灯](experiments/062_seat_led_polarity/EXPERIMENT.md)、[063 四轮](experiments/063_seat_led_live/EXPERIMENT.md)、[064 带载复位](experiments/064_seat_led_offline/EXPERIMENT.md)和 [065 过期与恢复](experiments/065_seat_led_stale/EXPERIMENT.md)。[066](experiments/066_seat_led_recovery/EXPERIMENT.md) 补测待定熄灯。OFFLINE 文字待目视，长时稳定性另验。
+4. D-041 增加 real_slot。[067](experiments/067_seat_slot_host/EXPERIMENT.md) 六模式回归，[068](experiments/068_seat_slot_build/EXPERIMENT.md) 产品层失败，[069](experiments/069_seat_slot_rebuild/EXPERIMENT.md) 全量重建通过。[070](experiments/070_seat_slot_preflight/EXPERIMENT.md) 核包、[071](experiments/071_seat_slot_flash/EXPERIMENT.md) 用户烧录、[072](experiments/072_seat_slot_serial/EXPERIMENT.md) 空槽核对后，三板整插，FSR 改接 P02。[073 逐灯](experiments/073_seat_slot_lights/EXPERIMENT.md)、[074 四轮](experiments/074_seat_slot_live/EXPERIMENT.md)、[075 过期与恢复](experiments/075_seat_slot_offline/EXPERIMENT.md) 通过。复位时红灯短亮，无蜂鸣。离线文字有写屏记录，目视待确认。
 
 ### 阶段 E：课程验收
 

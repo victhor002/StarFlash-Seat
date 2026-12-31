@@ -11,7 +11,26 @@
 #define LED_TAG "[StarFlash-Seat] " SEAT_DISPLAY_ID " LED "
 
 /* SSL VER.A has three independent active-high transistor inputs. Only SeatLed owns these. */
+#ifdef SF_SEAT_SLOT
+static const pin_t pins[] = {[LED_RED] = GPIO_11, [LED_YELLOW] = GPIO_07, [LED_GREEN] = GPIO_08};
+
+/* Keep BEEP passive and remove the SDK red pull-up before task creation. */
+static bool pull_low(pin_t pin)
+{
+    return uapi_pin_get_mode(pin) == HAL_PIO_FUNC_GPIO && uapi_gpio_get_dir(pin) == GPIO_DIRECTION_INPUT &&
+           uapi_pin_set_pull(pin, PIN_PULL_TYPE_DOWN) == ERRCODE_SUCC &&
+           uapi_pin_get_pull(pin) == PIN_PULL_TYPE_DOWN && uapi_gpio_get_val(pin) == GPIO_LEVEL_LOW;
+}
+
+void seat_slot_prepare(void)
+{
+    bool quiet = pull_low(GPIO_10);
+    bool dark = pull_low(pins[LED_RED]);
+    osal_printk(LED_TAG "slot BEEP10_low=%u RED11_low=%u\r\n", (unsigned int)quiet, (unsigned int)dark);
+}
+#else
 static const pin_t pins[] = {[LED_RED] = GPIO_07, [LED_YELLOW] = GPIO_02, [LED_GREEN] = GPIO_08};
+#endif
 static SeatLed active;
 static unsigned int claimed;
 
@@ -66,6 +85,12 @@ bool seat_led_init(void)
 
 bool seat_led_apply(SeatLed color)
 {
+#ifdef SF_SEAT_SLOT
+    if (uapi_pin_get_mode(GPIO_10) != HAL_PIO_FUNC_GPIO || uapi_gpio_get_dir(GPIO_10) != GPIO_DIRECTION_INPUT ||
+        uapi_pin_get_pull(GPIO_10) != PIN_PULL_TYPE_DOWN || uapi_gpio_get_val(GPIO_10) != GPIO_LEVEL_LOW) {
+        return stop_leds(GPIO_10);
+    }
+#endif
     for (unsigned int i = LED_RED; i <= LED_GREEN; ++i) {
         pin_t pin = pins[i];
         gpio_level_t expected = i == active ? GPIO_LEVEL_HIGH : GPIO_LEVEL_LOW;
