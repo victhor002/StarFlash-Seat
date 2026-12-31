@@ -1,6 +1,6 @@
 # D3 · 独立采样、标定和业务接入计划
 
-2026-12-31。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 已完成数字手按实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成 D3.3 数字判定与主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已通过 D3.4 六态业务接入主机测试。[043](experiments/043_seat_real_build/EXPERIMENT.md) 已构建真实业务版。上板闭环和独立 ADC 各自取证。
+2026-12-31。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 已完成数字手按实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成 D3.3 数字判定与主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已通过 D3.4 六态业务接入主机测试。[043](experiments/043_seat_real_build/EXPERIMENT.md) 已构建真实业务版。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。
 
 ## 基线与回退
 
@@ -8,7 +8,7 @@
 - 切换前核对副本 nearlink_dk_3863、liteos_m、sdkv102 1.10.102、ws63-liteos-app。产品应用 GN 和 SDK 两份库清单均为 starflash_seat。应用四文件和 common 三文件一致，[033](experiments/033_seat_build/EXPERIMENT.md) 输入输出 66/66、[构建清单](experiments/033_seat_build/artifacts.sha256) 9/9、原件和备份各 74/74。产品 load_only 两项包 1,384,788 B，SHA-256 `cc84050cfca6d9371b9f946dfacf0e58d6e8160cd2aaae9b2e50462195e6d1a6`。028 归档 9/9。034 四个子目录及 035 本地校验清单通过。
 - 037 按[构建计划 §6.10](BASELINE_BUILD_PLAN.md) 隔离 033 的三处输出并备份 14 份配置、七版应用及 common。D3 私有恢复目录为 `.local/experiments/037_fsr_gpio_build/previous-033/`。当时三处选择为 `starflash_fsr_gpio`。
 - 037 已核对唯一入口、GPIO10 上拉和[九项产物](experiments/037_fsr_gpio_build/artifacts.sha256)。产品 load_only 两项包 1,379,220 B。回退先隔离新输出，再按同一归档成套恢复 D2 配置、应用及输出并逐项验哈希。恢复实板须另核板型、端口、镜像、启动区、擦写范围、NV 及恢复包，按[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)取得当次授权。D-026、D-030 已使用，禁止全片擦除、额外 NV 写入、独立 eFuse 操作及任何 eFuse 写入。失败即停。
-- 043 按[构建计划 §6.11](BASELINE_BUILD_PLAN.md) 归档 037 至 `.local/experiments/043_seat_real_build/previous-037/`，副本三处选择现为 `starflash_seat`。真实业务版[两项包](experiments/043_seat_real_build/artifacts.sha256) 1,386,196 B。实板最近一次下载仍为 038。
+- 043 按[构建计划 §6.11](BASELINE_BUILD_PLAN.md) 归档 037 至 `.local/experiments/043_seat_real_build/previous-037/`，副本三处选择现为 `starflash_seat`。真实业务版[两项包](experiments/043_seat_real_build/artifacts.sha256) 1,386,196 B。044 已下载并使用 D-035 的单次写入授权。
 
 ## D3.2 独立数字输入
 
@@ -56,7 +56,7 @@
 
 040 的输入只有高低两值。均值和一阶低通会把多次短按累加为占空比，中值与截尾均值依赖完整等间隔窗口，原始报告无法重建这些窗口。电压双阈值需要模拟读数。采用单一连续时长规则，规避按次数时调度间隔变化的影响。手按试验值依据与回放局限见 [041](experiments/041_fsr_load_host/EXPERIMENT.md)。80 ms 沿用独立任务的断档保护，1000 ms 是限制持续抖动的试验上限，均待联调复核。数字高也可能是断路，低也可能是短路，无法检测电阻漂移或识别物体类别。
 
-**响应预算**。采集端直接用原始电平，跳过 036 的独立消抖。主机用 D1 最少的 2 次同类样本确认，连续满足条件后每次采样均可输出。若采样固定为 20 ms，首个电平样本至 D1 转换需按下 420 ms、松开 180 ms。计入等待首个样本，分别至多 440、200 ms，另加机械响应和排队处理时间。若每次间隔至多 T，持续稳定且无失效或丢样，保守上界为机械响应 + 门限 + 3T + 处理及排队上界（首次采样、跨过门限和 D1 再确认各至多一个间隔）。停采离线最迟在最后有效采集时间加 stale_ms 和管理端最大复核延迟后可见。主机契约测试取 stale_ms=1000。板端时序仍待 D3.4 验证。
+**响应预算**。采集端直接用原始电平，跳过 036 的独立消抖。主机用 D1 最少的 2 次同类样本确认，连续满足条件后每次采样均可输出。若采样固定为 20 ms，首个电平样本至 D1 转换需按下 420 ms、松开 180 ms。计入等待首个样本，分别至多 440、200 ms，另加机械响应和排队处理时间。若每次间隔至多 T，持续稳定且无失效或丢样，保守上界为机械响应 + 门限 + 3T + 处理及排队上界（首次采样、跨过门限和 D1 再确认各至多一个间隔）。停采离线最迟在最后有效采集时间加 stale_ms 和管理端最大复核延迟后可见。主机契约测试取 stale_ms=1000。046 实测首次候选采样到业务确认，四次按住 420、640、420、420 ms，四次松开均 180 ms。
 
 ### ADC 预案（待电测和标定）
 
@@ -138,10 +138,10 @@ REAL 模式消抖释放后短于 1 s 触发业务，长按和超长按预留、�
 | SDK 构建与静态 | 037 已构建独立版。042 通过目标 GCC 语法、依赖和独立 GN 选版检查。[043](experiments/043_seat_real_build/EXPERIMENT.md) 已核业务固件入口、库、MAP、真实模式和两处固件包 |
 | 独立 GPIO 实板 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 松手和按住复位、常规按放、10 秒保持、点按及复验已记录。带载冷启动待测 |
 | 独立 ADC 实板 | 电测后比表、启动已按住、松手与按压、停扫/复位、丢窗 |
-| RTOS 实板业务 | 无有效样本 OFFLINE → 稳定空载 FREE → 短按预约 RESERVED → 签到保留截止 → 期内稳定有载 OCCUPIED。申请 TEMP_LEAVE 后先空再于期内加载返回 |
-| RTOS 实板边界 | 预约 30 s、暂离 20 s 到期新鲜空载释放，持续有载异常。FREE 未授权加载、未申请离座均异常，空载后按键解除至 FREE 或有效预约。轻按波动、启动已加载、停采离线及恢复、连续运行和多次复位 |
-| 待补证据 | 故障注入、同刻冲突等若仅有主机结果，单列板端未测。跟踪 Q-013。记录接线、手按动作、原始日志、固件和标定数据版本 |
+| RTOS 实板业务 | 045 空引脚两轮启动，046 验证 OFFLINE → FREE → 预约 → 签到 → 稳定有载入座，申请暂离后先空再返回。空载预约及暂离到期各晚 1 ms，未授权加载、未申请离座均异常，可空载确认解除 |
+| RTOS 实板边界 | 047 分段验证按住复位直接转异常、短触不改变 FREE、解除异常恢复未到期预约、暂离有载到期晚 11 ms 转异常。三段未完成预定操作，末段完成并回到 FREE |
+| 待补证据 | 真实版故障注入、同刻冲突、持续运行、带载冷启动及预约有载到期未在板端验证。队列满、过期优先和初始化失败见 042。跟踪 Q-013，独立 ADC 待电测，手按结果只支持课设演示 |
 
-12 月 30–31 日核对裸片型号及输入方案。1 月 1–3 日争取完成独立采集和手按验证，4 日回放与判定，5–6 日真实 RTOS 集成和复测。7 日整理证据和答辩材料，8 日断电重启及完整彩排，2027-01-09 提交答辩。每步以授权和前置证据为准。若硬件延误，保留 D2 模拟演示并明确真实载荷验收缺口。
+12 月 31 日已完成单板数字手按闭环。后续按课程规格核对本地反馈与答辩证据，1 月 8 日断电重启与完整彩排，2027-01-09 提交答辩。
 
 正式电测、构建、下载、串口及标定按当时最新编号分别建档，更新[实验总表](EXPERIMENT_LOG.md)。私有同编号目录保留实际命令、版本、Git 状态、日志、配置、原始样本、字节数和 SHA-256，公开目录只存脱敏证据与限制。

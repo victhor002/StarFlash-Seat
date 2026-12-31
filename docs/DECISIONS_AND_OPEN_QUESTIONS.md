@@ -40,6 +40,7 @@
 | D-032 | 2026-12-30 用户同意进入 D3.3 数字载荷判定与主机测试 | [041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成。按下 400 ms、松开 160 ms 是依据 040 选取的手按试验值。D3.4 业务接入另行确认 |
 | D-033 | 2026-12-31 用户同意进入 D3.4 真实载荷业务集成 | [042](experiments/042_seat_real_host/EXPERIMENT.md) 已将 GPIO10 数字判定接入 D1 与 D2 的任务和队列，沿用 D-027 短按方案。主机验证完成。副本切换、产品构建、下载与串口测试另行确认 |
 | D-034 | 2026-12-31 用户同意修改 SDK 副本并执行 D3.4 真实业务版 hb build | [043](experiments/043_seat_real_build/EXPERIMENT.md) 已归档 037，切换到 starflash_seat 的 real 模式，构建和静态核查通过。单次下载、串口及手按验证另行确认 |
+| D-035 | 2026-12-31 用户同意 D3.4 真实业务版烧录、串口及手按闭环验证 | [043](experiments/043_seat_real_build/artifacts.sha256) 产品 load_only 两项包，HH-D01、WS63、COM6、921600，手动 normal 单次，仅加载 Loader 和覆盖应用，估计映射 [0x230000, 0x37B000)。Auto burn 关，禁止全片擦除、额外 NV 写入和 eFuse 操作，失败即停。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。单次写入授权已使用 |
 
 ## B. 待核实事项
 
@@ -57,7 +58,7 @@
 | Q-010 | 已解决 · 演示时限、未申请离座与异常解除方式如何选择？ | 见 D-024，三项均选 A | [031 主机模拟](experiments/031_seat_host/EXPERIMENT.md) 已覆盖。实际采样窗口和过期参数待 FSR 标定 |
 | Q-011 | 已解决（授权）· 是否接受恢复方案并授权一次 005 全包 normal 烧录？ | 见 D-016、D-017。套件 OLED 包仅作演示恢复候选，无法找回个性化 NV | [BurnTool 配置及镜像表](experiments/002_baseline_flash/FLASH_PREPARATION.md)已核对。实际下载与启动分别见实验 002、006 |
 | Q-012 | 已复测 · 调度锁修正后 006 的初始化读异常是否复现？ | [010 两轮](experiments/010_scheduler_fix_serial/EXPERIMENT.md)均进入调度器并输出 `SF-007-01` 和连续心跳 1–6，未复现读异常 | 观察窗口各约 35 秒，长期稳定性另测 |
-| Q-013 | 010 中早期 Flash、IRQ、LittleFS 和空任务句柄报错如何影响 ADC？ | [011 静态复核](experiments/011_ldr_build/EXPERIMENT.md) 发现 007 和 011 的 LittleFS 均选零长度分区 `0x33`，任务 11 为 `radar_demo` 空入口。IRQ 53、46 与 ADC 的 72 分属不同外设 | [013](experiments/013_ldr_serial/EXPERIMENT.md) 注册成功，336 个窗口 IRQ 增量均为正，未见序号断档和意外重启。[016–019](experiments/019_button_confirm/EXPERIMENT.md) 七次启动仍见同组告警，USER 任务持续运行。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮 OLED 仍有同组告警，均连续报帧。[027](experiments/027_led_serial/EXPERIMENT.md) 两轮同组告警仍在，GPIO 输出连续。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮同组告警持续，短响与停止通过。[035](experiments/035_seat_serial/EXPERIMENT.md) 五次启动同组告警持续，D2 四任务初始化和六态业务可观察。[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两次启动同组告警持续，GPIO10 空引脚采集连续。Flash ID、持久化、重复注册来源及两条空句柄优先级告警仍待查 |
+| Q-013 | 010 中早期 Flash、IRQ、LittleFS 和空任务句柄报错如何影响 ADC？ | [011 静态复核](experiments/011_ldr_build/EXPERIMENT.md) 发现 007 和 011 的 LittleFS 均选零长度分区 `0x33`，任务 11 为 `radar_demo` 空入口。IRQ 53、46 与 ADC 的 72 分属不同外设 | [013](experiments/013_ldr_serial/EXPERIMENT.md) 注册成功，336 个窗口 IRQ 增量均为正，未见序号断档和意外重启。[016–019](experiments/019_button_confirm/EXPERIMENT.md) 七次启动仍见同组告警，USER 任务持续运行。[022](experiments/022_oled_serial/EXPERIMENT.md) 两轮 OLED 仍有同组告警，均连续报帧。[027](experiments/027_led_serial/EXPERIMENT.md) 两轮同组告警仍在，GPIO 输出连续。[030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮同组告警持续，短响与停止通过。[035](experiments/035_seat_serial/EXPERIMENT.md) 五次启动同组告警持续，D2 四任务初始化和六态业务可观察。[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两次启动同组告警持续，GPIO10 空引脚采集连续。[045](experiments/045_seat_real_serial/EXPERIMENT.md) 至 [047](experiments/047_seat_real_edges/EXPERIMENT.md) 真实版复位仍见告警，四任务初始化及业务转换可观察。Flash ID、持久化、重复注册来源及两条空句柄优先级告警仍待查 |
 | Q-014 | DCL 脱离底板后，PHO_RES 能否安全接入 HH-D01 的 GPIO10 / ADC3？ | [实物针位](HARDWARE_BUDGET.md)已核对，原槽 GPIO09 与 R11 上拉有冲突。照片无法给出实测电压 | VDDIO 与 DCL 上拉按图同源。三张接线照片中六个针位相符，未见其他供电或负载。013 已观察到两轮遮挡升高与恢复回落，其余状态低于量程下限。通断与电压极值未独立测量 |
 | Q-015 | 已解决（授权）· 011 的一次应用包下载和原厂 ADC 校准项内部只读 | 见 D-019，单次下载以 Q-014 电气核验通过为前提 | 012 已执行。任何重试或恢复写入均需另行授权 |
 | Q-016 | 已验证（逻辑响应）· 板载 USER 输入、消抖和重复性 | S2 接 GPIO13，R18 外部上拉。GPIO04 启动高电平可能使 JTAG 占用 GPIO13。[014](experiments/014_button_build/EXPERIMENT.md) 通过 7 组主机模拟 | [016–019 汇总](experiments/019_button_confirm/EXPERIMENT.md) 记录 40 对事件，确认间隔 39–41 ms。最后两轮各 5 短 1 长，按下低、释放高，长按单报。016 首轮一窗口无 RAW 原因未定，机械抖动波形未测 |
@@ -66,7 +67,7 @@
 | Q-019 | GPIO10 / PWM2 能否让独立 SSL B1 短响后停止？ | [028](experiments/028_buzzer_build/EXPERIMENT.md) 按 80 MHz PLL 推算约 2700 Hz，API 固定返回 40 MHz | [030](experiments/030_buzzer_serial/EXPERIMENT.md) 两轮均一声短响后安静，停组、GPIO 低回读和延时复查通过。实际波形、频率和电平待仪器验证 |
 | Q-020 | 已确定 · REAL 模式 USER 交互 | 035 时长操作易混淆 | D-027 选 C，见[演示脚本](D3_FSR_PLAN.md) |
 | Q-021 | V154 窗口活性、手按分离度与延迟能否支撑演示？ | 两槽可能夹旧值，断线可似空载 | 松手、按压、保持和释放，按独立采集、回放和实板业务取证 |
-| Q-022 | 已验证常规手按 · GPIO10 普通内部上拉能否分辨手按和释放？ | 梳形外观、双公针，具体料号待核。轻压有短暂释放，开路也可读高 | [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 空引脚稳定为高。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验完整，轻压与复位准备阶段出现 60–80 ms 短暂释放。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 主机回放过滤已知短脉冲。板端判定效果待验 |
+| Q-022 | 已验证常规手按 · GPIO10 普通内部上拉能否分辨手按和释放？ | 梳形外观、双公针，具体料号待核。轻压有短暂释放，开路也可读高 | [039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 空引脚稳定为高。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验完整，轻压与复位准备阶段出现 60–80 ms 短暂释放。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 主机回放过滤已知短脉冲。[046](experiments/046_seat_real_press/EXPERIMENT.md) 四次按住确认 420–640 ms，松开 180 ms。[047](experiments/047_seat_real_edges/EXPERIMENT.md) 记录短触过滤及按压未保持的情形 |
 
 ## C. 需要谨慎对待的说法
 

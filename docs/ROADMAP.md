@@ -2,15 +2,15 @@
 
 ## 当前交接
 
-- **D3.4 真实业务版构建通过** · `feat/fsr-load-sensing` 从 D2 `9091033` 新建。硬件 `1efd4b7` → D1 `6505018` → D2 构建 `5d98d9e` → 034、035 已提交。2027-01-09 提交并答辩。SDK 副本已构建 `SF-D3-REAL-01 FSR`（源码 `c2a5bfd`），实板最近下载为 `SF-D3-GPIO-01 FSR_DIGITAL`（源码 `0bbe499`），D2 备用版为 `SF-D2-01 SIMULATED`。
-- **证据** · [032](experiments/032_seat_flow/EXPERIMENT.md) 三种主机配置各通过 D1 11 组、D2 8 组，另有 14 个入口模拟用例和目标 GCC 语法检查。[033 构建](experiments/033_seat_build/EXPERIMENT.md) 549/549，[034 单次下载](experiments/034_seat_flash/EXPERIMENT.md)成功。[035](experiments/035_seat_serial/EXPERIMENT.md) 四段采集、五次复位，分段验证六态、两种到期和停采恢复。Q-013 启动告警持续。[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 新增 SF-D3-GPIO-01 FSR_DIGITAL，三配置主机模拟、目标语法和 D1/D2 回归通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 547/547，核对唯一入口、GPIO10 普通上拉与[九项产物](experiments/037_fsr_gpio_build/artifacts.sha256)。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 手动 normal 单次下载成功。[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚验证各 16 条 RELEASED，平均采样间隔 20 ms，跳变和断档均为 0。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验通过，最长 10.421 s，按住复位首报 PRESSED。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 三套主机配置通过数字判定、040 报告回放和回归，目标 GCC 语法通过。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已接入 GPIO10 与六态业务。三配置各 8 套测试通过，目标语法及独立 GN 三模式选择通过，复核 037 和 033 清单。[043](experiments/043_seat_real_build/EXPERIMENT.md) real 模式 550/550，核对四任务、GPIO10 普通上拉、唯一入口及[九项产物](experiments/043_seat_real_build/artifacts.sha256)。
+- **D3.4 真实手按六态闭环通过** · `feat/fsr-load-sensing` 从 D2 `9091033` 新建。硬件 `1efd4b7` → D1 `6505018` → D2 构建 `5d98d9e` → 034、035 已提交。2027-01-09 提交并答辩。SDK 副本和实板均为 `SF-D3-REAL-01 FSR`（源码 `c2a5bfd`），D2 备用版为 `SF-D2-01 SIMULATED`。
+- **证据** · [035](experiments/035_seat_serial/EXPERIMENT.md) D2 模拟版备用。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 三轮按放及复验通过，最长 10.421 s，按住复位首报 PRESSED。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 三套主机配置通过数字判定、040 报告回放和回归，目标 GCC 语法通过。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已接入 GPIO10 与六态业务。三配置各 8 套测试通过，目标语法及独立 GN 三模式选择通过，复核 037 和 033 清单。[043](experiments/043_seat_real_build/EXPERIMENT.md) real 模式 550/550，核对四任务、GPIO10 普通上拉、唯一入口及[九项产物](experiments/043_seat_real_build/artifacts.sha256)。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。Q-013 既有启动告警仍在。
 - **器材与范围** · 用户确认只有一片长尾 FSR 裸片，无调理模块、独立电阻和万用表，HH-D01 由 USB 供电，FSR 两脚接 J6-9 GPIO10 和 J6-4 GND。课设优先手按演示，免座垫安装和预算。D-027 确认 GPIO10/ADC3、未来 GPIO02/PWM2、三电阻 ADC 设计、REAL 按键 C。D2 演示沿用 D-024、025。
-- **下一步** · 待确认 043 产品 load_only 两项包单次手动 normal 下载、串口和实板手按闭环。先断电拆 FSR，核对 HH-D01、WS63、COM6、921600 与 043 包（1,386,196 B，SHA-256 `2ffbba1552cccbf1fc7dacfbcb20a4eeacfdc646dcef5bcc583a1cc5838e65b4`）。仅加载 Loader、覆盖应用，估计映射 `[0x230000, 0x37B000)`。串口 115200 8N1。037 恢复归档在 D3 工作树 `.local/experiments/043_seat_real_build/previous-037/`，033 在 037 的 previous-033/，028 在 D2 的 033 归档中。
-- **授权** · D-019 至 D-023、D-026、D-030 单次下载均已使用。D-028 独立应用开发与 D-029 副本切换和构建已完成。D-030 空引脚启动验证已完成。D-031 断电接线、上电与手按测试已执行。D-032、D-033 主机开发与测试已完成。D-034 已完成真实版副本切换和构建。后续 BurnTool 界面由用户自行核对，无需发送截图，优先读取工具回显与日志。新下载、重试、恢复、Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
+- **下一步** · 与用户确认本地反馈集成范围。真实模式通过串口观察，USER 短按执行业务。暂离后先空再加载会返回在座。故障注入配置尚未上板，ADC 电测另议。037 恢复归档在 D3 工作树 `.local/experiments/043_seat_real_build/previous-037/`，033 在 037 的 previous-033/，028 在 D2 的 033 归档中。
+- **授权** · D-019 至 D-023、D-026、D-030 单次下载均已使用。D-028 独立应用开发与 D-029 副本切换和构建已完成。D-030 空引脚启动验证已完成。D-031 断电接线、上电与手按测试已执行。D-032、D-033 主机开发与测试已完成。D-034 已完成构建，D-035 单次下载已使用，串口和手按测试已结束，COM6 已释放。后续 BurnTool 界面由用户自行核对，无需发送截图，优先读取工具回显与日志。新下载、重试、恢复、Git 暂存、提交、推送分别授权。Auto burn 关，失败即停。禁止全片擦除、额外 NV 写入和 eFuse 操作。
 
-## 课程 V1.0 进度（2026-12-30）
+## 课程 V1.0 进度（2026-12-31）
 
-**阶段 C 已完成 LDR、板载 USER、OLED、GPIO/LED 和 PWM 蜂鸣器独立功能验证。** 实板最近验证版本为 `SF-D2-01 SIMULATED`。用户确认 **2027-01-09** 提交并答辩。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
+**阶段 C 已完成 LDR、板载 USER、OLED、GPIO/LED 和 PWM 蜂鸣器独立功能验证。** 实板最近验证版本为 `SF-D3-REAL-01 FSR`。用户确认 **2027-01-09** 提交并答辩。阶段进度以[正式实验](EXPERIMENT_LOG.md)和[决策表](DECISIONS_AND_OPEN_QUESTIONS.md)为准。
 
 | 阶段 | 状态 | 成果或通过条件 |
 | --- | --- | --- |
@@ -25,15 +25,15 @@
 | 阶段 C · PWM 蜂鸣器 | 短响和停止通过 | [028 构建](experiments/028_buzzer_build/EXPERIMENT.md)、[029 下载](experiments/029_buzzer_flash/EXPERIMENT.md)、[030 两轮串口与现场听感](experiments/030_buzzer_serial/EXPERIMENT.md)。波形待测。 |
 | 阶段 D1 · 业务逻辑 | WSL2 模拟通过 | [031 事件与六态](experiments/031_seat_host/EXPERIMENT.md) 覆盖预约、签到、暂离、异常、过期和恢复。D2 复用该状态机。 |
 | 阶段 D2 · 单板 RTOS | 实板模拟载荷六态验证完成 | [032 事件流](experiments/032_seat_flow/EXPERIMENT.md)、[033 构建](experiments/033_seat_build/EXPERIMENT.md)、[034 下载](experiments/034_seat_flash/EXPERIMENT.md)、[035 串口](experiments/035_seat_serial/EXPERIMENT.md)。队列饱和与同刻冲突仅有主机证据。 |
-| 阶段 D3 · 真实载荷 | 真实业务版构建通过 | [039 空引脚](experiments/039_fsr_gpio_serial/EXPERIMENT.md)、[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 手按已实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 数字判定已在主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已接入业务，[043](experiments/043_seat_real_build/EXPERIMENT.md) 正式构建通过，RTOS 实板闭环待验。独立 ADC 另议。 |
+| 阶段 D3 · 真实载荷 | 手按六态实板闭环通过 | [039 空引脚](experiments/039_fsr_gpio_serial/EXPERIMENT.md)、[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 手按已实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 数字判定已在主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已接入业务，[043](experiments/043_seat_real_build/EXPERIMENT.md) 正式构建通过。[044](experiments/044_seat_real_flash/EXPERIMENT.md) 单次下载成功，[045](experiments/045_seat_real_serial/EXPERIMENT.md) 两次复位均在 447 ms 进入 FREE。[046](experiments/046_seat_real_press/EXPERIMENT.md) 手按六态闭环通过，[047](experiments/047_seat_real_edges/EXPERIMENT.md) 分段补测按住复位、点按、恢复原预约及暂离有载到期。独立 ADC 另议。 |
 
 ## 课程倒排建议（待实施）
 
 | 建议时间 | 目标与证据 |
 | --- | --- |
 | 12 月 29–31 日 | 两版基线固件与 011 构建证据已归档。跟踪 010 的早期 Flash、IRQ、LittleFS 和任务参数报错。阶段 C 已验证 LDR 自动扫描、板载 USER、OLED、单路 LED 和 PWM 蜂鸣器，详见[实施计划](COURSE_IMPLEMENTATION_PLAN.md)。 |
-| 1 月 1–3 日 | 按确认的输入方式及安全条件验证裸片手按、保持与释放，单列 FSR ADC 验收进度。 |
-| 1 月 4–6 日 | 4 日按实测做判定回放，5–6 日争取完成 RTOS 真载荷六态、停采恢复与多次复位。见[验收取证计划](D3_FSR_PLAN.md)。 |
+| 1 月 1–3 日 | 手按六态已实测，按课程需求核对本地反馈集成，单列 FSR ADC 验收进度。 |
+| 1 月 4–6 日 | 核对整机联调与故障场景证据，见[验收取证计划](D3_FSR_PLAN.md)。 |
 | 1 月 7–8 日 | 按[课程规格](COURSE_PROJECT_SPEC.md)复查源码、构建、烧录和实测记录。留出 1 月 8 日做断电重启、完整演示彩排和材料核对。 |
 | 1 月 9 日 | 提交并答辩，按证据说明已验证功能与限制。 |
 
