@@ -144,3 +144,7 @@
 | 136 | 2026-12-31 | 接片松手小熊派复位 | 160 ms 重建 EMPTY，3736 ms 恢复首组，后段 28/28 | [136](experiments/136_bearpi_fsr_sle_wired_reset/EXPERIMENT.md) | 一次配对拒绝，重发 29 |
 | 137 | 2026-12-31 | 接片从 gen=8 复位 | 复位前七组全匹配，GP10 180 ms 恢复 | [137](experiments/137_bearpi_fsr_sle_gen8/EXPERIMENT.md) | 重现 131 十次配对拒绝与重试上限 |
 | 138 | 2026-12-31 | HH 复位恢复接片共存 | 两次配对及发现通过，30/30，2620 次均高 | [138](experiments/138_bearpi_fsr_sle_restore/EXPERIMENT.md) | HH 109、小熊派 129，双口释放 |
+| 139 | 2026-12-31 | 小熊派连续短间隔 RST | 首轮 3780 ms 恢复，第二轮从 gen=4 断开后十次配对拒绝 | [139](experiments/139_sle_consecutive_resets/EXPERIMENT.md) | 两轮 GPIO 均正常，排除必须到 gen=8 |
+| 140 | 2026-12-31 | 仅 HH 复位恢复 | 21/21，1530 个高样本 | [140](experiments/140_sle_client_recovery/EXPERIMENT.md) | 小熊派持续运行 |
+| 141 | 2026-12-31 | 同一 HH 启动内拉长间隔四轮小熊派 RST | 四轮均自动恢复，3775、3796、3885、3736 ms。完整 260 组，15620 次全高 | [141](experiments/141_sle_spaced_resets/EXPERIMENT.md) | 每轮一次拒绝，无法保证最小恢复间隔 |
+| 142 | 2026-12-31 | 135 历史失效离线回放 | 129 源码核对，四组通过，三种时序条件得到同一健康记录 | [142](experiments/142_bearpi_fsr_loss_replay/EXPERIMENT.md) | 前 1480 样本合成，无法唯一还原原因 |
