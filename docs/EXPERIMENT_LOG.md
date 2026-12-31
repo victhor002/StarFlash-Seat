@@ -48,3 +48,4 @@
 | 040 | 2026-12-30 | SF-D3-GPIO-01 单片 FSR 手按 | 三轮按放及复验完整，最长保持 10.421 s，按住复位首报 PRESSED。97 条报告无断档 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) | 轻压和复位准备期间短暂释放 60–80 ms。Q-013 持续 |
 | 041 | 2026-12-30 | D3.3 GPIO 数字载荷判定、040 报告回放及主机回归 | 97 条报告、23 个完整区间，4 段短低与 3 段短高被过滤。三配置下 D1、D2、入口和 GPIO 回归及目标语法通过 | [041](experiments/041_fsr_load_host/EXPERIMENT.md) | 试验值，非逐次实板记录。业务队列和整机时序待测 |
 | 042 | 2026-12-31 | D3.4 GPIO10 接入六态业务与 RTOS 主机验证 | 三配置各 8 套通过，含真实、故障、模拟入口，截止与失效冲突，目标语法和独立 GN 选版检查通过 | [042](experiments/042_seat_real_host/EXPERIMENT.md) | 真实模式使用合成电平。产品构建和实板闭环待验 |
+| 043 | 2026-12-31 | D3.4 SF-D3-REAL-01 FSR 真实载荷业务正式构建 | real 模式 hb build 550/550，四任务、唯一入口、GPIO10 输入上拉、三子目标及两处封包核对通过 | [043](experiments/043_seat_real_build/EXPERIMENT.md) · [清单](experiments/043_seat_real_build/artifacts.sha256) | 037 已归档，实板下载及六态联调待验 |

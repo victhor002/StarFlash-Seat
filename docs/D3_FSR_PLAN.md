@@ -1,13 +1,14 @@
 # D3 · 独立采样、标定和业务接入计划
 
-2026-12-31。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 已完成数字手按实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成 D3.3 数字判定与主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已通过 D3.4 六态业务接入主机测试。产品构建、上板闭环和独立 ADC 各自取证。
+2026-12-31。[D-028](DECISIONS_AND_OPEN_QUESTIONS.md) 优先开展独立数字采集，[036](experiments/036_fsr_gpio_host/EXPERIMENT.md) 主机模拟和目标语法检查已通过。[037](experiments/037_fsr_gpio_build/EXPERIMENT.md) 正式构建通过。[038](experiments/038_fsr_gpio_flash/EXPERIMENT.md) 单次下载成功，[039](experiments/039_fsr_gpio_serial/EXPERIMENT.md) 两轮空引脚启动通过。[040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 已完成数字手按实测。[041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成 D3.3 数字判定与主机回放。[042](experiments/042_seat_real_host/EXPERIMENT.md) 已通过 D3.4 六态业务接入主机测试。[043](experiments/043_seat_real_build/EXPERIMENT.md) 已构建真实业务版。上板闭环和独立 ADC 各自取证。
 
 ## 基线与回退
 
 - `1efd4b7` → `6505018` → `5d98d9e` → `9091033`。D2 本地与远端同一 HEAD，034、035 已入库。D3 自此建立，保留 D2 工作树和忽略目录。[035](experiments/035_seat_serial/EXPERIMENT.md) 记录 D2 实板版本 SF-D2-01 SIMULATED。五次复位四任务初始化成功，预约、暂离超期分别晚 101、191 ms，停采到离线 3041 ms、恢复到在线 540 ms。Q-013 仍在。
 - 切换前核对副本 nearlink_dk_3863、liteos_m、sdkv102 1.10.102、ws63-liteos-app。产品应用 GN 和 SDK 两份库清单均为 starflash_seat。应用四文件和 common 三文件一致，[033](experiments/033_seat_build/EXPERIMENT.md) 输入输出 66/66、[构建清单](experiments/033_seat_build/artifacts.sha256) 9/9、原件和备份各 74/74。产品 load_only 两项包 1,384,788 B，SHA-256 `cc84050cfca6d9371b9f946dfacf0e58d6e8160cd2aaae9b2e50462195e6d1a6`。028 归档 9/9。034 四个子目录及 035 本地校验清单通过。
-- 037 按[构建计划 §6.10](BASELINE_BUILD_PLAN.md) 隔离 033 的三处输出并备份 14 份配置、七版应用及 common。D3 私有恢复目录为 `.local/experiments/037_fsr_gpio_build/previous-033/`。副本三处选择现为 `starflash_fsr_gpio`。
+- 037 按[构建计划 §6.10](BASELINE_BUILD_PLAN.md) 隔离 033 的三处输出并备份 14 份配置、七版应用及 common。D3 私有恢复目录为 `.local/experiments/037_fsr_gpio_build/previous-033/`。当时三处选择为 `starflash_fsr_gpio`。
 - 037 已核对唯一入口、GPIO10 上拉和[九项产物](experiments/037_fsr_gpio_build/artifacts.sha256)。产品 load_only 两项包 1,379,220 B。回退先隔离新输出，再按同一归档成套恢复 D2 配置、应用及输出并逐项验哈希。恢复实板须另核板型、端口、镜像、启动区、擦写范围、NV 及恢复包，按[烧录准备](experiments/002_baseline_flash/FLASH_PREPARATION.md)取得当次授权。D-026、D-030 已使用，禁止全片擦除、额外 NV 写入、独立 eFuse 操作及任何 eFuse 写入。失败即停。
+- 043 按[构建计划 §6.11](BASELINE_BUILD_PLAN.md) 归档 037 至 `.local/experiments/043_seat_real_build/previous-037/`，副本三处选择现为 `starflash_seat`。真实业务版[两项包](experiments/043_seat_real_build/artifacts.sha256) 1,386,196 B。实板最近一次下载仍为 038。
 
 ## D3.2 独立数字输入
 
@@ -134,7 +135,7 @@ REAL 模式消抖释放后短于 1 s 触发业务，长按和超长按预留、�
 | --- | --- |
 | 主机合成 | [042](experiments/042_seat_real_host/EXPERIMENT.md) 通过六态、旧超时、重复、满队列、丢样恢复、部分初始化失败、采样过期和业务到期同刻优先 OFFLINE，模式互斥 |
 | 主机真实回放 | [041](experiments/041_fsr_load_host/EXPERIMENT.md) 两段 97 条报告和 23 个完整区间已核对。逐次时序与异常由合成测试覆盖 |
-| SDK 构建与静态 | 037 已构建独立版。042 通过目标 GCC 语法、依赖和独立 GN 选版检查。业务固件入口、库、MAP、模式与包待核 |
+| SDK 构建与静态 | 037 已构建独立版。042 通过目标 GCC 语法、依赖和独立 GN 选版检查。[043](experiments/043_seat_real_build/EXPERIMENT.md) 已核业务固件入口、库、MAP、真实模式和两处固件包 |
 | 独立 GPIO 实板 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 松手和按住复位、常规按放、10 秒保持、点按及复验已记录。带载冷启动待测 |
 | 独立 ADC 实板 | 电测后比表、启动已按住、松手与按压、停扫/复位、丢窗 |
 | RTOS 实板业务 | 无有效样本 OFFLINE → 稳定空载 FREE → 短按预约 RESERVED → 签到保留截止 → 期内稳定有载 OCCUPIED。申请 TEMP_LEAVE 后先空再于期内加载返回 |

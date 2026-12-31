@@ -39,6 +39,7 @@
 | D-031 | 2026-12-30 用户同意单片 FSR 断电接线、上电和手按测试 | [040](experiments/040_fsr_gpio_press/EXPERIMENT.md) 沿用 038 固件，GPIO10 普通上拉，裸片接 GPIO10 与 GND。三轮按放及复验通过。D3.3 和 D3.4 另行确认 |
 | D-032 | 2026-12-30 用户同意进入 D3.3 数字载荷判定与主机测试 | [041](experiments/041_fsr_load_host/EXPERIMENT.md) 已完成。按下 400 ms、松开 160 ms 是依据 040 选取的手按试验值。D3.4 业务接入另行确认 |
 | D-033 | 2026-12-31 用户同意进入 D3.4 真实载荷业务集成 | [042](experiments/042_seat_real_host/EXPERIMENT.md) 已将 GPIO10 数字判定接入 D1 与 D2 的任务和队列，沿用 D-027 短按方案。主机验证完成。副本切换、产品构建、下载与串口测试另行确认 |
+| D-034 | 2026-12-31 用户同意修改 SDK 副本并执行 D3.4 真实业务版 hb build | [043](experiments/043_seat_real_build/EXPERIMENT.md) 已归档 037，切换到 starflash_seat 的 real 模式，构建和静态核查通过。单次下载、串口及手按验证另行确认 |
 
 ## B. 待核实事项
 
